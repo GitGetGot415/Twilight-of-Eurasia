@@ -19,19 +19,19 @@ A faction join request is answered by the faction leader. Every other request is
 
 | Request | Refused when | Reply |
 |---|---|---|
-| Invite to Faction | Opinion below 0 | "opinion of you ... (min 0)" |
-| | No reason to join: opinion below 20 (`FRIENDLY`), no threat, and no shared enemy | "no reason to join ..." |
-| | Sender's power below its own, or below its strongest threat's | "stronger than ...: ours / needed" |
-| Ask to Join Faction | Opinion below 0 | "opinion of you ... (min 0)" |
-| | Sender is at war | "you are at war" |
-| Request Military Access | Opinion below 0 | "opinion of you ... (min 0)" |
-| | Either country is at war with the other's friends or puppets | "you are at war with our friends" |
-| Offer Ceasefire | See below | |
-| Anything else | Always | "we have no interest" |
+| Invite to faction | Opinion below 0 | "Opinion of you ... (min 0)" |
+| | No reason to join: opinion below 20 (`FRIENDLY`), no threat, and no shared enemy | "No reason to join ..." |
+| | Sender's power below its own, or below its strongest threat's | "Stronger than ...: ours / needed" |
+| Ask to join faction | Opinion below 0 | "Opinion of you ... (min 0)" |
+| | Sender is at war | "You are at war" |
+| Request military access | Opinion below 0 | "Opinion of you ... (min 0)" |
+| | Either country is at war with the other's friends or puppets | "You are at war with our friends" |
+| Offer ceasefire | See below | |
+| Anything else | Always | "We have no interest" |
 
 If none of a request's checks fail, it is accepted.
 
-**Distance:** for Invite to Faction and Ask to Join Faction, the opinion the checks use is lowered by the joining country's distance from the faction. The distance is from the joining country to the nearest faction member, in map pixels between province centres. Each 100 pixels removes the `faction_distance_opinion` rule's opinion (default 1, in the map editor's Rules window). A country that borders a member by land has no distance penalty. Distance is never a hard limit: a country far away can still join if its opinion is high enough. The tooltip shows it as "distance -X".
+**Distance:** for Invite to faction and Ask to join faction, the opinion the checks use is lowered by the joining country's distance from the faction. The distance is from the joining country to the nearest faction member, in map pixels between province centres. Each 100 pixels removes the `faction_distance_opinion` rule's opinion (default 1, in the map editor's Rules window). A country that borders a member by land has no distance penalty. Distance is never a hard limit: a country far away can still join if its opinion is high enough. The tooltip shows it as "distance -X".
 
 A **threat** is a stronger neighbour that holds cores of the asked country and is not in the sender's faction. A **shared enemy** is a country at war with the asked country and with a member of the sender's faction.
 
@@ -50,8 +50,8 @@ When a country refuses a faction invite (an AI refusal or a player's Decline), i
 The AI judges the front: land provinces on the shared border and one behind them, counting only units it can see.
 
 1. The enemy's front is at least **1.3×** its own: **accept**.
-2. Its own front is at least **1.3×** the enemy's, and it can reach a core it claims by land: **refuse** ("we can still take territory we claim").
-3. The war is under **180 days** old: **refuse** ("the war has only just begun").
+2. Its own front is at least **1.3×** the enemy's, and it can reach a core it claims by land: **refuse** ("We can still take territory we claim").
+3. The war is under **180 days** old: **refuse** ("The war has only just begun").
 4. Otherwise: **accept**.
 
 With no shared land border, only step 3 applies.
@@ -60,8 +60,8 @@ With no shared land border, only step 3 applies.
 
 ## Notes
 
-- The **Remove at War** checkbox in the editor's **National modifiers** window removes a national spirit when its country goes to war. The **Add National Modifier** effect also has this checkbox. Twilight of Eurasia enables it for the Soviet Union's **Collapsing Bureaucracy**. Hover over the spirit in **Politics** or **Diplomacy** to see **Removed when at war**.
-- In **Politics → Manage subjects**, **Annex** transfers an integrated puppet's land, units, and subjects to its master. This action is available during a scenario's diplomacy lock. Autonomous puppets show **Annex** and the manpower siphon slider as disabled.
+- The **Remove at war** checkbox in the editor's **National modifiers** window removes a national spirit when its country goes to war. The **Add national modifier** effect also has this checkbox. Twilight of Eurasia enables it for the Soviet Union's **Collapsing Bureaucracy**. Hover over the spirit in **Politics** or **Diplomacy** to see **Removed when at war**.
+- In **Politics → Manage puppets**, **Annex** transfers an integrated puppet's land, units, and puppets to its overlord. This action is available during a scenario's diplomacy lock. Autonomous puppets show **Annex** and the manpower siphon slider as disabled.
 - The AI only sends invites and join requests at opinion 20 or more (`FRIENDLY`).
 - The 0, 20, 1.3 and 180 limits are constants in code, not editor rules.
 - To force an answer for one country, use a scripted event that answers the request.

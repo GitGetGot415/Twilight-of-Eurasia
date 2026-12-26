@@ -25,7 +25,6 @@ from ui.navigation import screen_runner
 from ui.navigation.modal_screen import ModalScreen
 from ui.rendering.font_manager import fonts
 from ui.widgets import text_utils
-from ui.widgets.text_utils import render_inline_text
 from ui.widgets.ui_elements import Button, draw_text_input_background, lighten, process_text_input
 
 
@@ -147,7 +146,7 @@ class DialogScreen(ModalScreen):
         self.draw_body_lines(surface)
 
 
-def open_dialog(make_dialog, on_result):
+def open_dialog(make_dialog, on_result=None):
     """Opens a dialog and answers on_result when it closes.
 
     make_dialog(surface) builds the dialog over the current display.
@@ -387,17 +386,11 @@ class _MessageModal(DialogScreen):
     SCROLLBAR_WIDTH = 15
     SCROLLBAR_GAP = 12
 
-    def __init__(self, surface, title, message, kind, inline_parts=None, extra_h=0, *, align=None):
-        if align is not None:
-            self.BODY_ALIGN = align
+    def __init__(self, surface, title, message, kind, extra_h=0):
         self.accent = _KIND_ACCENTS.get(kind, _KIND_ACCENTS["info"])
         self.is_info = self.accent == _KIND_ACCENTS["info"]
         if self.is_info:
             sound_effects.play_ui_sound("info")
-        self.inline_lines = (render_inline_text(inline_parts, fonts.get("normal"),
-                             max(1, min(self.BOX_MAX_W, surface.get_width() - 40) - 2 * self.TEXT_MARGIN),
-                             (210, 210, 210)) if inline_parts is not None else None)
-        self.inline_height = sum(line.get_height() + 2 for line in self.inline_lines or [])
         super().__init__(surface, title, message, extra_h=extra_h)
         self.panel_rect.height = min(self.panel_rect.height, surface.get_height() - 2 * self.VIEWPORT_MARGIN)
         self.panel_rect.centery = surface.get_height() // 2
@@ -449,22 +442,11 @@ class _MessageModal(DialogScreen):
         else:
             self._set_scroll(self.scroll.value - self._scroll_key_step(event.key))
 
-    def body_height(self):
-        if self.inline_lines is None:
-            return super().body_height()
-        return self.inline_height
-
     def draw_body_lines(self, surface, offset_y=0):
         clip = surface.get_clip()
         surface.set_clip(clip.clip(self.content_rect))
         try:
-            if self.inline_lines is None:
-                return super().draw_body_lines(surface, offset_y + self.scroll.value)
-            y = self.content_rect.top + offset_y + self.scroll.value
-            for line in self.inline_lines:
-                surface.blit(line, (self.content_rect.left, y))
-                y += line.get_height() + 2
-            return y
+            return super().draw_body_lines(surface, offset_y + self.scroll.value)
         finally:
             surface.set_clip(clip)
 
@@ -506,28 +488,24 @@ class _MessageModal(DialogScreen):
 
 
 #: Help content.
-def show_message(title, message, kind="info", on_result=None, *, inline_parts=None, align=None):
+def show_message(title, message, kind):
     """Drop-in replacement for messagebox.showinfo / showwarning / showerror.
 
     `kind` picks the accent color: "info", "success", "warning", or "error".
-    `align` sets plain message lines to "left", "center", or "right". The default is centered.
-    on_result, if given, is called (with no arguments) once the user dismisses it.
     """
-    open_dialog(lambda surface: _MessageModal(surface, title, message, kind, inline_parts, align=align),
-                on_result)
+    open_dialog(lambda surface: _MessageModal(surface, title, message, kind))
 
 
-def show_info(title, message, on_result=None, *, inline_parts=None, align=None):
-    show_message(title, message, kind="info", on_result=on_result, inline_parts=inline_parts,
-                 align=align)
+def show_info(title, message):
+    show_message(title, message, "info")
 
 
-def show_success(title, message, on_result=None):
-    show_message(title, message, kind="success", on_result=on_result)
+def show_success(title, message):
+    show_message(title, message, "success")
 
 
-def show_error(title, message, on_result=None):
-    show_message(title, message, kind="error", on_result=on_result)
+def show_error(title, message):
+    show_message(title, message, "error")
 
 
 # --- Person info (credits) ---
@@ -693,7 +671,7 @@ class _PersonInfoModal(_MessageModal):
             if is_hovered:
                 pygame.draw.line(surface, color, (rect.left, rect.bottom), (rect.right, rect.bottom), 2)
 
-def show_person_info(name, info_text="", links=None, align="center", on_result=None, *, images=None):
+def show_person_info(name, info_text="", links=None, align="center", *, images=None):
     """Popup with free-text info about `name`, plus a list of clickable links below it.
 
     links is a list of {"text": str, "url": str} dicts; each renders as its own
@@ -705,5 +683,4 @@ def show_person_info(name, info_text="", links=None, align="center", on_result=N
     Only PNG files are discovered. Labels default to filenames/relative paths. Overflow
     content scrolls like every message popup (see _MessageModal) while OK stays visible.
     """
-    open_dialog(lambda surface: _PersonInfoModal(surface, name, info_text, links, align, images),
-                on_result)
+    open_dialog(lambda surface: _PersonInfoModal(surface, name, info_text, links, align, images))

@@ -311,9 +311,9 @@ def _ceasefire_refusal(world, country, enemy):
             return ""
         if (ours >= ai_armies.AI_ATTACK_RATIO * max(1.0, theirs)
                 and _reachable_core(world, country, enemy, border[enemy])):
-            return "we can still take territory we claim"
+            return "We can still take territory we claim"
     if world.nation_data[country].get("war_durations", {}).get(enemy, 0) < STALEMATE_DAYS:
-        return "the war has only just begun"
+        return "The war has only just begun"
     return ""
 
 
@@ -396,7 +396,7 @@ def _distance_penalty(context, world, joiner, leader):
 
 def _opinion_text(opinion, distance, minimum):
     distance_text = f", distance -{distance}" if distance else ""
-    return f"opinion of you {opinion:+d}{distance_text} (min {minimum})"
+    return f"Opinion of you {opinion:+d}{distance_text} (min {minimum})"
 
 
 def _join_reason(world, country, asker, distance):
@@ -404,17 +404,17 @@ def _join_reason(world, country, asker, distance):
     nation_data = world.nation_data
     opinion = world.relation(country, asker)
     if opinion - distance >= FRIENDLY:
-        return True, f"friendly: {_opinion_text(opinion, distance, FRIENDLY)}"
+        return True, f"Friendly. {_opinion_text(opinion, distance, FRIENDLY)}"
     threats = _outside_threats(world, country, asker)
     if threats:
-        return True, f"threatened by {queries.get_country_display_name(threats[0], nation_data)}"
+        return True, f"Threatened by {queries.get_country_display_name(threats[0], nation_data)}"
     faction_enemies = {enemy for member in _faction_of(world, asker)
                        for enemy in queries.get_enemies(member, nation_data)}
     shared = sorted(faction_enemies & set(queries.get_enemies(country, nation_data)))
     if shared:
-        return True, f"shared enemy: {queries.get_country_display_name(shared[0], nation_data)}"
+        return True, f"Shared enemy: {queries.get_country_display_name(shared[0], nation_data)}"
     after = " after distance" if distance else ""
-    return False, f"no reason to join (opinion {FRIENDLY}+{after}, a threat, or a shared enemy)"
+    return False, f"No reason to join (opinion {FRIENDLY}+{after}, a threat, or a shared enemy)"
 
 
 def _protection(world, country, asker):
@@ -422,7 +422,7 @@ def _protection(world, country, asker):
     rival = max(_outside_threats(world, country, asker) + [country], key=lambda other: _power(world, other))
     ours, needed = _power(world, asker), _power(world, rival)
     name = "us" if rival == country else queries.get_country_display_name(rival, world.nation_data)
-    return ours >= needed, f"stronger than {name}: {ours:.0f} / {needed:.0f}"
+    return ours >= needed, f"Stronger than {name}: {ours:.0f} / {needed:.0f}"
 
 
 def answer_factors(context, country, asker, action):
@@ -432,7 +432,7 @@ def answer_factors(context, country, asker, action):
     nation_data = world.nation_data
     if action == "CEASEFIRE":
         reason = _ceasefire_refusal(world, country, asker)
-        return [(not reason, reason or "the war is at a stalemate")]
+        return [(not reason, reason or "The war is at a stalemate")]
     opinion = world.relation(country, asker)
     trust = (opinion >= 0, _opinion_text(opinion, 0, 0))
     if action == "FACTION_INVITE":
@@ -443,9 +443,9 @@ def answer_factors(context, country, asker, action):
         distance = _distance_penalty(context, world, asker, country)
         trust = (opinion - distance >= 0, _opinion_text(opinion, distance, 0))
         at_war = bool(queries.get_enemies(asker, nation_data))
-        return [trust, (not at_war, "you are at war" if at_war else "you are at peace")]
+        return [trust, (not at_war, "You are at war" if at_war else "You are at peace")]
     if action == "REQ_MILITARY_ACCESS":
         hostile = war_actions.fights_allies_of(asker, country, nation_data)
-        return [trust, (not hostile, "you are at war with our friends" if hostile
-                        else "you are not at war with our friends")]
-    return [(False, "we have no interest")]
+        return [trust, (not hostile, "You are at war with our friends" if hostile
+                        else "You are not at war with our friends")]
+    return [(False, "We have no interest")]

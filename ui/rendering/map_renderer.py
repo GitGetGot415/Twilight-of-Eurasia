@@ -212,7 +212,7 @@ def draw_map_screen(map_screen, surface, *, selected_routes=(), highlighted_stat
     # While a save runs on its thread, only its progress bar is drawn over the map,
     # so rendering does not compete with the save for the GIL.
     if map_screen.session.is_saving:
-        loading_bar.draw_simple_refresh_bar(surface, "Saving Game...", map_screen.session.save_stage, SAVE_STAGES)
+        loading_bar.draw_simple_refresh_bar(surface, "Saving game...", map_screen.session.save_stage, SAVE_STAGES)
         if draw_hud:
             ui_bars.draw_ui_bars(map_screen, surface)
             if not map_screen.session.selection_mode:
@@ -316,7 +316,7 @@ def _draw_selection_hud(map_screen, surface):
                                    border_color=c.UI_TEXT_LIGHT, border_width=1)
     country = map_screen.pending_selection
     if not country:
-        hint = fonts.get("heading2").render("Select a Country", True, c.UI_TEXT_BRIGHT)
+        hint = fonts.get("heading2").render("Select a country", True, c.UI_TEXT_BRIGHT)
         rect = hint.get_rect(midbottom=(map_screen.selection_start_box.centerx,
                                         map_screen.selection_start_box.top - SELECTION_PAD))
         ui_bars.draw_translucent_panel(surface, rect.inflate(2 * SELECTION_PAD, SELECTION_PAD),

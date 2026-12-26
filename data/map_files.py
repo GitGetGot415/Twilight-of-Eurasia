@@ -5,7 +5,6 @@ from datetime import datetime
 import json
 import os
 from pathlib import Path
-import struct
 import traceback
 
 import pygame
@@ -131,7 +130,6 @@ def _clear_loaded_world(context):
     replace_mapping(world_state, "nation_data", {})
     world_state.factions = {}
     world_state.war_pre_maps = {}
-    replace_mapping(world_state, "raw_json_data", {})
     replace_mapping(world_state, "scenario_metadata", {})
     world_state.default_focus_tree = {}
     world_state.default_decisions = {}
@@ -157,26 +155,13 @@ def _resolve_load_path(load_path):
     return load_path
 
 
-def _load_map_images(context, load_path, load_presentation):
+def _load_map_images(context, load_path):
     world_state = world_for(context)
-    if load_presentation:
-        # --- 1. Image Assets ---
-        # We no longer need the 'if load_path:' check because we guaranteed a path above
-        context.id_map = pygame.image.load(os.path.join(load_path, "id_map.png")).convert()
-
-        # --- ADD THIS: Update map dimensions and camera constraints ---
-        world_state.map_w, world_state.map_h = context.id_map.get_size()
-        context.min_zoom = (c.SCREEN_HEIGHT - 120) / world_state.map_h
-
-        # These layers are replaced by rendered surfaces before they are shown.
-        context.terrain_map = context.political_map = context.cores_map = context.id_map
-
-    else:
-        with open(os.path.join(load_path, "id_map.png"), "rb") as stream:
-            header = stream.read(24)
-        if len(header) != 24 or not header.startswith(b"\x89PNG\r\n\x1a\n"):
-            raise ValueError("The map id_map.png must be a PNG image.")
-        world_state.map_w, world_state.map_h = struct.unpack(">II", header[16:24])
+    context.id_map = pygame.image.load(os.path.join(load_path, "id_map.png")).convert()
+    world_state.map_w, world_state.map_h = context.id_map.get_size()
+    context.min_zoom = (c.SCREEN_HEIGHT - 120) / world_state.map_h
+    # These layers are replaced by rendered surfaces before they are shown.
+    context.terrain_map = context.political_map = context.cores_map = context.id_map
 
 
 def _apply_saved_scenario_settings(context, save_meta):
@@ -232,12 +217,10 @@ def _province_owner(province):
     return c.WATER_MAPPING.get(province.get("terrain", "plains"), province.get("owner", "None"))
 
 
-def _load_provinces(context, raw_map_data, save_meta, disabled_units):
+def _load_provinces(context, raw_map_data, disabled_units):
     world_state = world_for(context)
     # --- 5. Province Processing ---
-    replace_mapping(world_state, "raw_json_data", raw_map_data)
-
-    for k, v in world_state.raw_json_data.items():
+    for k, v in raw_map_data.items():
         color_tuple = queries.province_color_from_key(k)
 
         v["owner"] = _province_owner(v)
@@ -286,15 +269,13 @@ def _load_factions(context, save_meta):
                 if province.get("owner") == country}
 
 
-def load_map_asset_steps(context, load_path, *, load_presentation=True):
-    return LoadingSteps(
-        _load_map_asset_steps(context, load_path, load_presentation=load_presentation),
-        MAP_ASSET_LOADING_STAGES)
+def load_map_asset_steps(context, load_path):
+    return LoadingSteps(_load_map_asset_steps(context, load_path), MAP_ASSET_LOADING_STAGES)
 
 
-def _load_map_asset_steps(context, load_path, *, load_presentation=True):
+def _load_map_asset_steps(context, load_path):
     """Load the world in stages so a loading screen can report progress."""
-    yield "Preparing Map..."
+    yield "Preparing map..."
     world_state = world_for(context)
     session_state = session_for(context)
     _clear_loaded_world(context)
@@ -303,48 +284,47 @@ def _load_map_asset_steps(context, load_path, *, load_presentation=True):
 
     load_path = _resolve_load_path(load_path)
 
-    yield "Loading Map Images..."
-    _load_map_images(context, load_path, load_presentation)
+    yield "Loading map images..."
+    _load_map_images(context, load_path)
 
     # 2. Read the save before any of it is used.
-    yield "Reading Game Data..."
+    yield "Reading game data..."
     save_meta, raw_map_data = read_map_files(load_path)
     game_version.check_save_version(save_meta)
-    yield "Preparing Game Data..."
+    yield "Preparing game data..."
     restore_scenario_metadata(context, save_meta)
 
     _apply_saved_scenario_settings(context, save_meta)
 
     # Active libraries and indexes belong to this world.
-    yield "Preparing Libraries..."
+    yield "Preparing libraries..."
     runtime = rebuild(context)
     unit_lib = runtime.libraries["unit_library"]
     disabled_tech_keys = runtime.disabled_tech_keys
     disabled_units = set(world_state.scenario_settings.get("unit_disabled", []))
 
-    yield "Loading Countries..."
+    yield "Loading countries..."
     _load_nation_records(context, save_meta, disabled_tech_keys)
 
-    # --- THE FIX: Use .get() with a fallback color ---
     context.nation_colors = queries.nation_colors_from(world_state.nation_data)
 
     _restore_session_properties(context, save_meta)
 
-    yield "Loading Provinces..."
-    _load_provinces(context, raw_map_data, save_meta, disabled_units)
+    yield "Loading provinces..."
+    _load_provinces(context, raw_map_data, disabled_units)
     if session_state.selection_mode:
         _check_capitals(context)
     world_state.movement_geometry = queries.MovementGeometry(world_state)
 
     # Set time-appropriate research only for a fresh scenario. Refresh unit
     # stats from the resulting research, or from the research loaded in a save.
-    yield "Preparing Units..."
+    yield "Preparing units..."
     if session_state.selection_mode and queries.scenario_rule(
             world_state.scenario_settings, "force_time_appropriate_research"):
         queries.apply_time_appropriate_research_to_map(context, world_state.time_manager.year)
     else:
         queries.refresh_unit_stats(context)
-    yield "Preparing Diplomacy..."
+    yield "Preparing diplomacy..."
     _load_factions(context, save_meta)
 
     # --- AUTO NAME STARTING UNITS ---

@@ -60,6 +60,17 @@ NOTICE_TITLES = {actions.WAR_DECLARED: "War declared", actions.WAR_JOINED: "New 
 POPUP_TITLES = NOTICE_TITLES
 
 
+def _draw_text_and_button(surface, popup):
+    """A popup's centred text lines and the button that closes it."""
+    y = popup.body_top
+    for line in popup.lines:
+        surface.blit(line, line.get_rect(midtop=(popup.rect.centerx, y)))
+        y += line.get_height() + POPUP_LINE_GAP
+    ui_elements.draw_hud_button(surface, popup.ok_rect,
+                                hovered=popup.ok_rect.collidepoint(pygame.mouse.get_pos()))
+    surface.blit(popup.ok_label, popup.ok_label.get_rect(center=popup.ok_rect.center))
+
+
 class DiplomaticPopup:
     def __init__(self, sender, about, text, nation_data, title=None):
         self.has_appeared = False
@@ -105,15 +116,7 @@ class DiplomaticPopup:
         for flag, position in self.flags:
             surface.blit(flag, position)
             pygame.draw.rect(surface, c.HUD_PANEL_BORDER, (*position, *POPUP_FLAG_SIZE), 1)
-
-        y = self.body_top
-        for line in self.lines:
-            surface.blit(line, line.get_rect(midtop=(rect.centerx, y)))
-            y += line.get_height() + POPUP_LINE_GAP
-
-        ui_elements.draw_hud_button(surface, self.ok_rect,
-                                    hovered=self.ok_rect.collidepoint(pygame.mouse.get_pos()))
-        surface.blit(self.ok_label, self.ok_label.get_rect(center=self.ok_rect.center))
+        _draw_text_and_button(surface, self)
 
 
 class SuperEventPopup:
@@ -153,13 +156,7 @@ class SuperEventPopup:
         for line in self.title:
             surface.blit(line, line.get_rect(midtop=(rect.centerx, y)))
             y += line.get_height()
-        y = self.body_top
-        for line in self.lines:
-            surface.blit(line, line.get_rect(midtop=(rect.centerx, y)))
-            y += line.get_height() + POPUP_LINE_GAP
-        ui_elements.draw_hud_button(surface, self.ok_rect,
-                                    hovered=self.ok_rect.collidepoint(pygame.mouse.get_pos()))
-        surface.blit(self.ok_label, self.ok_label.get_rect(center=self.ok_rect.center))
+        _draw_text_and_button(surface, self)
 
 
 def superevent_open(map_screen):

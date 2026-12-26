@@ -141,7 +141,7 @@ def _construct(context, ai_name, data, my_provs, industry, at_war, navy):
         elif free_slots <= 0:
             building = c.INFRASTRUCTURE
         try:
-            production_actions.queue_construction(context, ai_name, site, building, authority="ai")
+            production_actions.queue_construction(context, ai_name, site, building)
         except ValueError:
             continue
         queued_sites.add(site["id"])
@@ -299,7 +299,7 @@ def _assign_factories(context, ai_name, data, spend, military, buildable, missin
 
     for index in reversed(range(len(lines))):
         if own(lines[index]) and lines[index]["product"] not in buildable:
-            production_actions.remove_production_line(context, ai_name, index, authority="ai")
+            production_actions.remove_production_line(context, ai_name, index)
 
     # Take factories off the lines over their share.
     moves = military if rebalance else max(1, round(military * ai_tuning.AI_FACTORY_MOVE_SHARE))
@@ -311,8 +311,7 @@ def _assign_factories(context, ai_name, data, spend, military, buildable, missin
         cut = min(line["factories"] - max(0, left.get(line["product"], 0)), moves)
         if cut > 0:
             index = next(index for index, other in enumerate(lines) if other is line)
-            production_actions.set_line_factories(context, ai_name, index, line["factories"] - cut,
-                                                  authority="ai")
+            production_actions.set_line_factories(context, ai_name, index, line["factories"] - cut)
             moves -= cut
         left[line["product"]] = left.get(line["product"], 0) - line["factories"]
 
@@ -330,14 +329,14 @@ def _assign_factories(context, ai_name, data, spend, military, buildable, missin
                          None)
             if index is None:
                 try:
-                    production_actions.add_production_line(context, ai_name, name, authority="ai")
+                    production_actions.add_production_line(context, ai_name, name)
                 except ValueError:
                     break
                 index = len(lines) - 1
                 before = 0
             else:
                 before = lines[index]["factories"]
-            production_actions.set_line_factories(context, ai_name, index, before + need, authority="ai")
+            production_actions.set_line_factories(context, ai_name, index, before + need)
             given = lines[index]["factories"] - before
             if given <= 0:
                 break
@@ -379,7 +378,7 @@ def _deploy(context, ai_name, data, my_provs, unit_library, at_war, plans, backl
             choices = sites if unit_library.get(group[0]["unit"], {}).get("naval_unit") else options
             for city in random.sample(choices, len(choices)):
                 try:
-                    production_actions.set_deployment_site(context, ai_name, key, city, authority="ai")
+                    production_actions.set_deployment_site(context, ai_name, key, city)
                     break
                 except ValueError:
                     continue
@@ -395,7 +394,7 @@ def _deploy(context, ai_name, data, my_provs, unit_library, at_war, plans, backl
         # Always keep one division in training.
         if queued and (backlog + cost > budget or needed > manpower):
             continue
-        production_actions.queue_deployment(context, ai_name, random.choice(options), name, authority="ai")
+        production_actions.queue_deployment(context, ai_name, random.choice(options), name)
         backlog += cost
         manpower -= needed
         queued = True
@@ -406,14 +405,14 @@ def _deploy(context, ai_name, data, my_provs, unit_library, at_war, plans, backl
     for name in sorted(stockpile):
         if not unit_library.get(name, {}).get("naval_unit") or stockpile[name] < 1:
             continue
-        ports = [port for port in (queries.get_deployment_site(context, ai_name, city, name) for city in sites)
+        ports = [port for port in (queries.get_deployment_site(context, city, name) for city in sites)
                  if port is not None and not queries.is_province_in_active_combat(context, port)]
         reserve = fleet.count(name) * ai_tuning.AI_REINFORCEMENT_RESERVE
         for _ in range(max(0, int(stockpile[name] - reserve))):
             if not ports:
                 break
             try:
-                production_actions.queue_deployment(context, ai_name, random.choice(ports), name, authority="ai")
+                production_actions.queue_deployment(context, ai_name, random.choice(ports), name)
             except ValueError:
                 break
 

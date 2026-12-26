@@ -1,6 +1,5 @@
 import subprocess
 import sys
-from bisect import bisect_right
 from functools import lru_cache
 
 import pygame
@@ -16,7 +15,7 @@ from ui.background_styles import SLIDER_STYLES, TEXT_INPUT_STYLE
 from ui import sound_effects
 from ui.rendering.font_manager import fonts
 from ui.rendering import symbol_loader
-from ui.widgets.text_utils import wrap_paragraph_spans, wrap_text
+from ui.widgets.text_utils import wrap_text
 
 BACK_BTN_MAP_CENTER = (50, c.TOP_BAR_UI_CENTER_Y)
 ICON_SPEED = "Lightning"
@@ -25,7 +24,6 @@ RESOURCE_ICONS = {"manpower": "Infantry"}
 ICON_PRODUCTION = "Gear"
 
 PROGRESS_FILL_COLOR = (80, 160, 80)
-PROGRESS_DISABLED_FILL_COLOR = (100, 100, 100)
 
 UI_ICONS = {}
 
@@ -72,7 +70,7 @@ def _dither_squares(width, boundaries):
                 yield x, y, band, checker
 
 
-def _dithers(width, height, shade_count):
+def _dithers(height, shade_count):
     """Small buttons use bands without dithering."""
     return height >= shade_count * _BUTTON_PIXEL_SIZE * 3
 
@@ -102,7 +100,7 @@ def _button_background(size, color, pressed, border_width, gradient_strength=1.0
                                 boundaries[i + 1] - boundaries[i]))
 
     # Blend shade boundaries with the shared square pattern.
-    if gradient_strength and (force_dithering or _dithers(width, height, shade_count)):
+    if gradient_strength and (force_dithering or _dithers(height, shade_count)):
         for x, y, band, checker in _dither_squares(width, boundaries):
             background.fill(shades[band - 1 + checker],
                             (x, y, min(_BUTTON_PIXEL_SIZE, width - x), _BUTTON_PIXEL_SIZE))
@@ -136,7 +134,7 @@ def draw_color_gradient(surface, rect, colors, *, stepped=True, bands=None, dith
         shades.append(shade)
         surface.fill(shade, (rect.x, rect.y + boundaries[band], rect.width,
                              boundaries[band + 1] - boundaries[band]))
-    if stepped and dithering and _dithers(rect.width, rect.height, count):
+    if stepped and dithering and _dithers(rect.height, count):
         for x, y, band, checker in _dither_squares(rect.width, boundaries):
             surface.fill(shades[band - 1 + checker],
                          (rect.x + x, rect.y + y,
@@ -189,9 +187,9 @@ def draw_pixel_panel(surface, rect, color, border_color=(20, 20, 20), *, gradien
 
 
 def _button_style(rect, color, hover_color, pressed_color, selected, disabled, pressed, border_color=None,
-                  hover_blocked=False, hovered=None):
+                  hover_blocked=False):
     """Resolve shared button colors, outline width, and pressed state."""
-    hovered = not hover_blocked and (rect.collidepoint(pygame.mouse.get_pos()) if hovered is None else hovered)
+    hovered = not hover_blocked and rect.collidepoint(pygame.mouse.get_pos())
     if pressed is None:
         pressed = pygame.mouse.get_pressed()[0]
     depressed = not disabled and pressed and hovered
@@ -213,10 +211,10 @@ def _button_style(rect, color, hover_color, pressed_color, selected, disabled, p
 
 def draw_pixel_button(surface, rect, color, *, hover_color=None, pressed_color=None,
                       selected=False, disabled=False, pressed=None,
-                      border_color=None, gradient_strength=1.0, hovered=None):
+                      border_color=None, gradient_strength=1.0):
     """Draw button states. Callers retain their existing labels and input handlers."""
     current_color, outline, width, depressed = _button_style(
-        rect, color, hover_color, pressed_color, selected, disabled, pressed, border_color, hovered=hovered)
+        rect, color, hover_color, pressed_color, selected, disabled, pressed, border_color)
     draw_pixel_panel(surface, rect, current_color, outline,
                      border_width=width, recessed=depressed, gradient_strength=gradient_strength)
 
@@ -250,7 +248,7 @@ def _hud_label(font, text, color):
 
 
 def draw_progress_bar(surface, rect, ratio, color=PROGRESS_FILL_COLOR, *,
-                      track_color=(40, 40, 60), border_color=(200, 200, 200), disabled=False):
+                      track_color=(40, 40, 60), border_color=(200, 200, 200)):
     """Clip a cached full-width fill so progress changes reuse the same shading."""
     draw_pixel_panel(surface, rect, track_color, border_color, recessed=True)
     inner = rect.inflate(-4, -4)
@@ -258,9 +256,8 @@ def draw_progress_bar(surface, rect, ratio, color=PROGRESS_FILL_COLOR, *,
         return
     fill_width = int(inner.width * max(0.0, min(1.0, ratio)))
     if fill_width:
-        fill_color = PROGRESS_DISABLED_FILL_COLOR if disabled else color
         # Thin progress fills still need dithering below the button-height threshold.
-        background = _button_background(inner.size, tuple(fill_color[:3]), False, 0,
+        background = _button_background(inner.size, tuple(color[:3]), False, 0,
                                         force_dithering=True)
         surface.blit(background, inner, (0, 0, fill_width, inner.height))
 
@@ -287,6 +284,14 @@ def scale_icon(icon_name, size):
 def _scaled_ui_icon(icon_surf, size):
     return pygame.transform.smoothscale(icon_surf, (size, size))
 
+@lru_cache(maxsize=2)
+def move_arrow(up):
+    """A small triangle for the move up/down buttons."""
+    image = pygame.Surface((11, 6), pygame.SRCALPHA)
+    points = ((0, 5), (5, 0), (10, 5)) if up else ((0, 0), (5, 5), (10, 0))
+    pygame.draw.polygon(image, c.UI_TEXT_BRIGHT, points)
+    return image
+
 def draw_notification_badge(surface, rect, text, color=None):
     """Draws the small red circle + text badge used to flag a button (unread
     counts, "you have a free research slot", "this scenario setting isn't at
@@ -307,7 +312,6 @@ class Button:
     shading = True
     notification_color = None
 
-    # UPDATED: Added font_preset parameter defaulting to "button"
     def __init__(self, x, y, size_preset, color_preset, text, callback, image=None, show_text=True, layout="horizontal", font_preset="button", font_size=None, sound_kind="click"):
         if isinstance(size_preset, (tuple, list)):
             self.width, self.height = (int(size_preset[0]), int(size_preset[1]))
@@ -573,19 +577,13 @@ BACK_BTN_STYLES = {
 }
 
 
-def make_back_button(on_click, style="menu", pos=None, label="Back", color="red"):
+def make_back_button(on_click, style="menu"):
     """The one way to build a screen's back button.
 
-    There were ~40 of these written out by hand in four different position
-    conventions, and one file (faction_territories.py) used two of them for the same
-    button on two of its screens. The two dominant conventions are kept as two
-    named styles rather than merged: collapsing them would move the button on
-    every menu screen or on every map-layered screen, for no benefit.
-
-    Pass `pos` to place the button relative to a panel; it wins over `style`.
+    Each style is a position: one for menu screens and one for map-layered screens.
     """
-    x, y = pos if pos is not None else BACK_BTN_STYLES.get(style, c.BACK_BTN_TOPLEFT)
-    return Button(x, y, "small", color, label, on_click, sound_kind="back")
+    x, y = BACK_BTN_STYLES.get(style, c.BACK_BTN_TOPLEFT)
+    return Button(x, y, "small", "red", "Back", on_click, sound_kind="back")
 
 
 def toggle_color(is_selected):
@@ -598,16 +596,10 @@ def on_off_color(is_on):
     return "green" if is_on else "red"
 
 
-def make_choice_button(x, y, size_preset, label, is_selected, on_click, *, enabled=True,
-                       idle_color="blue", **button_options):
-    """One button in a group of options: green with the gold border when selected.
-
-    An unavailable option is greyed and cannot be clicked.
-    """
-    button = Button(x, y, size_preset, "green" if is_selected else idle_color, label, on_click, **button_options)
+def make_choice_button(x, y, size_preset, label, is_selected, on_click, **button_options):
+    """One button in a group of options: green with the gold border when selected."""
+    button = Button(x, y, size_preset, "green" if is_selected else "grey", label, on_click, **button_options)
     button.is_selected = is_selected
-    if not enabled:
-        button.apply_state(enabled=False)
     return button
 
 
@@ -622,14 +614,12 @@ def make_toggle_button(x, y, size_preset, label, is_on, on_click, **button_optio
                   on_click, **button_options)
 
 
-def make_info_button(x, y, on_click, y_offset=0):
+def make_info_button(x, y, on_click):
     """Builds the standard small help button beside a settings control.
 
-    Each screen owns its own local ``y_offset`` because its neighboring control
-    size is local layout, while the button's behavior and visual identity stay
-    consistent everywhere. The popup it opens plays the info sound.
+    The popup it opens plays the info sound.
     """
-    return Button(x, y + y_offset, "scenario_setting_info", "light_blue", "?", on_click,
+    return Button(x, y, "scenario_setting_info", "light_blue", "?", on_click,
                   sound_kind=None)
 
 
@@ -676,7 +666,7 @@ def draw_slider(surface, rect, handle_rect, *, dragging=False, allowed_ratio=1.0
                      handle_rect, border)
 
 class Slider:
-    def __init__(self, x, y, width, text, initial_val, callback, visual_max=1.0, allowed_max=1.0, *, click_track=False):
+    def __init__(self, x, y, width, text, initial_val, callback, visual_max=1.0, allowed_max=1.0):
         self.rect = pygame.Rect(x, y, width, 20)
         self.visual_max = visual_max
         self.allowed_max = allowed_max
@@ -687,7 +677,6 @@ class Slider:
         self.handle_rect = pygame.Rect(x + (width * ratio) - 10, y - 5, 20, 30)
         self.text = text
         self.callback = callback
-        self.click_track = click_track
         self.dragging = False
         self.visible = True
         # A disabled slider is a locked track reading OFF that ignores input.
@@ -734,15 +723,12 @@ class Slider:
             return
         
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-            on_handle = self.handle_rect.collidepoint(event.pos)
-            if not (on_handle or self.click_track and self.rect.collidepoint(event.pos)):
+            if not self.handle_rect.collidepoint(event.pos):
                 return
             if self.click_guard is not None and not self.click_guard():
                 return
             self.dragging = True
             self.last_display_string = self.get_display_string()
-            if not on_handle:
-                self._set_from_pointer(event.pos[0])
 
         elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
             self.dragging = False
@@ -796,15 +782,9 @@ def draw_text_input_background(surface, rect, active=False, *,
 
 
 def draw_text_box(surface, rect, text, active=False, font=None, placeholder=None,
-                  pad_x=10, show_caret=True, *, bg_color=None, border_color=None,
-                  gradient_strength=None, text_color=(255, 255, 255), wrap=False):
-    """Draw a text entry box with optional word wrapping.
-
-    Nine screens carried their own copy of these four steps, between them using
-    six different fills and four different borders for the same widget. The
-    colors come from the shared palette now. `font` stays a parameter because
-    the boxes genuinely differ in size, from the unit-rename strip to the
-    faction title bar.
+                  pad_x=10, *, bg_color=None, border_color=None,
+                  gradient_strength=None, text_color=(255, 255, 255)):
+    """Draw a text entry box.
 
     The clip is intersected with whatever is already set rather than replacing
     it, so a box drawn inside a scrolling pane still gets cut off at the pane's
@@ -817,31 +797,21 @@ def draw_text_box(surface, rect, text, active=False, font=None, placeholder=None
 
     if not text and placeholder:
         text, text_color = placeholder, c.UI_TEXT_MUTED
-    elif active and show_caret:
+    elif active:
         text += "|"
 
     old_clip = surface.get_clip()
     inner = rect.inflate(-6, -4)
     surface.set_clip(inner.clip(old_clip) if old_clip else inner)
     # Keep the caret visible while typing and show the start when unfocused.
-    if wrap:
-        inset_y = 4
-        line_height = font.get_linesize()
-        visible_lines = max(1, (rect.height - 2 * inset_y) // line_height)
-        lines = wrap_text(text, font, max(1, rect.width - 2 * pad_x))
-        lines = lines[-visible_lines:] if active else lines[:visible_lines]
-        for row, line in enumerate(lines):
-            surface.blit(font.render(line, True, text_color),
-                         (rect.x + pad_x, rect.y + inset_y + row * line_height))
-    else:
-        text_surf = font.render(text, True, text_color)
-        text_x = _text_box_text_x(rect, inner, text_surf.get_width(), pad_x, active)
-        surface.blit(text_surf, text_surf.get_rect(midleft=(text_x, rect.centery)))
+    text_surf = font.render(text, True, text_color)
+    text_x = _text_box_text_x(rect, inner, text_surf.get_width(), pad_x, active)
+    surface.blit(text_surf, text_surf.get_rect(midleft=(text_x, rect.centery)))
     surface.set_clip(old_clip)
 
 
 class TextField:
-    """A text entry box with optional word wrapping and the same interface as Button
+    """A text entry box with the same interface as Button
     (.rect, .visible, .handle_event(event), .draw(surface)) so it can sit in a
     screen's `self.elements` list and get events/drawing for free.
 
@@ -851,14 +821,11 @@ class TextField:
     behaviour between fields should defocus other fields themselves on click.
     on_change receives the new text after each edit, for a screen that applies
     the value while the player types. A disabled field shows muted text and
-    ignores edits. Wrapped fields also support caret placement, selection, and
-    vertical scrolling.
+    ignores edits.
     """
-    WRAP_INSET_Y = 4
-    WRAP_SCROLLBAR_WIDTH = 15
 
     def __init__(self, x, y, width, height, initial_text="", numeric=False,
-                max_length=None, on_submit=None, label=None, on_change=None, pad_x=8, font_preset="normal", *, wrap=False):
+                max_length=None, on_submit=None, label=None, on_change=None, pad_x=8, font_preset="normal"):
         self.rect = pygame.Rect(x, y, width, height)
         self.text = str(initial_text)
         self.numeric = numeric
@@ -868,20 +835,10 @@ class TextField:
         self.on_change = on_change
         self.pad_x = pad_x
         self.font_preset = font_preset
-        self.wrap = wrap
         self.active = False
         self.visible = True
         self.disabled = False
         self.click_guard = None
-        if wrap:
-            # ScrollState's scrollbar renderer imports this widget module.
-            from ui.widgets.scrolling import ScrollState
-
-            self._text_scroll = ScrollState()
-            self._line_cache = None
-            self._caret = self._anchor = len(self.text)
-            self._caret_row = None
-            self._selecting = False
 
     def _valid_char(self, ch):
         if self.numeric:
@@ -890,14 +847,6 @@ class TextField:
 
     def handle_event(self, event):
         if not self.visible:
-            return
-
-        if event.type == pygame.WINDOWFOCUSLOST:
-            self.cancel_pointer_input()
-            return
-
-        if self.wrap and event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP, pygame.MOUSEMOTION, pygame.MOUSEWHEEL):
-            self._handle_wrapped_pointer(event)
             return
 
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
@@ -911,12 +860,9 @@ class TextField:
         if self.disabled or not self.active or event.type != pygame.KEYDOWN:
             return
 
-        if self.wrap:
-            status = self._edit_wrapped_text(event)
-        else:
-            text, status = process_text_input(event, self.text, max_length=self.max_length,
-                                              validation_func=self._valid_char)
-            self._set_text(text)
+        text, status = process_text_input(event, self.text, max_length=self.max_length,
+                                          validation_func=self._valid_char)
+        self.set_text(text)
         if status == "SUBMIT":
             self.active = False
             if self.on_submit:
@@ -925,175 +871,11 @@ class TextField:
             self.active = False
 
     def set_text(self, text):
-        """Replace the field text and reset wrapped caret and scroll state."""
-        text = str(text)
-        if self.wrap:
-            self._caret = self._anchor = len(text)
-            self._caret_row = None
-            self._text_scroll.value = 0
-            self._line_cache = None
-        self._set_text(text)
-
-    def _set_text(self, text):
+        """Replace the field text."""
         if text != self.text:
             self.text = text
             if self.on_change:
                 self.on_change(text)
-
-    def cancel_pointer_input(self):
-        if self.wrap:
-            self._selecting = False
-            self._text_scroll.cancel()
-
-    def _wrapped_layout(self):
-        font = fonts.get(self.font_preset)
-        view = self.rect.inflate(-2 * self.pad_x, -2 * self.WRAP_INSET_Y)
-        view.width = max(1, view.width - self.WRAP_SCROLLBAR_WIDTH)
-        line_height = font.get_linesize()
-        cache_key = (self.text, font, view.width)
-        if self._line_cache is None or self._line_cache[0] != cache_key:
-            self._line_cache = cache_key, wrap_paragraph_spans(self.text, font, view.width)
-        lines = self._line_cache[1]
-        self._text_scroll.limit = min(0, view.height - len(lines) * line_height)
-        self._text_scroll.scroll_by(0)
-        if not self._text_scroll.limit:
-            self._text_scroll.track = self._text_scroll.handle = None
-            self._text_scroll.cancel()
-        self._caret = min(self._caret, len(self.text))
-        self._anchor = min(self._anchor, len(self.text))
-        return font, view, line_height, lines
-
-    def _wrapped_index(self, font, line, x):
-        start, end = line
-        width_at = lambda index: font.size(self.text[start:index])[0]
-        right = min(end, start + bisect_right(range(start, end + 1), x, key=width_at))
-        left = max(start, right - 1)
-        return min((left, right), key=lambda index: abs(x - width_at(index)))
-
-    def _wrapped_row(self, lines):
-        if self._caret_row is not None and self._caret_row < len(lines):
-            start, end = lines[self._caret_row]
-            if start <= self._caret <= end:
-                return self._caret_row
-        return bisect_right(lines, self._caret, key=lambda line: line[0]) - 1
-
-    def _place_caret(self, index, row=None, *, extend=False):
-        self._caret, self._caret_row = index, row
-        if not extend:
-            self._anchor = index
-
-    def _handle_wrapped_pointer(self, event):
-        scroll = self._text_scroll
-        if event.type == pygame.MOUSEBUTTONUP and event.button == 1:
-            self.cancel_pointer_input()
-            return
-        if event.type == pygame.MOUSEWHEEL:
-            if self.rect.collidepoint(getattr(event, "pos", None) or pygame.mouse.get_pos()):
-                _, _, line_height, _ = self._wrapped_layout()
-                scroll.scroll_by(event.y * line_height)
-            return
-        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-            self.cancel_pointer_input()
-            font, view, line_height, lines = self._wrapped_layout()
-            if scroll.press_scrollbar(event.pos):
-                return
-            self.active = (not self.disabled and self.rect.collidepoint(event.pos)
-                           and (self.click_guard is None or self.click_guard()))
-            if not self.active:
-                return
-            self._selecting = True
-            extend = bool(pygame.key.get_mods() & pygame.KMOD_SHIFT)
-        elif event.type == pygame.MOUSEMOTION:
-            if scroll.bar_drag:
-                scroll.snap(event.pos)
-                return
-            if not self.active or not self._selecting or self.disabled:
-                return
-            extend = True
-            font, view, line_height, lines = self._wrapped_layout()
-        else:
-            return
-
-        x, y = event.pos
-        if event.type == pygame.MOUSEMOTION and not view.top <= y < view.bottom:
-            scroll.scroll_by(line_height if y < view.top else -line_height)
-            y = max(view.top, min(view.bottom - 1, y))
-        row = (y - view.y - round(scroll.value)) // line_height
-        row = min(len(lines) - 1, max(0, row))
-        self._place_caret(self._wrapped_index(font, lines[row], x - view.x), row, extend=extend)
-
-    def _edit_wrapped_text(self, event):
-        font, view, line_height, lines = self._wrapped_layout()
-        key = event.key
-        mods = getattr(event, "mod", 0)
-        extend = bool(mods & pygame.KMOD_SHIFT)
-        shortcut = bool(mods & (pygame.KMOD_CTRL | pygame.KMOD_GUI))
-        start, end = sorted((self._caret, self._anchor))
-        row = self._wrapped_row(lines)
-        if shortcut and key == pygame.K_a:
-            self._anchor = 0
-            self._place_caret(len(self.text), extend=True)
-        elif key in (pygame.K_LEFT, pygame.K_RIGHT):
-            step = -1 if key == pygame.K_LEFT else 1
-            index = max(0, min(len(self.text), self._caret + step))
-            if not extend and start != end:
-                index = start if step < 0 else end
-            self._place_caret(index, extend=extend)
-        elif key in (pygame.K_UP, pygame.K_DOWN):
-            x = font.size(self.text[lines[row][0]:self._caret])[0]
-            target_row = max(0, min(len(lines) - 1, row + (-1 if key == pygame.K_UP else 1)))
-            self._place_caret(self._wrapped_index(font, lines[target_row], x), target_row, extend=extend)
-        elif key in (pygame.K_HOME, pygame.K_END):
-            if shortcut:
-                row = 0 if key == pygame.K_HOME else len(lines) - 1
-            self._place_caret(lines[row][int(key == pygame.K_END)], row, extend=extend)
-        else:
-            if shortcut and key in (pygame.K_c, pygame.K_x):
-                if start == end or not copy_to_clipboard(self.text[start:end]) or key == pygame.K_c:
-                    return "TYPING"
-                inserted = ""
-            elif key in (pygame.K_BACKSPACE, pygame.K_DELETE):
-                if start == end:
-                    if key == pygame.K_BACKSPACE:
-                        start = max(0, start - 1)
-                    else:
-                        end = min(len(self.text), end + 1)
-                inserted = ""
-            else:
-                capacity = None if self.max_length is None else max(0, self.max_length - len(self.text) + end - start)
-                inserted, status = process_text_input(event, "", max_length=capacity, validation_func=self._valid_char)
-                if not inserted:
-                    return status
-            self._set_text(self.text[:start] + inserted + self.text[end:])
-            self._place_caret(start + len(inserted))
-            _, view, line_height, lines = self._wrapped_layout()
-        self._text_scroll.ensure_row_visible(self._wrapped_row(lines), line_height, view.height)
-        return "TYPING"
-
-    def _draw_wrapped_text(self, surface, text_color):
-        draw_text_input_background(surface, self.rect, self.active)
-        font, view, line_height, lines = self._wrapped_layout()
-        scroll = self._text_scroll
-        old_clip = surface.get_clip()
-        surface.set_clip(view.clip(old_clip))
-        selection_start, selection_end = sorted((self._caret, self._anchor))
-        caret_row = self._wrapped_row(lines)
-        for row, (start, end) in enumerate(lines):
-            y = view.y + row * line_height + round(scroll.value)
-            if y + line_height <= view.top or y >= view.bottom:
-                continue
-            if self.active and selection_start < end and selection_end > start and selection_start != selection_end:
-                left = font.size(self.text[start:max(start, selection_start)])[0]
-                right = font.size(self.text[start:min(end, selection_end)])[0]
-                surface.fill(c.UI_ACCENT_BLUE, (view.x + left, y, right - left, line_height))
-            surface.blit(font.render(self.text[start:end], True, text_color), (view.x, y))
-            if self.active and row == caret_row:
-                x = min(view.right - 1, view.x + font.size(self.text[start:self._caret])[0])
-                pygame.draw.line(surface, text_color, (x, y), (x, y + font.get_height() - 1))
-        surface.set_clip(old_clip)
-        if scroll.limit:
-            scroll.draw_scrollbar(surface, self.rect.right - self.WRAP_SCROLLBAR_WIDTH - self.WRAP_INSET_Y,
-                                  view.y, view.height, self.WRAP_SCROLLBAR_WIDTH)
 
     def draw(self, surface):
         if not self.visible:
@@ -1105,11 +887,8 @@ class TextField:
             surface.blit(label_surf, label_surf.get_rect(midright=(self.rect.x - 10, self.rect.centery)))
 
         text_color = c.UI_TEXT_MUTED if self.disabled else (255, 255, 255)
-        if self.wrap:
-            self._draw_wrapped_text(surface, text_color)
-        else:
-            draw_text_box(surface, self.rect, self.text, active=self.active,
-                          font=fonts.get(self.font_preset), pad_x=self.pad_x, text_color=text_color)
+        draw_text_box(surface, self.rect, self.text, active=self.active,
+                      font=fonts.get(self.font_preset), pad_x=self.pad_x, text_color=text_color)
 
 def copy_to_clipboard(text):
     """Push text to the OS clipboard, including macOS SDL fallback builds."""
@@ -1255,29 +1034,6 @@ def draw_icon_row(surface, font, base_text, entries, x, y, color,
 
     return curr_x
 
-def get_combat_stat_entries(atk, df, hp, spd, labeled=True):
-    """Builds the same combat-stat entries used by ``draw_combat_stats``."""
-    defense_text = queries.format_number(df)
-    speed_text = f"{spd:.2f}".rstrip("0").rstrip(".") if isinstance(spd, float) else queries.format_number(spd)
-
-    if labeled:
-        stats = [
-            (c.ICON_ATTACK, f"ATK: {queries.format_number(atk)}"),
-            (c.ICON_DEFENSE, f"DEF: {defense_text}"),
-            (c.ICON_HEALTH, f"HP: {queries.format_number(hp)}"),
-            (ICON_SPEED, f"SPD: {speed_text}"),
-        ]
-    else:
-        stats = [
-            (c.ICON_ATTACK, queries.format_number(atk)),
-            (c.ICON_DEFENSE, defense_text),
-            (c.ICON_HEALTH, queries.format_number(hp)),
-            (ICON_SPEED, speed_text),
-        ]
-    if not df:
-        stats.pop(1)
-    return stats
-
 def draw_cost_string(surface, font, costs, x, y, color):
     """Cost row from (icon name, amount) pairs; zero amounts are left out."""
     entries = [(icon, queries.format_number(amount)) for icon, amount in costs if amount]
@@ -1286,15 +1042,16 @@ def draw_cost_string(surface, font, costs, x, y, color):
     return draw_icon_row(surface, font, "", entries, x, y, color,
                           icon_size=16, icon_gap=4, empty_text="Free")
 
-def draw_combat_stats(surface, font, base_text, atk, df, hp, spd, x, y, color,
-                      labeled=True):
+def draw_combat_stats(surface, font, base_text, atk, df, hp, spd, x, y, color):
     """Attack/defense/health/speed row.
 
     Defense is hidden entirely when base defense is 0, the same way a free
     cost is hidden in draw_cost_string.
-    `labeled=False` drops the "ATK:"-style prefixes and shows bare numbers
-    next to each icon, for compact single-line layouts.
     """
-    stats = get_combat_stat_entries(atk, df, hp, spd, labeled)
+    speed_text = f"{spd:.2f}".rstrip("0").rstrip(".") if isinstance(spd, float) else queries.format_number(spd)
+    stats = [(c.ICON_ATTACK, f"ATK: {queries.format_number(atk)}")]
+    if df:
+        stats.append((c.ICON_DEFENSE, f"DEF: {queries.format_number(df)}"))
+    stats += [(c.ICON_HEALTH, f"HP: {queries.format_number(hp)}"), (ICON_SPEED, f"SPD: {speed_text}")]
     return draw_icon_row(surface, font, base_text, stats, x, y, color)
 

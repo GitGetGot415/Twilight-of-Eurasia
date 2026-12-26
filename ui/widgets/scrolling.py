@@ -141,6 +141,12 @@ class ScrollState:
         self.bar_drag = False
         self.content_drag = None
 
+    def reset(self):
+        """Go back to the start of the content, with no scrollbar until the next draw."""
+        self.cancel()
+        self.value = 0
+        self.track = self.handle = None
+
     def snap(self, position):
         """Move the handle under the pointer, keeping the point where it was grabbed."""
         point = position[self.index] - self.grab_offset
@@ -248,24 +254,19 @@ class ScrollPanes:
 
     def pane(self, name):
         """The ScrollState of one pane."""
-        return self.scroll_state(name, self.pane_scroll_axis(name))
+        return self.scroll_state(name, "y")
 
     def pane_scroll(self, name):
         return self.pane(name).value
 
-    def pane_scroll_axis(self, name):
-        """Screens can opt individual panes into horizontal scrolling."""
-        return "y"
-
-    def pane_rows(self, name, count, top, view_h, row_h=None):
+    def pane_rows(self, name, count, top, view_h):
         """Yields (index, y) for the rows of `name` that are worth drawing.
 
         Use the full clipping region for row inclusion, clicks and the scroll
         limit. Subtracting a row height here makes rows pop out before they
         have finished sliding behind the bottom edge.
         """
-        row_h = row_h or self.ROW_HEIGHT
-        return self.layout_list_rows(count, row_h, top, view_h=view_h,
+        return self.layout_list_rows(count, self.ROW_HEIGHT, top, view_h=view_h,
                                      cull_top=top, cull_bottom=top + view_h, scroll=self.pane(name))
 
     def add_pane_row(self, name, element):
@@ -276,13 +277,13 @@ class ScrollPanes:
         self.elements.append(element)
         return element
 
-    def route_pane_scroll(self, event, rects=None):
+    def route_pane_scroll(self, event):
         """Wheel goes to whichever pane the cursor is over; scrollbar presses and
         drags are offered to every pane, which each ignore what is not theirs.
 
         Returns True when the event was consumed.
         """
-        rects = self.pane_rects() if rects is None else rects
+        rects = self.pane_rects()
         if event.type == pygame.MOUSEWHEEL:
             pos = pygame.mouse.get_pos()
             for name, rect in rects.items():
@@ -296,7 +297,7 @@ class ScrollPanes:
                 return True
         return False
 
-    def draw_panes(self, surface, rects=None, backdrops=None, foregrounds=None):
+    def draw_panes(self, surface, backdrops=None, foregrounds=None):
         """Draws each pane's rows clipped to its own rect, then the fixed chrome.
 
         `backdrops` is an optional {pane_name: callable(surface)} drawn inside
@@ -309,7 +310,7 @@ class ScrollPanes:
         needs -- a flag, a line of stat icons -- since a Button can only render
         one string and the decoration has to crop with the row it belongs to.
         """
-        rects = self.pane_rects() if rects is None else rects
+        rects = self.pane_rects()
         for name, rect in rects.items():
             if not rect:
                 continue

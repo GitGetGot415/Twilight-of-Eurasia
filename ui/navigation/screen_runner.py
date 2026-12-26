@@ -21,21 +21,20 @@ class _LoadingModal:
     """Run staged loading with the normal event loop owning the display.
 
     Work runs on one worker while the UI draws only a frozen background.
-    Completion and error callbacks always run on the UI thread.
+    The completion callback always runs on the UI thread.
     """
 
     # Fullscreen changes must not replace the display during surface construction.
     listening_for = True
     text_input_active = True
 
-    def __init__(self, steps, status, on_done, on_error):
+    def __init__(self, steps, status, on_done):
         self.steps = iter(steps)
         self.total = steps.total
         self.completed = 0
         self.stage_started = False
         self.status = status
         self.on_done = on_done
-        self.on_error = on_error
         self.background = pygame.display.get_surface().copy()
         self.drawn = False
         self.started = False
@@ -72,8 +71,10 @@ class _LoadingModal:
         if self.finished.is_set():
             modal_stack.pop()
             if self.error is not None:
-                self.on_error(self.error)
-            elif self.on_done:
+                # dialogs imports screen_runner through its shared screen components.
+                from ui import dialogs
+                dialogs.show_error("Load Failed", str(self.error))
+            else:
                 self.on_done(self.result)
             return
         if IS_WEB:
@@ -89,13 +90,9 @@ class _LoadingModal:
         self.drawn = True
 
 
-def run_loading(steps, status="Loading...", on_done=None, on_error=None):
+def run_loading(steps, status, on_done):
     """Show completed/total progress for a LoadingSteps iterator."""
-    if on_error is None:
-        # dialogs imports screen_runner through its shared screen components.
-        from ui import dialogs
-        on_error = lambda error: dialogs.show_error("Load Failed", str(error))
-    modal_stack.push(_LoadingModal(steps, status, on_done, on_error))
+    modal_stack.push(_LoadingModal(steps, status, on_done))
 
 
 class _ScreenModal:

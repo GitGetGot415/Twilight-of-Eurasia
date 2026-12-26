@@ -135,7 +135,7 @@ class Map(StateAccess, Screen):
         return self
 
     def _initialize_steps(self, load_path, is_scenario=False, *, prepared=None):
-        yield "Preparing Map..."
+        yield "Preparing map..."
         self.world = WorldState()
         self.session = SessionState()
         super().__init__()
@@ -161,7 +161,7 @@ class Map(StateAccess, Screen):
             # A new game: every country's manpower pool is a share of the population it holds.
             queries.set_population_manpower(self.world.map_data, self.world.nation_data, self.world.nation_data)
 
-        yield "Preparing Map Controls..."
+        yield "Preparing map controls..."
         self._init_ui_layout()
         self._init_selection_state()
 
@@ -177,7 +177,7 @@ class Map(StateAccess, Screen):
             if prepared is None or layer != "political":
                 self.refresh_map_layers(layer)
 
-        yield "Preparing Game Controls..."
+        yield "Preparing game controls..."
         if prepared is not None:
             self.playable_interesting_countries = deepcopy(prepared.country_entries)
         elif self.session.selection_mode:
@@ -194,7 +194,7 @@ class Map(StateAccess, Screen):
             guarantees.reconcile(self.world.nation_data)
             war_actions.reconcile_wars(self.world.nation_data)
 
-        yield "Preparing Country Labels..."
+        yield "Preparing country labels..."
         if prepared is None:
             self.update_country_centers()
         else:
@@ -245,7 +245,6 @@ class Map(StateAccess, Screen):
         # time, which is what stops anything reading yesterday's answers.
         self.ai_world = None
 
-        # Initialize variables previously hidden by getattr
         self.fog_map = None
         # Transient surfaces keyed by their resolved pixel inputs. Refreshes
         # reuse unchanged layers; saves omit these.
@@ -393,7 +392,7 @@ class Map(StateAccess, Screen):
         if old_tilt == 0: old_tilt = 0.001
         if new_tilt == 0: new_tilt = 0.001
 
-        # --- NEW: Anchor the compression to the center of the camera ---
+        # Anchor the compression to the center of the camera
         # Find the pixel center of the playable view area (excluding UI bars)
         view_h = c.SCREEN_HEIGHT - self.total_ui_h
         screen_center_y = view_h / 2.0
@@ -537,7 +536,7 @@ class Map(StateAccess, Screen):
         self.active_map = layer_map.get(layer_name, self.political_map)
         map_input.update_relations_hover(self)
 
-        # --- ADDED: Auto-refresh the text blobs when changing map views ---
+        # Refresh the country names when the map view changes
         self.update_country_centers()
 
     # --- Screen Transitions ---
@@ -566,7 +565,7 @@ class Map(StateAccess, Screen):
                 element.is_pressed = False
         map_buttons.update_button_states(self)
         if feedback:
-            self.show_feedback("Map Unlocked")
+            self.show_feedback("Map unlocked")
 
     def open_country(self, country=None, screen=None):
         """The Politics panel with no country (the player's flag), the Diplomacy panel
@@ -655,8 +654,7 @@ class Map(StateAccess, Screen):
         """Rebuilds named visual layers in the caller-supplied order.
 
         Layer names live beside the Map UI that owns their cached surfaces.
-        The renderer remains responsible for the actual image construction;
-        callers no longer need six nearly identical forwarding methods.
+        The renderer remains responsible for the actual image construction.
         """
         self.invalidate_map_presentation_cache()
         self.rebuild_map_layers(*layers)
@@ -988,7 +986,7 @@ class Map(StateAccess, Screen):
             army = queries.get_unassigned_army(self.session.player_country, self.world.nation_data, self.world.map_data,
                                                domain=self.unit_view_filter, context=self)
         else:
-            armies = queries.get_armies(self.session.player_country, self.world.nation_data, self.world.map_data)
+            armies = queries.get_armies(self.session.player_country, self.world.nation_data)
             army = next((item for item in armies if item.get("id") == army_id), None)
         if army is None:
             return False
@@ -1013,11 +1011,11 @@ class Map(StateAccess, Screen):
             self.change_state(map_input.orders_state(self))
         return True
 
-    def open_orders_for_unit_stack(self, province, units, return_to_province_menu=False):
+    def open_orders_for_unit_stack(self, province, units):
         """Open Orders around a clicked stack without losing map selection."""
         self.select_map_units(units)
         self.selected_province = province
-        self._orders_return_to_province_menu = return_to_province_menu
+        self._orders_return_to_province_menu = False
         self.change_state(map_input.orders_state(self))
 
     def handle_back_key(self):
@@ -1132,7 +1130,7 @@ class Map(StateAccess, Screen):
             pygame.draw.rect(surface, color, btn_rect, border_radius=5)
             pygame.draw.rect(surface, (255, 255, 255), btn_rect, 2, border_radius=5)
 
-            btn_txt = fonts.get("button").render("Copy to Clipboard", True, (255, 255, 255))
+            btn_txt = fonts.get("button").render("Copy to clipboard", True, (255, 255, 255))
             surface.blit(btn_txt, btn_txt.get_rect(center=btn_rect.center))
 
             # Show "Copied!" feedback text above the button

@@ -26,7 +26,7 @@ NEW_COUNTRY_FIELDS = {
     "leader_name": "", "leader_title": "",
     "at_war_with": [],
     "puppets": [], "master": "", "armies": [], "temp_modifiers": {},
-    "requests": [], "inbox": [], "relations": {},
+    "requests": [], "inbox": [],
     "war_durations": {}, "scripted_events": [], "focus_tree": {}, "military_access": [], "guarantees": [],
 }
 RECOMMENDATION_RANKS = ("major", "minor")
@@ -46,7 +46,7 @@ class StatsTable(ttk.Frame):
         if countries:
             columns.append(("states", "States", 49))
         columns += [("factories", "Fac.", 42), ("victory_points", "VP", 40),
-                    ("civilian", "Civ.", 40), ("military", "Mil.", 40), ("dockyards", "Dock.", 44),
+                    ("civilian", "Civ", 40), ("military", "Mil", 40), ("dockyards", "Dock", 44),
                     ("units", "Units", 48)]
         self.columns = {key: label for key, label, _ in columns}
         self.sort_key, self.descending = "name", False
@@ -286,39 +286,28 @@ class ProvincePanel(ttk.Frame):
             return
         self._edit(self.app.world.city_changes(self.province, points))
 
-    def _set_building_slots(self):
-        """Set the state's building limit on its city; empty goes back to the default."""
+    def _set_city_number(self, field, entry):
+        """Set a number of the state on its city; an empty entry removes it."""
         city = self._building_city()
         if city is None:
             return
-        text = self.building_slots.get().strip()
+        text = entry.get().strip().replace(",", "")
         if not text:
-            if "building_slots" in city:
-                self._edit([(city, "building_slots", DELETE)])
+            if field in city:
+                self._edit([(city, field, DELETE)])
             return
         try:
-            slots = int(text)
+            value = int(text)
         except ValueError:
             return
-        if slots >= 0 and slots != city.get("building_slots"):
-            self._edit([(city, "building_slots", slots)])
+        if value >= 0 and value != city.get(field):
+            self._edit([(city, field, value)])
+
+    def _set_building_slots(self):
+        self._set_city_number("building_slots", self.building_slots)
 
     def _set_population(self):
-        """Set the state's population on its city; empty removes it."""
-        city = self._building_city()
-        if city is None:
-            return
-        text = self.population.get().strip().replace(",", "")
-        if not text:
-            if "population" in city:
-                self._edit([(city, "population", DELETE)])
-            return
-        try:
-            population = int(text)
-        except ValueError:
-            return
-        if population >= 0 and population != city.get("population"):
-            self._edit([(city, "population", population)])
+        self._set_city_number("population", self.population)
 
     def _add_core(self):
         if self.province is not None:
@@ -421,7 +410,7 @@ class CountryPanel(ttk.Frame):
         self.id_entry.grid(row=4, column=1, columnspan=2, sticky="ew", pady=2)
         self.fields = {}
         # The diplomacy locked text replaces the scenario's own for this country; empty keeps that.
-        for row, (field, label) in enumerate((("name", "Name"), ("adjective", "Adjective"),
+        for row, (field, label) in enumerate((("name", "Name"),
                                               ("leader_name", "Leader name"), ("leader_title", "Leader title"),
                                               (OWN_LOCKED_TEXT, "Diplomacy locked text")),
                                              start=5):
@@ -434,15 +423,12 @@ class CountryPanel(ttk.Frame):
         self.capital = ChoiceBox(self)
         self.capital.grid(row=row, column=1, columnspan=2, sticky="ew", pady=2)
         row += 1
-        self.playable = tk.BooleanVar()
-        ttk.Checkbutton(self, text="Playable", variable=self.playable).grid(row=row, column=0, columnspan=2,
-                                                                             sticky="w")
-        ttk.Label(self, text="Color").grid(row=row + 1, column=0, sticky="w", pady=2)
+        ttk.Label(self, text="Color").grid(row=row, column=0, sticky="w", pady=2)
         self.swatch = tk.Button(self, width=6, relief="groove", command=self._choose_color)
-        self.swatch.grid(row=row + 1, column=1, sticky="w", pady=2)
+        self.swatch.grid(row=row, column=1, sticky="w", pady=2)
 
         images = ttk.Frame(self)
-        images.grid(row=row + 2, column=0, columnspan=3, sticky="ew", pady=(6, 0))
+        images.grid(row=row + 1, column=0, columnspan=3, sticky="ew", pady=(6, 0))
         images.columnconfigure((0, 1), weight=1)
         for column, (field, title) in enumerate((("flag_data", "Flag"), ("portrait_data", "Portrait"))):
             box = ttk.Frame(images)
@@ -500,7 +486,6 @@ class CountryPanel(ttk.Frame):
         states = self.app.world.province_counts("state", land_only=True)
         self.capital.configure(values=["", *sorted(states, key=str.lower)])
         self.capital.set(record.get("capital", "") if record else "")
-        self.playable.set(bool(record and record.get("is_playable")))
         self.color = list(record["color"]) if record and "color" in record else None
         self.swatch.configure(background=_hex(self.color) if self.color else "SystemButtonFace")
         self.images = {field: record.get(field) for field in self._previews} if record else {}
@@ -567,7 +552,6 @@ class CountryPanel(ttk.Frame):
             changes = [(record, field, entry.get().strip() or (DELETE if field == OWN_LOCKED_TEXT else ""))
                        for field, entry in self.fields.items()]
             changes.append((record, "capital", self.capital.get().strip() or DELETE))
-            changes.append((record, "is_playable", self.playable.get()))
             if self.color:
                 changes.append((record, "color", self.color))
             changes += [(record, field, value or DELETE) for field, value in self.images.items()]
@@ -613,8 +597,7 @@ class CountryPanel(ttk.Frame):
         record.pop("flag_data", None)
         record.pop("portrait_data", None)
         record.pop("capital", None)
-        record.update(name=key, adjective=key, is_playable=True,
-                      color=[random.randint(40, 230) for _ in range(3)])
+        record.update(name=key, color=[random.randint(40, 230) for _ in range(3)])
         world.add_country(key, record)
         self.app.brush_country.set(key)
         self.app.changed(reload_forms=True)

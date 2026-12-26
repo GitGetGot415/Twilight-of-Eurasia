@@ -37,7 +37,7 @@ def normalized_interesting_countries(value):
 def serialize_map_provinces(provinces):
     """Copy province records for disk. The object key carries the map color."""
     return {
-        key: copy.deepcopy({field: value for field, value in data.items() if field not in ("map_color", "json_key")})
+        str(key): copy.deepcopy({field: value for field, value in data.items() if field != "map_color"})
         for key, data in provinces.items()
     }
 
@@ -45,7 +45,7 @@ def serialize_map_provinces(provinces):
 def build_map_data_save(context):
     """Return a self-contained map snapshot with current province state, including
     the structural and unknown fields attached to each live province."""
-    return serialize_map_provinces(world_for(context).raw_json_data)
+    return serialize_map_provinces(world_for(context).map_data)
 
 
 def build_save_dict(context):

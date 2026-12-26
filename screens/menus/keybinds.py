@@ -29,7 +29,7 @@ KEYBINDS_COLUMN_WIDTH = KEYBINDS_BUTTON_SIZE[0] + KEYBINDS_REMOVE_GAP_X + KEYBIN
 KEYBIND_ACTIONS = (
     ("FULLSCREEN", "Fullscreen"),
     ("BACK", "Back"),
-    ("CLEAR_ORDERS", "Clear Orders"),
+    ("CLEAR_ORDERS", "Clear orders"),
     ("PAUSE", "Pause"),
     ("SPEED_UP", "Faster"),
     ("SPEED_DOWN", "Slower"),
@@ -37,10 +37,10 @@ KEYBIND_ACTIONS = (
 
 # Map-camera bindings sit together below the mouse clicks.
 MAP_PANNING_KEYBIND_ACTIONS = (
-    ("PAN_LEFT", "Pan Left"),
-    ("PAN_RIGHT", "Pan Right"),
-    ("PAN_UP", "Pan Up"),
-    ("PAN_DOWN", "Pan Down"),
+    ("PAN_LEFT", "Pan left"),
+    ("PAN_RIGHT", "Pan right"),
+    ("PAN_UP", "Pan up"),
+    ("PAN_DOWN", "Pan down"),
 )
 
 # Keys that open the menu row's screens, as a click on its button does.
@@ -54,9 +54,9 @@ MENU_KEYBIND_ACTIONS = (
 
 # Keyboard mouse clicks head the left column.
 MOUSE_CLICK_KEYBIND_ACTIONS = (
-    ("MOUSE_LEFT_CLICK", "Left Click"),
-    ("MOUSE_MIDDLE_CLICK", "Middle Click"),
-    ("MOUSE_RIGHT_CLICK", "Right Click"),
+    ("MOUSE_LEFT_CLICK", "Left click"),
+    ("MOUSE_MIDDLE_CLICK", "Middle click"),
+    ("MOUSE_RIGHT_CLICK", "Right click"),
 )
 
 ALL_KEYBIND_ACTIONS = (MOUSE_CLICK_KEYBIND_ACTIONS + MAP_PANNING_KEYBIND_ACTIONS
@@ -64,9 +64,9 @@ ALL_KEYBIND_ACTIONS = (MOUSE_CLICK_KEYBIND_ACTIONS + MAP_PANNING_KEYBIND_ACTIONS
 
 # Columns, left to right, each a list of (heading, actions) sections, top to bottom.
 KEYBIND_COLUMNS = (
-    (("Mouse Clicks", MOUSE_CLICK_KEYBIND_ACTIONS), ("Map Panning", MAP_PANNING_KEYBIND_ACTIONS)),
+    (("Mouse clicks", MOUSE_CLICK_KEYBIND_ACTIONS), ("Map panning", MAP_PANNING_KEYBIND_ACTIONS)),
     (("Menus", MENU_KEYBIND_ACTIONS),),
-    (("Other Keybinds", KEYBIND_ACTIONS),),
+    (("Other keybinds", KEYBIND_ACTIONS),),
 )
 
 
@@ -100,10 +100,9 @@ class Keybinds(Screen):
     back_state = "SETTINGS"
     title = "Keybinds"
 
-    def __init__(self, controller, *, preview=False):
+    def __init__(self, controller):
         super().__init__()
         self.controller = controller
-        self.preview = preview
         self.listening_for = None
         self.refresh_ui()
 
@@ -118,7 +117,7 @@ class Keybinds(Screen):
             self._add_binding_column(actions, x, y)
 
         self.elements.append(
-            Button("centered", KEYBINDS_RESET_Y, "medium", "red", "Reset Keybinds", self.reset_defaults)
+            Button("centered", KEYBINDS_RESET_Y, "medium", "red", "Reset keybinds", self.reset_defaults)
         )
 
     def _add_binding_column(self, actions, x, y):
@@ -151,21 +150,18 @@ class Keybinds(Screen):
         """Persist an explicitly unassigned key without affecting other bindings."""
         self.controller.keybinds[action] = None
         self.listening_for = None
-        if not self.preview:
-            save_settings(self.controller)
+        save_settings(self.controller)
         self.refresh_ui()
 
     def reset_defaults(self):
         self.controller.keybinds = default_keybinds()
-        if not self.preview:
-            save_settings(self.controller)
+        save_settings(self.controller)
         self.refresh_ui()
 
     def additional_events(self, event):
         if self.listening_for and event.type == pygame.KEYDOWN:
             self.controller.keybinds[self.listening_for] = event.key
-            if not self.preview:
-                save_settings(self.controller)
+            save_settings(self.controller)
             self.listening_for = None
             self.refresh_ui()
 

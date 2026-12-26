@@ -145,27 +145,27 @@ class Rule:
 
 # The editor uses the same field names, choices, and bounds as the validator.
 FIELD_LABELS = {
-    "technology": "Technology", "level": "Research Level", "points": "Research Points",
+    "technology": "Technology", "level": "Research level", "points": "Research points",
     "states": "States", "country": "Country", "building": "Building",
     "resource": "Resource", "amount": "Amount", "pp_change": "Political Power",
-    "modifier": "Modifier ID", "stats": "Modifier Stats", "duration": "Duration Days (0 = Permanent)",
-    "remove_at_war": "Remove at War",
-    "variable": "Scenario Variable", "value": "Value", "date": "Date", "operator": "Operator",
-    "quantity": "Amount", "must_control": "Must Control",
-    "operation": "Operation", "request": "Diplomatic Action", "message": "Message",
-    "require_leader": "Require Faction Leader", "unit_type": "Unit Type", "source_country": "Current Unit Owner",
-    "equipment": "Equipment", "focus": "Focus ID", "general": "General ID", "give_units": "Give Units in Released Land",
+    "modifier": "Modifier ID", "stats": "Modifier stats", "duration": "Duration days (0 = permanent)",
+    "remove_at_war": "Remove at war",
+    "variable": "Scenario variable", "value": "Value", "date": "Date", "operator": "Operator",
+    "quantity": "Amount", "must_control": "Must control",
+    "operation": "Operation", "request": "Diplomatic action", "message": "Message",
+    "require_leader": "Require faction leader", "unit_type": "Unit type", "source_country": "Current unit owner",
+    "equipment": "Equipment", "focus": "Focus ID", "general": "General ID", "give_units": "Give units in released land",
     "subject": "Country (blank = this country)", "chance": "Chance (0.00 - 1.00)", "text": "Text",
     "color": "Color (R, G, B)", "flag": "Flag", "portrait": "Portrait", "accept": "Accept",
     "title": "Title", "button": "Button",
 }
 #: The on/off fields: (default, (how a description says on, how it says off)).
 TOGGLE_FIELDS = {
-    "must_control": (True, ("Must Control", "Any Owner")),
-    "require_leader": (True, ("Leader Only", "Any Member")),
-    "give_units": (False, ("Units Too", "Land Only")),
+    "must_control": (True, ("Must control", "Any owner")),
+    "require_leader": (True, ("Leader only", "Any member")),
+    "give_units": (False, ("Units too", "Land only")),
     "accept": (True, ("Accept", "Reject")),
-    "remove_at_war": (False, (" - Remove at War", "")),
+    "remove_at_war": (False, (" - remove at war", "")),
 }
 
 
@@ -178,11 +178,11 @@ def toggle_text(field, value):
 NUMBER_MINIMUMS = {"level": 1, "points": 1, "amount": 0, "pp_change": -10000, "duration": 0,
                    "quantity": 1}
 DIPLOMATIC_ACTIONS = {
-    "WAR_DECLARATION": "Declare War",
-    "CEASEFIRE": "Offer Ceasefire",
-    "JOIN_FACTION_REQ": "Request to Join Faction", "FACTION_INVITE": "Invite to Faction",
-    "GUARANTEE": "Guarantee Independence", "REQ_MILITARY_ACCESS": "Request Military Access",
-    "REVOKE_GUARANTEE": "Revoke Guarantee", "RELEASE_PUPPET": "Release Puppet",
+    "WAR_DECLARATION": "Declare war",
+    "CEASEFIRE": "Offer ceasefire",
+    "JOIN_FACTION_REQ": "Request to join faction", "FACTION_INVITE": "Invite to faction",
+    "GUARANTEE": "Guarantee independence", "REQ_MILITARY_ACCESS": "Request military access",
+    "REVOKE_GUARANTEE": "Revoke guarantee", "RELEASE_PUPPET": "Release puppet",
 }
 
 
@@ -436,17 +436,13 @@ def create_faction(context, country):
 
     world = context.world
     nations = world.nation_data
-    if country not in nations:
-        return "That country no longer exists."
-    if not queries.can_choose_own_faction(country, nations):
-        return "A puppet follows its master's faction."
-    if queries.get_country_faction(country, nations):
-        return "The country is already in a faction."
+    # Imported here: the diplomacy actions reach this module through scripted events.
+    from map_logic.diplomacy import actions
+    if reason := actions.GONE if country not in nations else actions.new_member_reason(nations, country):
+        return reason
 
     faction_actions.finalize_create_faction(world.map_data, nations, country)
     world.diplomacy_revision += 1
-    # Imported here: the diplomacy actions reach this module through scripted events.
-    from map_logic.diplomacy import actions
     actions.announce_faction(context, country)
     return ""
 
@@ -545,96 +541,96 @@ def _remove_modifier(context, actor, modifier):
 
 
 CONDITIONS = {
-    "research_level": Rule("Research Level", ("technology", "level", "operator"), "{technology} level {operator} {level}", _research_level),
-    "owns_state": Rule("Owns State", ("states",), "Own {states}", _owns_state),
-    "owns_building": Rule("Owns Building", ("building", "quantity"), "Own at least {quantity} × {building}",
+    "research_level": Rule("Research level", ("technology", "level", "operator"), "{technology} level {operator} {level}", _research_level),
+    "owns_state": Rule("Owns state", ("states",), "Own {states}", _owns_state),
+    "owns_building": Rule("Owns building", ("building", "quantity"), "Own at least {quantity} × {building}",
                           _owns_building, optional_fields=("quantity",)),
-    "resource_reserve": Rule("Resource Reserve", ("resource", "operator", "amount"), "{resource} {operator} {amount}", _resources),
+    "resource_reserve": Rule("Resource reserve", ("resource", "operator", "amount"), "{resource} {operator} {amount}", _resources),
     "political_power": Rule("Political Power", ("operator", "amount"), "Political Power {operator} {amount}", _political_power),
-    "at_war": Rule("At War", ("country",), "Be at war with {country}", lambda ctx, actor, **args: _war_state(ctx, actor, at_war=True, **args)),
-    "at_peace": Rule("At Peace", ("country",), "Be at peace with {country}", lambda ctx, actor, **args: _war_state(ctx, actor, at_war=False, **args)),
-    "scenario_variable": Rule("Scenario Variable", ("variable", "operator", "value"), "{variable} {operator} {value}", _variable_matches),
+    "at_war": Rule("At war", ("country",), "Be at war with {country}", lambda ctx, actor, **args: _war_state(ctx, actor, at_war=True, **args)),
+    "at_peace": Rule("At peace", ("country",), "Be at peace with {country}", lambda ctx, actor, **args: _war_state(ctx, actor, at_war=False, **args)),
+    "scenario_variable": Rule("Scenario variable", ("variable", "operator", "value"), "{variable} {operator} {value}", _variable_matches),
     "date": Rule("Date", ("operator", "date"), "Date {operator} {date}", _date),
-    "at_any_war": Rule("Is At War", ("subject",), "{subject} is at war", _at_any_war, optional_fields=("subject",)),
-    "in_faction": Rule("Is In Faction", ("subject",), "{subject} is in a faction",
+    "at_any_war": Rule("Is at war", ("subject",), "{subject} is at war", _at_any_war, optional_fields=("subject",)),
+    "in_faction": Rule("Is in faction", ("subject",), "{subject} is in a faction",
                        lambda world, actor, subject="": bool(queries.get_country_faction(_subject(actor, subject), world.nation_data)),
                        optional_fields=("subject",)),
-    "faction_leader": Rule("Is Faction Leader", ("subject",), "{subject} leads a faction",
+    "faction_leader": Rule("Is faction leader", ("subject",), "{subject} leads a faction",
                            lambda world, actor, subject="": bool(queries.is_faction_leader(_subject(actor, subject), world.nation_data)),
                            optional_fields=("subject",)),
-    "has_coast": Rule("Has Coast", ("subject",), "{subject} has a city on the coast", _has_coast,
+    "has_coast": Rule("Has coast", ("subject",), "{subject} has a city on the coast", _has_coast,
                       optional_fields=("subject",)),
-    "in_faction_with": _country_relationship("In Faction With", "Share a faction with {country}",
+    "in_faction_with": _country_relationship("In faction with", "Share a faction with {country}",
                                             lambda world, actor, country: queries.are_in_same_faction(actor, country, world.nation_data)),
-    "has_truce": _country_relationship("Has Truce With", "Have a truce with {country}",
+    "has_truce": _country_relationship("Has truce with", "Have a truce with {country}",
                                        lambda world, actor, country: queries.has_active_truce(actor, country, world.nation_data)),
     "bordering": _country_relationship("Bordering", "Border {country}",
                                        lambda world, actor, country: country in queries.get_neighboring_nations(actor, world.map_data, world.id_to_province),
                                        require_living=False),
-    "has_military_access": _country_relationship("Has Military Access Through", "Have military access through {country}",
+    "has_military_access": _country_relationship("Has military access through", "Have military access through {country}",
                                                  lambda world, actor, country: queries.has_military_access(actor, country, world.nation_data)),
-    "grants_military_access": _country_relationship("Grants Military Access To", "Grant military access to {country}",
+    "grants_military_access": _country_relationship("Grants military access to", "Grant military access to {country}",
                                                     lambda world, actor, country: queries.has_military_access(country, actor, world.nation_data)),
     "guaranteeing": _country_relationship("Guaranteeing", "Guarantee {country}",
                                           lambda world, actor, country: country in guarantees.guaranteed_targets(actor, world.nation_data)),
-    "focus_completed": Rule("Focus Completed", ("focus",), "Complete {focus}", _focus_completed),
-    "country_exists": Rule("Country Exists", ("country",), "{country} exists",
+    "focus_completed": Rule("Focus completed", ("focus",), "Complete {focus}", _focus_completed),
+    "country_exists": Rule("Country exists", ("country",), "{country} exists",
                            lambda world, _actor, country: country in queries.get_living_nations(world.map_data)),
-    "occupying_core": Rule("Occupying Core Of", ("country",), "Occupy a core of {country}",
+    "occupying_core": Rule("Occupying core of", ("country",), "Occupy a core of {country}",
                            lambda world, actor, country: _occupying_core(world, actor, country)),
-    "occupying_all_cores": Rule("Occupying All Cores Of", ("country",), "Occupy every core of {country}",
+    "occupying_all_cores": Rule("Occupying all cores of", ("country",), "Occupy every core of {country}",
                                 lambda world, actor, country: queries.is_occupying_all_cores(actor, country, world.map_data)),
     "always": Rule("Always", (), "Always", lambda _world, _actor: True),
 }
-GRANT_RESOURCES = Rule("Grant Resources", ("resource", "quantity"), "Grant {quantity} {resource}", grant_resources)
+GRANT_RESOURCES = Rule("Grant resources", ("resource", "quantity"), "Grant {quantity} {resource}", grant_resources)
 
 
 REWARDS = {
     "grant_resources": GRANT_RESOURCES,
     "grant_political_power": Rule("Grant Political Power", ("pp_change",), "Grant {pp_change} Political Power", _grant_political_power),
-    "add_modifier": Rule("Add National Modifier", ("modifier", "stats", "duration", "remove_at_war"),
+    "add_modifier": Rule("Add national modifier", ("modifier", "stats", "duration", "remove_at_war"),
                          "Modifier {modifier} ({duration}){remove_at_war}", _add_modifier,
                          optional_fields=("duration", "remove_at_war")),
-    "remove_modifier": Rule("Remove National Modifier", ("modifier",), "Remove modifier {modifier}", _remove_modifier),
-    "research_progress": Rule("Research Progress", ("technology", "level", "points"), "Add {points} research points to {technology} level {level}",
+    "remove_modifier": Rule("Remove national modifier", ("modifier",), "Remove modifier {modifier}", _remove_modifier),
+    "research_progress": Rule("Research progress", ("technology", "level", "points"), "Add {points} research points to {technology} level {level}",
                               lambda ctx, actor, technology, level, points: research_processor.grant_research(ctx, actor, technology, level, points)),
-    "research_level": Rule("Grant Research Level", ("technology", "level"), "Complete {technology} level {level}",
+    "research_level": Rule("Grant research level", ("technology", "level"), "Complete {technology} level {level}",
                            lambda ctx, actor, technology, level: research_processor.grant_research(ctx, actor, technology, level)),
-    "grant_core": Rule("Grant Core", ("states", "must_control"), "Grant a core on {states} ({must_control})",
+    "grant_core": Rule("Grant core", ("states", "must_control"), "Grant a core on {states} ({must_control})",
                        ownership.grant_state_core, optional_fields=("must_control",)),
-    "transfer_state": Rule("Transfer State", ("states", "country"), "Receive {states} from {country}", _transfer_state,
+    "transfer_state": Rule("Transfer state", ("states", "country"), "Receive {states} from {country}", _transfer_state,
                            allow_any_owner=True),
-    "give_state": Rule("Give Territory", ("states", "country", "must_control"), "Give {states} to {country} ({must_control})", _give_state),
-    "release_nations": Rule("Release Nations", ("give_units",), "Release the countries whose cores it holds ({give_units})",
+    "give_state": Rule("Give territory", ("states", "country", "must_control"), "Give {states} to {country} ({must_control})", _give_state),
+    "release_nations": Rule("Release countries", ("give_units",), "Release the countries whose cores it holds ({give_units})",
                             _release_nations, optional_fields=("give_units",)),
-    "add_building": Rule("Add Building", ("states", "building"), "Build {building} in {states}", _add_building),
-    "grant_equipment": Rule("Grant Equipment", ("equipment", "quantity"),
+    "add_building": Rule("Add building", ("states", "building"), "Build {building} in {states}", _add_building),
+    "grant_equipment": Rule("Grant equipment", ("equipment", "quantity"),
                             "Grant {quantity} × {equipment}", grant_equipment),
-    "add_units": Rule("Add Units", ("states", "country", "unit_type", "quantity"),
+    "add_units": Rule("Add units", ("states", "country", "unit_type", "quantity"),
                       "Add {quantity} × {unit_type} for {country} in {states}", _add_units),
-    "remove_units": Rule("Remove Units", ("states", "source_country", "unit_type", "quantity"),
+    "remove_units": Rule("Remove units", ("states", "source_country", "unit_type", "quantity"),
                          "Remove up to {quantity} × {unit_type} ({source_country}) from {states}", _edit_state_units),
-    "transfer_units": Rule("Transfer Units", ("states", "source_country", "unit_type", "country", "quantity"),
+    "transfer_units": Rule("Transfer units", ("states", "source_country", "unit_type", "country", "quantity"),
                            "Transfer up to {quantity} × {unit_type} ({source_country}) in {states} to {country}", _edit_state_units),
-    "modify_variable": Rule("Scenario Variable", ("variable", "operation", "value"), "{change}",
+    "modify_variable": Rule("Scenario variable", ("variable", "operation", "value"), "{change}",
                             lambda ctx, _, variable, operation, value: update_script_variable(ctx.world, variable, operation, value)),
-    "diplomatic_action": Rule("Take Diplomatic Action", ("request", "country", "message"), "{request} ({country})", _send_diplomacy),
+    "diplomatic_action": Rule("Take diplomatic action", ("request", "country", "message"), "{request} ({country})", _send_diplomacy),
     "superevent": Rule("Superevent", ("title", "text", "button"), "Superevent: {title}", _superevent),
-    "create_faction": Rule("Create Faction", (), "Create a faction", create_faction),
-    "leave_faction": Rule("Leave Faction", (), "Leave the faction",
+    "create_faction": Rule("Create faction", (), "Create a faction", create_faction),
+    "leave_faction": Rule("Leave faction", (), "Leave the faction",
                           lambda ctx, actor: _perform(ctx, actor, actor, "LEAVE_FACTION")),
-    "add_general": Rule("Add General", ("general",), "Add general {general}",
+    "add_general": Rule("Add general", ("general",), "Add general {general}",
                         lambda ctx, actor, general: queries.set_general_active(actor, general, True, ctx.world.nation_data)),
-    "remove_general": Rule("Remove General", ("general",), "Remove general {general}",
+    "remove_general": Rule("Remove general", ("general",), "Remove general {general}",
                            lambda ctx, actor, general: queries.set_general_active(actor, general, False, ctx.world.nation_data)),
-    "disband_faction": Rule("Disband Faction", ("require_leader",), "Disband the faction ({require_leader})",
+    "disband_faction": Rule("Disband faction", ("require_leader",), "Disband the faction ({require_leader})",
                             _disband_faction, optional_fields=("require_leader",)),
-    "set_name": Rule("Edit Name", ("text",), "Rename to {text}", _set_country_field("name")),
-    "set_leader_name": Rule("Edit Leader Name", ("text",), "Leader: {text}", _set_country_field("leader_name")),
-    "set_leader_title": Rule("Edit Leader Title", ("text",), "Leader title: {text}", _set_country_field("leader_title")),
-    "set_color": Rule("Edit Color", ("color",), "Color: {color}", _set_color),
-    "set_flag": Rule("Edit Flag", ("flag",), "Flag: {flag}", _set_country_field("flag_data")),
-    "set_portrait": Rule("Edit Portrait", ("portrait",), "Portrait: {portrait}", _set_country_field("portrait_data")),
+    "set_name": Rule("Edit name", ("text",), "Rename to {text}", _set_country_field("name")),
+    "set_leader_name": Rule("Edit leader name", ("text",), "Leader: {text}", _set_country_field("leader_name")),
+    "set_leader_title": Rule("Edit leader title", ("text",), "Leader title: {text}", _set_country_field("leader_title")),
+    "set_color": Rule("Edit color", ("color",), "Color: {color}", _set_color),
+    "set_flag": Rule("Edit flag", ("flag",), "Flag: {flag}", _set_country_field("flag_data")),
+    "set_portrait": Rule("Edit portrait", ("portrait",), "Portrait: {portrait}", _set_country_field("portrait_data")),
 }
 
 
@@ -774,6 +770,25 @@ def validate_entries(entries, rules, owner_name):
             raise ValueError(f"{owner_name}: {error}") from error
 
 
+def is_definition(key, record, minimums=(), flags=()):
+    """Whether a stored focus, decision or category has an ID, a name and valid common
+    fields. minimums: (field, lowest) of its whole numbers. flags: its true/false fields."""
+    return (isinstance(key, str) and bool(key.strip()) and isinstance(record, dict)
+            and isinstance(record.get("name"), str) and bool(record["name"].strip())
+            and isinstance(record.get("description", ""), str)
+            and type(record.get("priority", 0)) is int
+            and all(type(record.get(field, 0)) is int and record.get(field, 0) >= lowest for field, lowest in minimums)
+            and all(type(record.get(field, False)) is bool for field in flags))
+
+
+def validate_rules(record, *condition_fields):
+    """Check a stored focus's or decision's condition fields and its effects."""
+    for field in condition_fields:
+        validate_entries(record.get(field, []), CONDITIONS, record["name"])
+    for field in ("start_effects", "effects"):
+        validate_entries(record.get(field, []), REWARDS, record["name"])
+
+
 def describe(world, entry, rules):
     text = describe_parameters(world, rules[entry["kind"]], entry_parameters(entry))
     return f"Not: {text}" if entry.get("not") else text
@@ -806,14 +821,13 @@ def describe_parameters(world, rule, parameters):
     if "states" in fields:
         fields["states"] = ", ".join("Capital" if state == CAPITAL_STATE else state for state in fields["states"])
     if "country" in fields:
-        fields["country"] = ("Any Owner" if rule.allow_any_owner and fields["country"] is None
+        fields["country"] = ("Any owner" if rule.allow_any_owner and fields["country"] is None
                              else queries.get_country_display_name(fields["country"], world.nation_data))
     if "source_country" in fields:
-        fields["source_country"] = ("Any Owner" if fields["source_country"] is None
+        fields["source_country"] = ("Any owner" if fields["source_country"] is None
                                     else queries.get_country_display_name(fields["source_country"], world.nation_data))
     if "unit_type" in fields:
-        fields["unit_type"] = ("Any Unit Type" if fields["unit_type"] is None
-                               else queries.get_unit_display_name(fields["unit_type"], context=world))
+        fields["unit_type"] = fields["unit_type"] or "Any unit type"
     if "resource" in fields:
         fields["resource"] = fields["resource"].title()
     if "equipment" in fields:

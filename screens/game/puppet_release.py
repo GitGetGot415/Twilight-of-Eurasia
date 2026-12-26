@@ -19,7 +19,7 @@ class PuppetReleaseScreen(DockedPanelScreen):
     STATE = "PUPPET_RELEASE"
     back_state = "PUPPETS"
     PANEL_WIDTH = 520
-    PANEL_TITLE = "Release Puppet"
+    PANEL_TITLE = "Release"
     GAP = 8
     CONTROL_HEIGHT = 36
     ACTION_WIDTH = 108
@@ -59,7 +59,7 @@ class PuppetReleaseScreen(DockedPanelScreen):
 
         control_y += self.CONTROL_HEIGHT + self.GAP
         keep = Button(left, control_y, (164, self.CONTROL_HEIGHT), "blue",
-                      f"Keep Cores {'On' if self.keep_cores else 'Off'}", self.toggle_keep_cores, font_preset="normal")
+                      f"Keep cores {'On' if self.keep_cores else 'Off'}", self.toggle_keep_cores, font_preset="normal")
         keep.is_selected = self.keep_cores
         self.elements.append(keep)
 
@@ -107,7 +107,7 @@ class PuppetReleaseScreen(DockedPanelScreen):
             status = releases.INDEPENDENT if order.action == releases.RETURN_LAND else order.status
             details += f" · {status}"
             if target in self.queue and order.keep_cores:
-                details += " · Keep Cores"
+                details += " · Keep cores"
             error = "" if preview.error == self.options.release_error else preview.error
             label = "\n".join(part for part in (label, details, error) if part)
             lines = wrap_text(label, font, text_width)

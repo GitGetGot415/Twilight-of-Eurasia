@@ -105,7 +105,6 @@ class StartingEconomyEditScreen(MapOverlayScreen):
         for field in self.fields.values():
             if field.active:
                 field.active = False
-                field.cancel_pointer_input()
 
     def refresh_ui(self):
         p = self.panel_rect
@@ -198,7 +197,7 @@ class StartingEconomyListScreen(MapOverlayScreen):
     def refresh_ui(self):
         panel = self.panel_rect
         self.elements = [make_back_button(self.exit_screen, style="map"), self.search_field,
-                         Button(panel.right - 120, panel.y + 20, "small", "red", "Reset All", self.reset_all)]
+                         Button(panel.right - 120, panel.y + 20, "small", "red", "Reset all", self.reset_all)]
         self.visible_countries = text_utils.filter_picker_items(self.country_items, self.search_field.text)
         view_h = panel.bottom - self.list_top - self.BOTTOM_MARGIN
         row_x = panel.centerx - (c.SIZES["list_row"][0] // 2)
@@ -232,7 +231,7 @@ class StartingEconomyListScreen(MapOverlayScreen):
                 if cid in self.map_screen.world.nation_data:
                     for res in c.ECON_RESOURCE_KEYS:
                         self.map_screen.world.nation_data[cid][res] = 0
-            self.map_screen.show_feedback("Reset starting economy for all nations!")
+            self.map_screen.show_feedback("Reset starting economy for all countries!")
             self.done = True
 
         dialogs.ask_yes_no("Confirm Reset", "Are you sure you want to reset every starting economy to 0?", on_confirm)

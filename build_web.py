@@ -14,12 +14,9 @@ import sys
 from tempfile import TemporaryDirectory
 import zipfile
 
-from data.assets import copy_release_assets
-from data.game_version import release_version
+from build_common import GAME_TITLE, PROJECT, copy_game_files, release_zip
 
 
-PROJECT = Path(__file__).resolve().parent
-GAME_NAME = "Twilight of Eurasia"
 CODE = ("data", "map_logic", "screens", "ui")
 SERVE_PORT = 8000
 
@@ -31,9 +28,7 @@ def stage(folder):
     for package in CODE:
         shutil.copytree(PROJECT / package, folder / package,
                         ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "settings.local.json"))
-    copy_release_assets(PROJECT, folder / "assets")
-    shutil.copytree(PROJECT / "scenarios", folder / "scenarios")
-    shutil.copy2(PROJECT / "LICENSE", folder / "LICENSE")
+    copy_game_files(folder)
 
 
 def convert_sounds(folder):
@@ -47,10 +42,10 @@ def convert_sounds(folder):
         mp3.unlink()
 
 
-def serve(release_zip):
+def serve(archive_path):
     """Show the built game in a browser, from the release ZIP."""
     with TemporaryDirectory(prefix="web-serve-") as folder:
-        with zipfile.ZipFile(release_zip) as archive:
+        with zipfile.ZipFile(archive_path) as archive:
             archive.extractall(folder)
         handler = partial(SimpleHTTPRequestHandler, directory=folder)
         print(f"Open http://localhost:{SERVE_PORT} (stop with Ctrl+C).", flush=True)
@@ -62,18 +57,15 @@ def serve(release_zip):
 
 
 def main():
-    dist = PROJECT / "dist" / "web"
-    dist.mkdir(parents=True, exist_ok=True)
     # A website needs index.html at the top of the ZIP, so only the ZIP has the version.
-    release_zip = dist / f"{GAME_NAME.upper()} {release_version().upper()} WEB.zip"
-
-    with TemporaryDirectory(prefix="web-build-", dir=dist) as folder:
+    target = release_zip("web")
+    with TemporaryDirectory(prefix="web-build-", dir=target.parent) as folder:
         game = Path(folder) / "game"
         stage(game)
         convert_sounds(game)
         subprocess.run([
             sys.executable, "-m", "pygbag", "--build", "--archive",
-            "--app_name", GAME_NAME,
+            "--app_name", GAME_TITLE,
             # The sounds are OGG and WAV, which the browser plays.
             "--disable-sound-format-error",
             # Without this, pygbag waits for an audio unlock that never comes.
@@ -81,11 +73,11 @@ def main():
             "--icon", str(game / "assets" / "icon" / "icon.png"),
             str(game),
         ], cwd=PROJECT, check=True)
-        (game / "build" / "web.zip").replace(release_zip)
+        (game / "build" / "web.zip").replace(target)
 
-    print(f"Built {release_zip}")
+    print(f"Built {target}")
     if "--serve" in sys.argv[1:]:
-        serve(release_zip)
+        serve(target)
 
 
 if __name__ == "__main__":

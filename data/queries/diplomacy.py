@@ -69,9 +69,7 @@ def can_choose_own_faction(nation, nation_data):
 
     A puppet's alignment is its master's, exactly as its wars are -- it follows
     its overlord in and out through pull_puppets_into_faction and its opposite,
-    and has no say of its own. Nothing checked this either, so a subject could
-    sit in a faction its master had never joined: in saves/Madagascar but not
-    France, French Madagascar was in the Axis while Vichy France was in nothing.
+    and has no say of its own.
 
     Founding a faction is deliberately not covered. finalize_create_faction
     already redirects to the master, so the puppet is not acting alone there.

@@ -2,7 +2,6 @@
 
 import copy
 from tkinter import messagebox, simpledialog, ttk
-import uuid
 
 import data.constants as c
 from data import queries
@@ -11,12 +10,12 @@ from map_editor import widgets
 from map_editor.widgets import ChoiceBox
 from map_editor.windows import Window
 from map_editor.world import DELETE
-from map_logic.diplomacy import faction_records, guarantees, puppet_actions
+from map_logic.diplomacy import faction_actions, faction_records, guarantees, puppet_actions, war_actions
 
-DIPLO_LIST_FIELDS = ("at_war_with", "puppets", "military_access", "guarantees")
-DIPLO_DICT_FIELDS = ("war_durations", "truces", "temp_modifiers")
-DIPLO_STR_FIELDS = ("master", "puppet_type")
-DIPLO_FIELDS = DIPLO_LIST_FIELDS + DIPLO_DICT_FIELDS + DIPLO_STR_FIELDS
+# Each diplomacy field of a country and its type.
+DIPLO_FIELDS = {"at_war_with": list, "puppets": list, "military_access": list, "guarantees": list,
+                "war_durations": dict, "truces": dict, "temp_modifiers": dict,
+                "master": str, "puppet_type": str}
 PUPPET_TYPES = (c.PUPPET_TYPE_AUTONOMOUS, c.PUPPET_TYPE_INTEGRATED)
 
 
@@ -35,34 +34,20 @@ class DiplomacyDraft:
     """Editable in-memory snapshot of all countries' diplomacy and factions.
 
     It owns `nations` the way the game's world does, so the game's diplomacy
-    queries read the draft's factions.
+    queries and changes work on the draft.
     """
 
     def __init__(self, nations, factions):
         self.nations = WorldNations(self, nations)
         self.factions = factions
         self.diplomacy_revision = 0
-        self._reindex()
+        faction_records.reindex(self.nations)
 
     @classmethod
     def from_world(cls, world):
-        nations = {}
-        for name, record in world.nations.items():
-            if not isinstance(record, dict):
-                continue
-            nations[name] = {
-                "at_war_with": list(record.get("at_war_with") or []),
-                "war_durations": dict(record.get("war_durations") or {}),
-                "master": record.get("master") or "",
-                "puppet_type": record.get("puppet_type") or "",
-                "puppets": list(record.get("puppets") or []),
-                "military_access": list(record.get("military_access") or []),
-                "guarantees": list(record.get("guarantees") or []),
-                "truces": dict(record.get("truces") or {}),
-                "temp_modifiers": copy.deepcopy(record.get("temp_modifiers") or {}),
-            }
-        factions = faction_records.validated(world.nations, world.meta.get("factions", {}))
-        return cls(nations, factions)
+        nations = {name: {field: copy.deepcopy(record.get(field) or kind()) for field, kind in DIPLO_FIELDS.items()}
+                   for name, record in world.nations.items() if isinstance(record, dict)}
+        return cls(nations, faction_records.validated(world.nations, world.meta.get("factions", {})))
 
     def countries(self):
         return sorted((name for name in self.nations if name not in c.UNPLAYABLE_NATIONS), key=str.lower)
@@ -75,9 +60,6 @@ class DiplomacyDraft:
     def _other_countries(self, country):
         return [name for name in self.countries() if name != country]
 
-    def _reindex(self):
-        faction_records.reindex(self.nations)
-
     def faction_of(self, country):
         return queries.get_country_faction(country, self.nations)
 
@@ -85,58 +67,37 @@ class DiplomacyDraft:
         return sorted((record["name"] for record in self.factions.values()), key=str.lower)
 
     def faction_record(self, name):
-        if not name:
-            return None
-        return next((record for record in self.factions.values() if record["name"] == name), None)
+        return faction_records.find(self.nations, name)
 
-    def _are_in_same_faction(self, a, b):
-        return queries.are_in_same_faction(a, b, self.nations)
+    def _with_puppets(self, country):
+        """The country and every puppet under it."""
+        group = [country]
+        puppet_actions.apply_to_puppets_recursively(country, self.nations, group.append)
+        return [name for name in group if name in self.nations]
 
-    def _recursive_puppets(self, country):
-        visited = {country}
-        ordered = []
-        pending = list(reversed(self.nations.get(country, {}).get("puppets", [])))
-        while pending:
-            puppet = pending.pop()
-            if puppet in visited or puppet not in self.nations:
-                continue
-            visited.add(puppet)
-            ordered.append(puppet)
-            pending.extend(reversed(self.nations[puppet].get("puppets", [])))
-        return ordered
-
-    def _sever_bilateral_peace_ties(self, a, b):
-        for grantor, grantee in ((a, b), (b, a)):
-            access = self.nations[grantor]["military_access"]
-            if grantee in access:
-                access.remove(grantee)
-            self.nations[grantor]["truces"].pop(grantee, None)
-
-    def _clear_war_pair(self, a, b):
+    def _end_war(self, a, b):
         for country, other in ((a, b), (b, a)):
-            enemies = self.nations[country]["at_war_with"]
-            if other in enemies:
-                enemies.remove(other)
+            war_actions.remove_enemy(self.nations, country, other)
             self.nations[country]["war_durations"].pop(other, None)
 
-    def _remove_from_factions(self, countries):
-        targets = set(countries)
-        for fid, record in list(self.factions.items()):
-            if not any(m in targets for m in record["members"]):
-                continue
-            record["members"] = [m for m in record["members"] if m not in targets]
-            if record.get("leader") in targets:
-                record["leader"] = None
-            if not record["members"]:
-                del self.factions[fid]
+    def _start_war(self, a, b):
+        war_actions.link_war(self.nations, a, b)
+        self.remove_truce(a, b)
 
-    def _settle_group_with_faction(self, group, members):
-        for newcomer in group:
-            for existing in members:
-                if newcomer == existing:
-                    continue
-                self._clear_war_pair(newcomer, existing)
-                self._sever_bilateral_peace_ties(newcomer, existing)
+    def _settle(self, a, b):
+        """End the war, military access and truce between two countries that now stand together."""
+        self._end_war(a, b)
+        war_actions.sever_military_access(self.nations, a, b)
+        self.remove_truce(a, b)
+
+    def _set_faction(self, countries, faction):
+        """Move countries to a faction, or to none, and settle them with its members."""
+        for country in countries:
+            faction_records.set_membership(self.nations, country, faction)
+        for country in countries if faction else ():
+            for member in queries.get_faction_members(faction, self.nations):
+                if member != country:
+                    self._settle(country, member)
 
     # --- Wars ----------------------------------------------------------------
 
@@ -144,116 +105,83 @@ class DiplomacyDraft:
         self._require_playable(country, target)
         if country == target:
             raise ValueError("A country cannot be at war with itself.")
-        if target in self.nations[country]["at_war_with"]:
+        if queries.are_at_war(country, target, self.nations):
             raise ValueError(f"{country} and {target} are already at war.")
-        if self._are_in_same_faction(country, target):
+        if queries.are_in_same_faction(country, target, self.nations):
             raise ValueError("Countries in the same faction cannot be at war.")
         if self.nations[country]["master"] == target or self.nations[target]["master"] == country:
             raise ValueError("An overlord and its puppet cannot be at war.")
-        for a, b in ((country, target), (target, country)):
-            if b not in self.nations[a]["at_war_with"]:
-                self.nations[a]["at_war_with"].append(b)
-            self.nations[a]["war_durations"][b] = 0
-        self._sever_bilateral_peace_ties(country, target)
+        self._start_war(country, target)
         guarantees.reconcile(self.nations)
 
     def remove_war(self, country, target):
         self._require_playable(country, target)
-        self._clear_war_pair(country, target)
+        self._end_war(country, target)
 
     # --- Factions ------------------------------------------------------------
 
-    def create_faction(self, leader, name):
-        self._require_playable(leader)
+    def _new_faction_name(self, name, old_name=""):
+        """The checked name of a new or renamed faction."""
         name = name.strip()
         if not name:
             raise ValueError("Enter a faction name.")
         if len(name) > c.FACTION_NAME_MAX_LENGTH:
             raise ValueError(f"Faction names can be at most {c.FACTION_NAME_MAX_LENGTH} characters.")
-        if self.faction_record(name) is not None:
+        if name != old_name and name in self.faction_names():
             raise ValueError(f"A faction named '{name}' already exists.")
-        if self.nations[leader]["master"]:
+        return name
+
+    def _require_own_faction_choice(self, country):
+        self._require_playable(country)
+        if not queries.can_choose_own_faction(country, self.nations):
             raise ValueError("A puppet follows its overlord's faction.")
 
-        group = [leader] + self._recursive_puppets(leader)
-        self._remove_from_factions(group)
-        self.factions["faction-" + uuid.uuid4().hex] = {
-            "name": name,
-            "leader": leader,
-            "members": group,
-            "pre_war_borders": {},
-        }
-        self._settle_group_with_faction(group, group)
-        self._reindex()
+    def _existing_faction(self, name):
+        record = self.faction_record(name)
+        if record is None:
+            raise ValueError("Choose an existing faction.")
+        return record
+
+    def create_faction(self, leader, name):
+        self._require_playable(leader)
+        name = self._new_faction_name(name)
+        self._require_own_faction_choice(leader)
+        self._set_faction(self._with_puppets(leader), name)
+        faction_records.set_leadership(self.nations, leader, True)
         guarantees.reconcile(self.nations)
 
     def join_faction(self, country, faction_name):
-        self._require_playable(country)
-        if self.nations[country]["master"]:
-            raise ValueError("A puppet follows its overlord's faction.")
-        record = self.faction_record(faction_name)
-        if record is None:
-            raise ValueError("Choose an existing faction.")
-        if country in record["members"]:
+        self._require_own_faction_choice(country)
+        if country in self._existing_faction(faction_name)["members"]:
             return
-
-        group = [country] + self._recursive_puppets(country)
-        self._remove_from_factions(group)
-        self._settle_group_with_faction(group, record["members"])
-        order = {name: index for index, name in enumerate(self.nations)}
-        for member in group:
-            if member not in record["members"]:
-                record["members"].append(member)
-        record["members"].sort(key=order.__getitem__)
-        self._reindex()
+        self._set_faction(self._with_puppets(country), faction_name)
         guarantees.reconcile(self.nations)
 
     def leave_faction(self, country):
-        self._require_playable(country)
-        if self.nations[country]["master"]:
-            raise ValueError("A puppet follows its overlord's faction.")
-        if not self.faction_of(country):
-            return
-        self._remove_from_factions([country] + self._recursive_puppets(country))
-        self._reindex()
+        self._require_own_faction_choice(country)
+        if self.faction_of(country):
+            self._set_faction(self._with_puppets(country), "")
 
     def set_faction_leader(self, faction_name, leader):
-        record = self.faction_record(faction_name)
-        if record is None:
-            raise ValueError("Choose an existing faction.")
-        if not leader:
-            record["leader"] = None
-        else:
+        record = self._existing_faction(faction_name)
+        if leader:
             self._require_playable(leader)
             if leader not in record["members"]:
                 raise ValueError(f"{leader} is not a member of {faction_name}.")
             if self.nations[leader]["master"]:
                 raise ValueError("A puppet cannot lead a faction.")
-            record["leader"] = leader
-        self._reindex()
+        record["leader"] = leader or None
+        faction_records.reindex(self.nations)
 
     def rename_faction(self, old_name, new_name):
-        record = self.faction_record(old_name)
-        if record is None:
-            raise ValueError("Choose an existing faction.")
-        new_name = new_name.strip()
-        if not new_name:
-            raise ValueError("Enter a faction name.")
-        if len(new_name) > c.FACTION_NAME_MAX_LENGTH:
-            raise ValueError(f"Faction names can be at most {c.FACTION_NAME_MAX_LENGTH} characters.")
-        if new_name != old_name and self.faction_record(new_name) is not None:
-            raise ValueError(f"A faction named '{new_name}' already exists.")
-        record["name"] = new_name
-        self._reindex()
+        record = self._existing_faction(old_name)
+        record["name"] = self._new_faction_name(new_name, old_name)
+        faction_records.reindex(self.nations)
 
     def disband_faction(self, faction_name):
-        for fid, record in list(self.factions.items()):
-            if record["name"] == faction_name:
-                del self.factions[fid]
-                break
-        self._reindex()
+        faction_actions.disband_faction(self.nations, faction_name)
 
-    # --- Subjects ------------------------------------------------------------
+    # --- Puppets -------------------------------------------------------------
 
     def set_overlord(self, puppet, master, puppet_type=c.PUPPET_TYPE_AUTONOMOUS):
         self._require_playable(puppet)
@@ -262,51 +190,29 @@ class DiplomacyDraft:
             return
         self._require_playable(master)
         if puppet_type not in PUPPET_TYPES:
-            raise ValueError(f"Invalid subject type: {puppet_type}.")
+            raise ValueError(f"Invalid puppet type: {puppet_type}.")
         if puppet_actions.would_create_puppet_cycle(master, puppet, self.nations):
-            raise ValueError("That overlord assignment would create a subject cycle.")
+            raise ValueError("That overlord would create a cycle of puppets.")
 
-        old_master = self.nations[puppet]["master"]
-        if old_master and old_master in self.nations:
-            puppets = self.nations[old_master]["puppets"]
-            if puppet in puppets:
-                puppets.remove(puppet)
+        self.clear_overlord(puppet)
+        self.nations[puppet].update(master=master, puppet_type=puppet_type)
+        queries.add_nation_list_entry(self.nations, master, "puppets", puppet)
 
-        self.nations[puppet]["master"] = master
-        self.nations[puppet]["puppet_type"] = puppet_type
-        if puppet not in self.nations[master]["puppets"]:
-            self.nations[master]["puppets"].append(puppet)
-
-        # Follow the overlord's faction and clear any conflicting ties.
-        group = [puppet] + self._recursive_puppets(puppet)
-        self._remove_from_factions(group)
-        master_faction = self.faction_of(master)
-        if master_faction:
-            record = self.faction_record(master_faction)
-            if record is not None:
-                self._settle_group_with_faction(group, record["members"])
-                order = {name: index for index, name in enumerate(self.nations)}
-                for member in group:
-                    if member not in record["members"]:
-                        record["members"].append(member)
-                record["members"].sort(key=order.__getitem__)
-        self._reindex()
-
+        # Follow the overlord's faction and wars. A puppet cannot lead a faction.
+        group = self._with_puppets(puppet)
+        faction = self.faction_of(master)
+        self._set_faction(group, faction)
+        if faction and self.faction_record(faction)["leader"] == puppet:
+            leader = master
+            while self.nations[leader]["master"]:
+                leader = self.nations[leader]["master"]
+            faction_records.set_leadership(self.nations, leader, True)
         for member in group:
-            self._clear_war_pair(master, member)
-            self._sever_bilateral_peace_ties(master, member)
-
-        for enemy in list(self.nations[master]["at_war_with"]):
-            for member in group:
-                if member != enemy and not self._are_in_same_faction(member, enemy):
-                    if enemy not in self.nations[member]["at_war_with"]:
-                        self.nations[member]["at_war_with"].append(enemy)
-                        self.nations[member]["war_durations"][enemy] = 0
-                    if member not in self.nations[enemy]["at_war_with"]:
-                        self.nations[enemy]["at_war_with"].append(member)
-                        self.nations[enemy]["war_durations"][member] = 0
-                    self._sever_bilateral_peace_ties(member, enemy)
-
+            self._settle(master, member)
+        for member in group:
+            for enemy in list(self.nations[master]["at_war_with"]):
+                if member != enemy and not queries.are_in_same_faction(member, enemy, self.nations):
+                    self._start_war(member, enemy)
         guarantees.reconcile(self.nations)
 
     def set_puppet_type(self, puppet, puppet_type):
@@ -314,18 +220,12 @@ class DiplomacyDraft:
         if not self.nations[puppet]["master"]:
             raise ValueError(f"{puppet} has no overlord.")
         if puppet_type not in PUPPET_TYPES:
-            raise ValueError(f"Invalid subject type: {puppet_type}.")
+            raise ValueError(f"Invalid puppet type: {puppet_type}.")
         self.nations[puppet]["puppet_type"] = puppet_type
 
     def clear_overlord(self, puppet):
         self._require_playable(puppet)
-        master = self.nations[puppet]["master"]
-        if master and master in self.nations:
-            puppets = self.nations[master]["puppets"]
-            if puppet in puppets:
-                puppets.remove(puppet)
-        self.nations[puppet]["master"] = ""
-        self.nations[puppet]["puppet_type"] = ""
+        puppet_actions.break_puppet_link(self.nations, self.nations[puppet]["master"], puppet)
 
     # --- Agreements ----------------------------------------------------------
 
@@ -333,34 +233,24 @@ class DiplomacyDraft:
         self._require_playable(grantor, grantee)
         if grantor == grantee:
             raise ValueError("A country already has access to its own territory.")
-        if grantee in self.nations[grantor]["at_war_with"]:
+        if queries.are_at_war(grantor, grantee, self.nations):
             raise ValueError("Countries at war cannot have military access.")
-        access = self.nations[grantor]["military_access"]
-        if grantee in access:
+        if not queries.add_nation_list_entry(self.nations, grantor, "military_access", grantee):
             raise ValueError(f"{grantor} already grants military access to {grantee}.")
-        access.append(grantee)
 
     def revoke_military_access(self, grantor, grantee):
         self._require_playable(grantor, grantee)
-        access = self.nations[grantor]["military_access"]
-        if grantee in access:
-            access.remove(grantee)
+        war_actions.revoke_military_access(self.nations, grantor, grantee)
 
     def add_guarantee(self, guarantor, target):
         self._require_playable(guarantor, target)
-        eligible, reason = guarantees.is_eligible(guarantor, target, self.nations)
-        if not eligible:
+        changed, reason = guarantees.grant(guarantor, target, self.nations)
+        if not changed:
             raise ValueError(reason)
-        items = self.nations[guarantor].setdefault("guarantees", [])
-        if target in items:
-            raise ValueError(f"{guarantor} already guarantees {target}.")
-        items.append(target)
 
     def remove_guarantee(self, guarantor, target):
         self._require_playable(guarantor, target)
-        items = self.nations[guarantor].get("guarantees", [])
-        if target in items:
-            items.remove(target)
+        guarantees.revoke(guarantor, target, self.nations)
 
     def set_truce(self, country, other, days):
         self._require_playable(country, other)
@@ -370,7 +260,7 @@ class DiplomacyDraft:
             raise ValueError("Truce days must be at least 1.")
         if other in self.nations[country]["at_war_with"]:
             raise ValueError("Countries at war cannot have a truce.")
-        if self._are_in_same_faction(country, other):
+        if queries.are_in_same_faction(country, other, self.nations):
             raise ValueError("Countries in the same faction cannot have a truce.")
         self.nations[country]["truces"][other] = days
         self.nations[other]["truces"][country] = days
@@ -416,29 +306,21 @@ class DiplomacyDraft:
             target = world.nations.get(name)
             if target is None:
                 continue
-            for field in DIPLO_FIELDS:
-                if field in DIPLO_LIST_FIELDS:
-                    value = draft_record.get(field) or []
-                    new_val = list(value) if value else ([] if field in target else DELETE)
-                elif field in DIPLO_DICT_FIELDS:
-                    value = draft_record.get(field) or {}
-                    new_val = copy.deepcopy(value) if value else ({} if field in target else DELETE)
-                else:
-                    value = draft_record.get(field) or ""
-                    new_val = value if value else ("" if field in target else DELETE)
-                changes.append((target, field, new_val))
+            for field, kind in DIPLO_FIELDS.items():
+                value = copy.deepcopy(draft_record.get(field))
+                changes.append((target, field, value or (kind() if field in target else DELETE)))
         changes.append((world.meta, "factions", copy.deepcopy(self.factions)))
         return changes
 
 
 class DiplomacyWindow(Window):
-    """Edit a country's wars, faction, subjects, agreements, and opinion modifiers."""
+    """Edit a country's wars, faction, puppets, agreements, and opinion modifiers."""
 
     def __init__(self, app, country):
         draft = DiplomacyDraft.from_world(app.world)
         countries = draft.countries()
         country = country if country in countries else (countries[0] if countries else None)
-        super().__init__(app, f"Diplomacy - {country}" if country else "Diplomacy")
+        super().__init__(app, f"Diplomacy · {country}" if country else "Diplomacy")
         self.draft, self.country = draft, country
         self.geometry(f"{round(740 * app.scale)}x{round(640 * app.scale)}")
 
@@ -534,9 +416,9 @@ class DiplomacyWindow(Window):
 
     def _build_subjects_tab(self, notebook):
         tab = ttk.Frame(notebook, padding=8)
-        notebook.add(tab, text="Subjects")
+        notebook.add(tab, text="Puppets")
 
-        overlord_box = ttk.LabelFrame(tab, text="Overlord (this country is a subject of)", padding=8)
+        overlord_box = ttk.LabelFrame(tab, text="Overlord (this country is a puppet of)", padding=8)
         overlord_box.pack(fill="x", pady=(0, 10))
         overlord_box.columnconfigure(1, weight=1)
         ttk.Label(overlord_box, text="Overlord").grid(row=0, column=0, sticky="w", pady=2)
@@ -548,7 +430,7 @@ class DiplomacyWindow(Window):
         ttk.Button(overlord_box, text="Set overlord", command=self._set_overlord).grid(row=0, column=3, padx=(0, 4))
         ttk.Button(overlord_box, text="Release", command=self._clear_overlord).grid(row=0, column=4)
 
-        puppets_box = ttk.LabelFrame(tab, text="Puppets (subjects of this country)", padding=8)
+        puppets_box = ttk.LabelFrame(tab, text="Puppets of this country", padding=8)
         puppets_box.pack(fill="both", expand=True)
         frame, self.puppet_list = widgets.list_box(puppets_box, 10)
         frame.pack(fill="both", expand=True, pady=(0, 6))
@@ -585,7 +467,7 @@ class DiplomacyWindow(Window):
             tab, 1, 1, "Guaranteed by", "Add", self._add_guarantor, "Remove", self._remove_guarantor)
 
         # Truces
-        truce_frame = ttk.LabelFrame(tab, text="Truces (Non-Aggression Pacts)", padding=6)
+        truce_frame = ttk.LabelFrame(tab, text="Truces (non-aggression pacts)", padding=6)
         truce_frame.grid(row=2, column=0, sticky="nsew", padx=(0, 4), pady=(4, 0))
         frame, self.truce_list = widgets.list_box(truce_frame, 4)
         frame.pack(fill="both", expand=True, pady=(0, 4))
@@ -663,7 +545,7 @@ class DiplomacyWindow(Window):
         self.mod_reason = ttk.Entry(form, width=18)
         self.mod_reason.grid(row=2, column=3, sticky="ew", padx=(4, 0), pady=2)
 
-        widgets.buttons(tab, ("Add / Update", self._set_opinion_modifier), ("Remove", self._remove_opinion_modifier)).pack(
+        widgets.buttons(tab, ("Add / update", self._set_opinion_modifier), ("Remove", self._remove_opinion_modifier)).pack(
             anchor="w", pady=(6, 0))
 
     # --- Refresh -------------------------------------------------------------
@@ -672,7 +554,7 @@ class DiplomacyWindow(Window):
         chosen = self.country_box.get()
         if chosen in self.draft.nations:
             self.country = chosen
-            self.title(f"Diplomacy - {self.country}")
+            self.title(f"Diplomacy · {self.country}")
             self._refresh()
 
     def _run(self, func, *args, **kwargs):
@@ -708,7 +590,7 @@ class DiplomacyWindow(Window):
             text=f"Current faction: {fac}   (Leader: {leader or 'None'})" if fac else "Current faction: None"
         )
         self.faction_note.configure(
-            text=f"Subject of {master}: faction membership follows its overlord." if master else ""
+            text=f"Puppet of {master}: faction membership follows its overlord." if master else ""
         )
         self.join_faction_box.configure(values=self.draft.faction_names())
         if fac_record:
@@ -721,7 +603,7 @@ class DiplomacyWindow(Window):
             widgets.fill(self.faction_members, [])
         self.faction_add_box.configure(values=others)
 
-        # Subjects
+        # Puppets
         self.overlord_box.configure(values=[""] + others)
         self.overlord_box.set(master)
         self.overlord_type.set(record["puppet_type"] or c.PUPPET_TYPE_AUTONOMOUS)

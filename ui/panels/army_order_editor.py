@@ -25,7 +25,7 @@ def give_front_orders(map_screen, army_id):
         return
     world = map_screen.world
     country = map_screen.session.player_country
-    army = next((item for item in queries.get_armies(country, world.nation_data, world.map_data)
+    army = next((item for item in queries.get_armies(country, world.nation_data)
                  if item["id"] == army_id), None)
     if army is not None:
         fronts.order_army(map_screen, country, army)
@@ -352,7 +352,7 @@ class ArmyOrderEditor:
             army = queries.set_army_front(*args, self.enemy, world.nation_data, world.map_data,
                                           edges=edges)
         elif self.kind == "offensive":
-            current = next((army for army in queries.get_armies(self.country, world.nation_data, world.map_data)
+            current = next((army for army in queries.get_armies(self.country, world.nation_data)
                             if army["id"] == self.army_id), None)
             if not current or current.get("front") != self.enemy or not fronts.army_front(world, self.country, current):
                 self.cancel()

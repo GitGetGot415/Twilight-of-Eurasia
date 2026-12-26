@@ -45,7 +45,7 @@ def grant(guarantor, target, nation_data):
         return False, reason
 
     if not queries.add_nation_list_entry(nation_data, guarantor, "guarantees", target):
-        return False, "You already guarantee that country."
+        return False, "The country is already guaranteed."
     return True, ""
 
 

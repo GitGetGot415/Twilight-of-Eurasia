@@ -64,10 +64,9 @@ class StateAccess:
 class BackendState(StateAccess):
     """Execute game rules with world and session data and explicit callbacks."""
 
-    def __init__(self, world=None, session=None, *, feedback=None):
+    def __init__(self, world=None, session=None):
         self.world = world if world is not None else WorldState()
         self.session = session if session is not None else SessionState()
-        self.feedback = feedback
         self.presentation_enabled = False
         self.nation_colors = {}
         self.ai_world = None
@@ -75,8 +74,7 @@ class BackendState(StateAccess):
         self.visible_provinces = None
 
     def show_feedback(self, message):
-        if self.feedback is not None:
-            self.feedback(message)
+        """Messages go nowhere: no screen shows this context."""
 
 
 def viewer_context(viewer, map_data, nation_data, id_to_province):

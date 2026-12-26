@@ -1,5 +1,4 @@
 from data import queries
-from map_logic.actions import production_actions
 from ui.dialogs import pickers
 from ui.navigation.screen import DockedPanelScreen
 from ui.panels import dock
@@ -27,8 +26,7 @@ class CountryIndustryPanel(DockedPanelScreen):
         self.refresh_ui()
 
     def reset_panel(self):
-        self.scroll.value = 0
-        self.scroll.cancel()
+        self.scroll.reset()
 
     def country_data(self):
         return self.map_screen.world.nation_data.get(self.country_id, {})
@@ -42,18 +40,19 @@ class CountryIndustryPanel(DockedPanelScreen):
         return queries.get_country_display_name(country_id, self.map_screen.world.nation_data)
 
     def country_button(self, x, y):
-        return Button(x, y, (140, 30), "grey", "Choose Country", self.pick_country, font_preset="small")
+        return Button(x, y, (140, 30), "grey", "Select a country", self.pick_country, font_preset="small")
 
     def pick_country(self):
         world = self.map_screen.world
         countries = [(self.country_name(cid), cid) for cid in queries.get_living_nations(world.map_data)
                      if queries.is_playable(cid, world.nation_data)]
         countries.sort(key=lambda entry: entry[0].casefold())
-        pickers.open_listbox_selector(self, self.PANEL_TITLE, "Choose a country", countries,
+        pickers.open_listbox_selector(self, self.PANEL_TITLE, "Select a country", countries,
                                       self.select_country, selected_value=self.country_id)
 
     def can_edit(self):
-        return self.country_id is not None and production_actions.production_permission(self.map_screen, self.country_id)
+        """The player edits its own country; a spectator edits every country."""
+        return self.country_id is not None and self.map_screen.session.player_country in (self.country_id, "Spectator")
 
     def apply_industry_action(self, action, *args, feedback=None):
         session = self.map_screen.session

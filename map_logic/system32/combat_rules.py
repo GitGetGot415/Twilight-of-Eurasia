@@ -251,11 +251,11 @@ def exchange(battle, nation_data=None, *, day_offset=0):
     return shots
 
 
-def damage_shots(units, targets, nation_data=None, attack_field="attack", *, province=None, assault=False, day_offset=0):
+def damage_shots(units, targets, nation_data=None, *, province=None, assault=False, day_offset=0):
     """[(targets, attack)]: the whole volley of units, spread over targets."""
     if not targets:
         return []
-    attack = sum(unit.get(attack_field, unit.get("attack", c.DEFAULT_UNIT_ATK))
+    attack = sum(unit.get("attack", c.DEFAULT_UNIT_ATK)
                  * effective_damage_multiplier(unit, nation_data, province=province, assault=assault, day_offset=day_offset)
                  for unit in units)
     return [(targets, attack)]

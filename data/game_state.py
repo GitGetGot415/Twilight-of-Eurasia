@@ -87,8 +87,6 @@ class WorldState:
     map_data: dict = field(default_factory=dict)
     id_to_province: dict = field(default_factory=dict)
     nation_data: dict = field(default_factory=dict)
-    # The same live provinces as map_data, indexed by their original JSON keys.
-    raw_json_data: dict = field(default_factory=dict)
     scenario_settings: dict = field(default_factory=dict)
     scenario_metadata: dict = field(default_factory=dict)
     runtime_rules: RuntimeRules = field(default_factory=RuntimeRules)

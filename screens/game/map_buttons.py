@@ -186,14 +186,14 @@ def _build_top_bar_buttons(map_screen):
     items = (
         ("btn_gp_save", "Save", map_screen.save_map_data, "click"),
         ("btn_gp_settings", "Settings", lambda: map_screen.change_state("SETTINGS"), "open_settings"),
-        ("btn_exit_to_menu", "Exit to Menu", map_screen.exit_to_menu, "back"),
+        ("btn_exit_to_menu", "Exit to menu", map_screen.exit_to_menu, "back"),
     )
     for index, (attr, label, action, sound_kind) in enumerate(items):
         setattr(map_screen, attr, HudButton(x, SYSTEM_MENU_Y + SYSTEM_MENU_PAD + index * SYSTEM_MENU_STEP_Y,
                                             SYSTEM_MENU_BUTTON_SIZE, label, closing(action),
                                             sound_kind=sound_kind))
     slider_y = map_screen.btn_exit_to_menu.rect.bottom + CAMERA_TILT_SLIDER_GAP
-    map_screen.slider_camera_tilt = Slider(x + 10, slider_y, CAMERA_TILT_SLIDER_WIDTH, "Camera Tilt",
+    map_screen.slider_camera_tilt = Slider(x + 10, slider_y, CAMERA_TILT_SLIDER_WIDTH, "Camera tilt",
                                            map_screen.camera_tilt_slider_val, map_screen.set_camera_tilt)
 
 
@@ -218,7 +218,7 @@ def _build_menu_row(map_screen):
          spectator_or(spectator_controls.open_spectator_economy_editor, "CONSTRUCTION"), "click"),
         ("btn_gp_production", "Production", "production", lambda: map_screen.change_state("PRODUCTION"), "puppets"),
         ("btn_gp_deployment", "Deployment", "deployment", lambda: map_screen.change_state("DEPLOYMENT"), "click"),
-        ("btn_world_economy", "World Economy", "state",
+        ("btn_world_economy", "World economy", "state",
          lambda: spectator_controls.open_world_economy(map_screen), None),
     )
     map_screen.menu_row_buttons = []
@@ -298,7 +298,7 @@ def _build_map_mode_buttons(map_screen):
     map_screen.btn_toggle_names = HudButton(names_x, top, MAP_FILTER_BUTTON_SIZE, "Names",
                                             map_screen.toggle_country_names, image=_fitted_icon("names", 16))
     map_screen.btn_toggle_city_names = HudButton(city_names_x, top, MAP_FILTER_BUTTON_SIZE, "C",
-                                                 map_screen.toggle_city_names, tooltip="City Names")
+                                                 map_screen.toggle_city_names, tooltip="City names")
 
 
 def _build_dock_buttons(map_screen):
@@ -326,9 +326,9 @@ def _build_selection_buttons(map_screen):
 
     x = 8
     for attr, label, action in (
-            ("btn_interesting_countries", "Interesting Countries",
+            ("btn_interesting_countries", "Interesting countries",
              lambda: player_setup.open_interesting_countries(map_screen)),
-            ("btn_random_country", "Select Random Country", lambda: select_random_country(map_screen))):
+            ("btn_random_country", "Select random country", lambda: select_random_country(map_screen))):
         button = Button(x, SELECTION_TOP_BUTTON_Y, SELECTION_TOP_BUTTON_SIZE, "blue", label, action,
                         font_preset="normal")
         button.fit_text = True
@@ -336,10 +336,10 @@ def _build_selection_buttons(map_screen):
         x += SELECTION_TOP_BUTTON_SIZE[0] + 8
 
     map_screen.btn_back_to_menu = Button(8, SELECTION_BOTTOM_BUTTON_Y, SELECTION_BOTTOM_BUTTON_SIZE, "red",
-                                         "Back to Menu", map_screen.exit_to_menu, font_preset="normal",
+                                         "Back to menu", map_screen.exit_to_menu, font_preset="normal",
                                          sound_kind="back")
     map_screen.btn_spectator = Button(16 + SELECTION_BOTTOM_BUTTON_SIZE[0], SELECTION_BOTTOM_BUTTON_Y,
-                                      SELECTION_BOTTOM_BUTTON_SIZE, "grey", "Spectator Mode",
+                                      SELECTION_BOTTOM_BUTTON_SIZE, "grey", "Spectator mode",
                                       lambda: player_setup.start_spectator(map_screen), font_preset="normal")
 
     inner_x = SELECTION_START_BOX.x + SELECTION_PANEL_PAD

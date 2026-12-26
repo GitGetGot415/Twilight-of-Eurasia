@@ -20,13 +20,10 @@ def _count_disputed_provinces(nation_a, nation_b, id_to_province):
                if other.get(province.get("owner")) in province.get("cores", []))
 
 
-def get_relation_score(nation_a, nation_b, nation_data, id_to_province=None, *, disputes=None):
-    """A's opinion of B. disputes, the count of disputed provinces, is counted
-    from id_to_province when given."""
+def get_relation_score(nation_a, nation_b, nation_data, *, disputes=None):
+    """A's opinion of B. disputes is the count of disputed provinces."""
     if nation_a == nation_b:
         return 0
-    if id_to_province:
-        disputes = _count_disputed_provinces(nation_a, nation_b, id_to_province)
     return _relation_score(nation_a, nation_b, nation_data, disputes)
 
 
@@ -103,14 +100,14 @@ def modifier_value(entry):
 
 
 def add_temporary_modifier(nation_a, nation_b, mod_name, value, nation_data,
-                           decay=MODIFIER_DECAY, days=None, reason=""):
+                           decay=MODIFIER_DECAY, days=None):
     """Adds or updates a temporary relation modifier. General opinions stack."""
     if nation_a not in nation_data: return
     mods = nation_data.setdefault(nation_a, {}).setdefault("temp_modifiers", {}).setdefault(nation_b, {})
 
     if mod_name == "general" and "general" in mods:
         value += mods["general"]["value"]
-    mods[mod_name] = {"value": value, "decay": decay, "days": days, "reason": reason}
+    mods[mod_name] = {"value": value, "decay": decay, "days": days, "reason": ""}
 
 
 def lerp_color(c1, c2, t):

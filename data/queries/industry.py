@@ -241,7 +241,7 @@ def construction_error(context, country_id, province, building):
 def get_deployment_armies(context, country_id, unit_type):
     """Existing armies or fleets that can receive this type of unit."""
     world = world_for(context)
-    armies = queries.get_armies(country_id, world.nation_data, world.map_data)
+    armies = queries.get_armies(country_id, world.nation_data)
     if not armies:
         return []
     domain = queries.unit_group_domain({"type": unit_type}, context=context)
@@ -264,7 +264,7 @@ def deployment_group_army(items):
     return assignments.pop() if len(assignments) == 1 else None
 
 
-def get_deployment_site(context, country_id, province, unit_type):
+def get_deployment_site(context, province, unit_type):
     """Where a unit deployed in this province's state appears: the state's city.
 
     A ship deploys only at a city on the coast. None when there is no such city.
@@ -313,7 +313,7 @@ def deployment_target(context, country_id, province, unit_type):
         return None, f"You must hold the city in {city['state']}."
     if not has_core(country_id, city):
         return None, f"Must core {city['state']} before deploying!"
-    site = get_deployment_site(context, country_id, province, unit_type)
+    site = get_deployment_site(context, province, unit_type)
     if site is None:
         return None, "Naval units need a coastal city."
     return site, ""
@@ -397,8 +397,8 @@ def economy_circle(country, nation_data):
 #: Every manpower breakdown entry, in Economy screen order: (key, label).
 MANPOWER_BREAKDOWN_ENTRIES = (
     ("provinces", "Provinces"),
-    ("siphon", "Siphoned to Master"),
-    ("siphon_income", "Siphon Income"),
+    ("siphon", "Siphoned to overlord"),
+    ("siphon_income", "Siphon income"),
 )
 
 

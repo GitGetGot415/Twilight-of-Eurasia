@@ -28,13 +28,8 @@ class FactionTerritoriesScreen(Screen):
         self.elements = [back_button]
 
     def draw_background(self, surface):
-        # Same live flat/checkerboard ocean background as the main map
-        # (see Map.draw_background) instead of the generic always-on
-        # checkerboard every other bg_image_path-less screen gets.
-        if self.map_screen:
-            self.map_screen.draw_background(surface)
-        else:
-            super().draw_background(surface)
+        # The map's own ocean background, not the menu checkerboard.
+        self.map_screen.draw_background(surface)
 
     def additional_draw(self, surface):
         map_screen = self.map_screen

@@ -233,7 +233,7 @@ def _map_surface_inputs(map_screen, get_owner_and_color, *, show_water_states=Fa
         else:
             owner, color = get_owner_and_color(data)
 
-            # THE FIX: Properly indent the colorkey collision check so it ONLY runs on land!
+            # Land must not use the colorkey color.
             if tuple(color) == c.COLOR_CHROMA_PINK:
                 color = (254, 0, 255)
 
@@ -370,11 +370,7 @@ UNOWNED_COLOR = (255, 255, 255)
 def _refresh_mode(map_screen, label, attr, mode, get_data):
     """Builds one map-mode surface, stores it, and swaps it in if it's showing.
 
-    Every refresh_*_map function below wrapped its own get_data in this same
-    four steps -- time it, build it, `if map_screen.map_mode == "...":
-    active_map = ...`, print the timing -- with only the attribute and the mode
-    string changing, so adding a mode meant copying the wrapper again and
-    remembering to change both strings.
+    Shared by every refresh_*_map function below, which passes its own get_data.
     """
     timer = pygame.time.get_ticks()
     inputs = _map_surface_inputs(map_screen, get_data, show_water_states=mode == "STATES")
@@ -564,7 +560,7 @@ def refresh_faction_territories_map(map_screen):
 
         return owner, color
 
-    _refresh_mode(map_screen, "Faction Territories", "faction_territories_map",
+    _refresh_mode(map_screen, "Faction territories", "faction_territories_map",
                   "FACTION_TERRITORIES", get_data)
 
 

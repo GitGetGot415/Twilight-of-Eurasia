@@ -80,12 +80,10 @@ def conquer_province(context, province, new_owner, *, refresh_visuals=True, chec
 
 
 def transfer_scenario_province(context, province, recipient, *, settlement=False, expected_owner=None,
-                               required_controller=None, refresh_visuals=True):
+                               refresh_visuals=True):
     """Apply a scripted capture or an exact transfer with an optional owner check."""
     if not province:
         return "Province is unavailable."
-    if required_controller is not None and province.get("owner") != required_controller:
-        return "This country does not control the province."
     settlement = settlement or expected_owner is not None
     if settlement:
         if queries.is_water_province(province):
@@ -139,20 +137,10 @@ def retire_landless_nation(context, nation, *, force=False, annexer=None):
     annexer, the country that took its last land, is announced as annexing it
     (actions.announce_annexation).
 
-    Two jobs used to be one, behind a gate that only opened for a puppet the
-    player had created. Everything else -- an
-    ordinary conquest, or annexing a puppet the scenario shipped with -- left a
-    landless nation sitting on its faction's roster forever: saves/Tannu Tuva
-    Gone but not forgotten had three of them, only one of which was a puppet.
-
-    A faction member is the exception: it remains as a government in exile.
+    A faction member is an exception: it remains as a government in exile.
     Faction membership is the canonical backing for that status, so it retains
     its wars, diplomacy, pre-war border record, and units until it regains
-    territory.  Only the harder half -- erasing cores and the nation itself --
-    stays behind the original gate for non-faction countries. That is the
-    distinction the two kinds of integrated puppet are meant to have: one the
-    scenario authored keeps its cores when you annex it, one you created and
-    re-annexed does not.
+    territory. A retired nation keeps its cores and its record.
     """
     world_state = world_for(context)
     data = world_state.nation_data.get(nation)
@@ -229,9 +217,8 @@ def get_mixed_core_color(cores, nation_data):
 def refresh_core_tint(context, province, cores=None):
     """Repaints one tile on the cores overlay after its core list changed.
 
-    Four callers -- add, remove, clear, and wiping a dead nation's cores -- each
-    carried this same three-line ritual, including the "don't repaint while the
-    AI is moving" guard that keeps the overlay from flickering mid-day.
+    It does not repaint while the AI is moving, which keeps the overlay from
+    flickering mid-day.
     Pass cores=None to paint the blank tile the eraser leaves behind.
     """
     session_state = session_for(context)
@@ -248,7 +235,7 @@ def refresh_core_tint(context, province, cores=None):
         context.active_map = context.cores_map
 
 
-def add_core(context, province, nation, *, refresh_visuals=True, primary=True):
+def add_core(context, province, nation, *, primary=True):
     if province and nation:
         cores = province.setdefault("cores", [])
         if nation not in cores:
@@ -259,8 +246,7 @@ def add_core(context, province, nation, *, refresh_visuals=True, primary=True):
             # The core labels follow each province's first core.
             context.centers_need_update = True
         
-        if refresh_visuals:
-            refresh_core_tint(context, province, cores)
+        refresh_core_tint(context, province, cores)
 
 
 def grant_state_core(context, country, state, must_control=True):

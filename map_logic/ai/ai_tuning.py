@@ -23,8 +23,7 @@ AI_PLAN_INTERVAL_DAYS = 15
 # Flat, not scaled by health: damage is divided by the number of units in the
 # enemy front line, so every body in the front line thins the volley for that line by the
 # same amount whatever it is made of. A body PAST the front thins nothing at all
-# -- that is what AI_RESERVE_DEPTH is for, and why this is no longer a reason to
-# buy bodies without limit. Its real effect is to make cheap units better value
+# -- that is what AI_RESERVE_DEPTH is for. Its real effect is to make cheap units better value
 # per point of pain, up to the depth the tile can use.
 AI_W_SOAK = 0.35
 
@@ -57,17 +56,12 @@ AI_ROLE_DIMINISH = 0.35
 # budget, which at 1.0 means "about as much again".
 #
 # It has to be expressed as spend rather than as a number of units, because a
-# heavy tank costs seventeen infantry. A count-based depth target quietly
-# committed 90% of the budget to armour and produced an army that lost to every
-# mixed composition in a round-robin under the real combat rules.
+# tank costs many infantry: a count-based depth target would commit most of the
+# budget to armour.
 #
-# 2.0 was picked by measurement under the model front lines replaced, where
-# an extra body always thinned somebody's volley and depth therefore had
-# unbounded if diminishing value. It does not any more: useful line bodies are
-# COMBAT_WIDTH x frontline x (AI_RESERVE_DEPTH - 1), which at depth 2.0 is
-# the same count as the assault target, and a 1:1 spend split is what that
-# implies. That is a derivation, not a measurement -- the harness the old number
-# came from was run offline and does not exist in tests/.
+# Useful line bodies are COMBAT_WIDTH x frontline x (AI_RESERVE_DEPTH - 1),
+# which at depth 2.0 is the same count as the assault target, and a 1:1 spend
+# split is what that implies.
 AI_LINE_SPEND_RATIO = 1.0
 AI_MIN_ROLE_TARGET = 2.0    # even a landlocked one-province nation wants a couple of each
 
@@ -80,10 +74,7 @@ AI_ASSAULT_OFFENSE_SHARE = 0.45
 # relative to the assault mean, raised to this power, and it fills its role by
 # that relative combat. A battle tile seats only a few units a side, so the
 # unit in the slot matters more than its price per point suggests. At 0, cost
-# per point decides alone and cheap infantry wins every slot. Tuned over ten
-# turns on a copy of saves/runv3: the purchase loop's ground buys went from
-# under 1% armor at 0 to 17% at 1.0, 20% here and 22% at 1.5, where fuel
-# rather than the score becomes the limit.
+# per point decides alone and cheap infantry wins every slot.
 AI_SLOT_QUALITY_EXPONENT = 1.25
 
 # Fallback for how hard the enemy hits when a nation is at peace and has no
@@ -125,18 +116,14 @@ AI_RESEARCH_MILITARY_SLOTS = 1
 
 # How hard a tech the world has already had pulls at an AI that has not got it.
 #
-# get_research_multiplier only ever punished being EARLY -- it returns a flat 1.0
-# for anything historical, so a family a nation is a decade behind on scored
-# exactly like one it was on schedule for, and nothing anywhere pulled it back
-# towards the rest of the world. Combined with repeatable economic and infantry
-# lines winning on raw value forever, that is how saves/AI IS FAR BEHIND ON
-# RESEARCH ends 1920 with France on infantry_type 12 and resource_refining 11
-# while its factory and tank lines sit at zero.
+# get_research_multiplier only punishes being EARLY: it returns a flat 1.0 for
+# anything historical. Without this pull, repeatable economic and infantry lines
+# would win on raw value forever while the other lines stay behind.
 #
 # One multiplier per year overdue, so a family at level 0 -- which takes its
 # distance from level 1's year and is therefore the most overdue thing on the
 # board -- gets the biggest pull, and breadth follows without a separate rule
-# for it. The cap stops a 1900 tech in 2010 drowning out everything else.
+# for it. The cap stops a very old tech drowning out everything else.
 AI_TECH_OVERDUE_WEIGHT = 0.15
 AI_TECH_OVERDUE_CAP = 20
 

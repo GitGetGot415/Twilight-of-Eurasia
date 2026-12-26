@@ -31,7 +31,7 @@ def process_national_research(context):
                 
                 if country_name == session_state.player_country:
                     name = queries.get_tech_display_name(tech_key, context=context)
-                    context.show_feedback(f"TECH FINISHED: {name}")
+                    context.show_feedback(f"Tech finished: {name}")
                 
                 # Remove completed tech from queue
                 queue.pop(i)

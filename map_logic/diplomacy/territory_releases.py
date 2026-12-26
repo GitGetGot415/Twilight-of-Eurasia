@@ -13,7 +13,7 @@ INDEPENDENT = "Independent"
 RELEASE_TYPES = (c.PUPPET_TYPE_INTEGRATED, c.PUPPET_TYPE_AUTONOMOUS, INDEPENDENT)
 SPAWN = "Spawn"
 MERGE = "Merge"
-RETURN_LAND = "Return Land"
+RETURN_LAND = "Return land"
 CREATION_BLOCKED = "Cannot create puppets."
 
 
@@ -87,7 +87,7 @@ class ReleaseOptions:
             error = "Select Independent."
         elif (order.action == SPAWN and order.status != INDEPENDENT
               and puppet_actions.would_create_puppet_cycle(self.country, target, self.world.nation_data)):
-            error = "Subject relationship is unavailable."
+            error = "Puppet relationship is unavailable."
         if not error and not provinces:
             error = "No eligible provinces."
         if not error and len(reserved) + len(provinces) >= self.land_count:

@@ -18,14 +18,14 @@ LIGHT_TANKS = "Light tanks"
 MBTS = "MBTs"
 
 # Unit families that supply rifle tiers or are excluded from division templates.
-RIFLE_SOURCE_FAMILY = "Infantry Type"
-IFV_FAMILY = "Infantry Fighting Vehicle Type"
+RIFLE_SOURCE_FAMILY = "Infantry"
+IFV_FAMILY = "Infantry Fighting Vehicle"
 
 # Unit definitions: tier years, manpower cost, and per-family base stats + per-tier step.
 UNIT_TIERS = (1990, 1992, 1994, 1996, 1998, 2000)
 UNIT_MANPOWER_COST = 10000
 UNIT_FAMILIES = {
-    "Infantry Type": {
+    "Infantry": {
         "health": (2000, 200),
         "attack": (250, 50),
         "defense": (0, 0),
@@ -34,10 +34,9 @@ UNIT_FAMILIES = {
         "training_days": 60,
         "naval_unit": False,
         "tech": "infantry_type",
-        "settings_family": "Infantry",
         "production_group": "Infantry",
     },
-    "Motorized Infantry Type": {
+    "Motorized Infantry": {
         "health": (2000, 200),
         "attack": (250, 50),
         "defense": (0, 0),
@@ -46,10 +45,9 @@ UNIT_FAMILIES = {
         "training_days": 60,
         "naval_unit": False,
         "tech": "infantry_type",
-        "settings_family": "Motorized Infantry",
         "production_group": "Infantry",
     },
-    "Infantry Fighting Vehicle Type": {
+    "Infantry Fighting Vehicle": {
         "health": (2000, 200),
         "attack": (500, 100),
         "defense": (300, 20),
@@ -58,7 +56,6 @@ UNIT_FAMILIES = {
         "training_days": 60,
         "naval_unit": False,
         "tech": "infantry_type",
-        "settings_family": "Infantry Fighting Vehicle",
         "production_group": "Armored",
     },
     "Armored Car": {
@@ -70,7 +67,6 @@ UNIT_FAMILIES = {
         "training_days": 80,
         "naval_unit": False,
         "tech": "armored_car",
-        "settings_family": "Armored Car",
         "production_group": "Armored",
     },
     "Light Tank": {
@@ -82,7 +78,6 @@ UNIT_FAMILIES = {
         "training_days": 100,
         "naval_unit": False,
         "tech": "light_tank",
-        "settings_family": "Light Tank",
         "production_group": "Tanks",
     },
     "Main Battle Tank": {
@@ -94,7 +89,6 @@ UNIT_FAMILIES = {
         "training_days": 120,
         "naval_unit": False,
         "tech": "main_battle_tank",
-        "settings_family": "Main Battle Tank",
         "production_group": "Tanks",
     },
     "Destroyer": {
@@ -106,7 +100,6 @@ UNIT_FAMILIES = {
         "training_days": 120,
         "naval_unit": True,
         "tech": "destroyer",
-        "settings_family": "Destroyer",
         "production_group": "Navy",
     },
     "Submarine": {
@@ -118,7 +111,6 @@ UNIT_FAMILIES = {
         "training_days": 120,
         "naval_unit": True,
         "tech": "submarine",
-        "settings_family": "Submarine",
         "production_group": "Navy",
     },
 }
@@ -158,14 +150,11 @@ def build_unit_library():
     """Expand UNIT_FAMILIES across UNIT_TIERS into the full unit library dict."""
     library = {}
     for family, cfg in UNIT_FAMILIES.items():
-        prefix = family if family.endswith(" Type") else f"{family} Type"
         h_base, h_step = cfg["health"]
         a_base, a_step = cfg["attack"]
         d_base, d_step = cfg["defense"]
         for i, year in enumerate(UNIT_TIERS):
-            name = f"{prefix} {year}"
-            req = {"tech": cfg["tech"], "year": year}
-            library[name] = {
+            library[f"{family} Type {year}"] = {
                 "health": h_base + h_step * i,
                 "attack": a_base + a_step * i,
                 "defense": d_base + d_step * i,
@@ -174,18 +163,10 @@ def build_unit_library():
                 "cost_manpower": UNIT_MANPOWER_COST,
                 "training_days": cfg["training_days"],
                 "naval_unit": cfg["naval_unit"],
-                "order": {},
                 "metadata": {
                     "family": family,
                     "tier_order": year,
-                    "display_name": name,
-                    "research": dict(req),
-                    "requirements": [dict(req)],
-                    "tier_kind": "stage",
-                    "tier_label": str(year),
-                    "division_suffix": str(year),
-                    "recruitment": {"coastal": cfg["naval_unit"]},
-                    "settings_family": cfg["settings_family"],
+                    "research": {"tech": cfg["tech"], "year": year},
                     "production_group": cfg["production_group"],
                 },
             }
@@ -219,7 +200,7 @@ def catalog(library):
             tier = meta["tier_order"]
             model = f"{RIFLES}|{name}"
             rifles[tier] = model
-            products[model] = Product(RIFLES, f"Rifles {meta.get('tier_label', tier)}",
+            products[model] = Product(RIFLES, f"Rifles {tier}",
                                       RIFLE_COST, max(1, stats["attack"]), name, tier)
     products[TRUCKS] = Product(TRUCKS, TRUCKS, TRUCK_COST, 1, "")
 
@@ -227,7 +208,7 @@ def catalog(library):
         meta = stats.get("metadata", {})
         family = meta.get("family")
         if stats.get("naval_unit"):
-            products[name] = Product("", meta.get("display_name", name), NAVAL_COSTS.get(family, 0), 1, name)
+            products[name] = Product("", name, NAVAL_COSTS.get(family, 0), 1, name)
             continue
         if "Convoy" in (family, name):
             continue
@@ -239,7 +220,7 @@ def catalog(library):
             requirements[TRUCKS] = (TRUCKS, TRUCKS_PER_DIVISION)
         if slot:
             model = f"{slot}|{name}"
-            products[model] = Product(slot, meta.get("display_name", name), VEHICLE_COSTS.get(family, 0),
+            products[model] = Product(slot, name, VEHICLE_COSTS.get(family, 0),
                                       max(1, stats["attack"]), name, tier)
             requirements[slot] = (model, VEHICLES_PER_DIVISION)
         templates[name] = requirements

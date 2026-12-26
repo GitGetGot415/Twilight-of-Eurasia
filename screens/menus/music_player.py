@@ -24,12 +24,12 @@ MUSIC_SCROLLBAR_WIDTH = 20
 # Albums sit in a grid of ALBUM_COLUMNS tiles; the left pane is sized to hold it.
 ALBUM_COLUMNS = 2
 # The tile that makes a new album is always the last tile, after every album.
-NEW_ALBUM_LABEL = "+ New Album"
+NEW_ALBUM_LABEL = "+ New album"
 ALBUM_DELETE_BUTTON_SIZE = (22, 22)
 # How far the delete button sticks out past the tile's top-right corner.
 ALBUM_DELETE_OVERHANG = 6
 ALBUM_MARGIN = 20
-ADD_SONG_LABEL = "+ Add Song"
+ADD_SONG_LABEL = "+ Add song"
 # Sits inside the top-right corner of a song button. Songs are only 2px apart,
 # so unlike the album button it cannot stick out.
 SONG_DELETE_BUTTON_SIZE = (18, 18)
@@ -387,7 +387,7 @@ class MusicPlayer(ScrollPanes, Screen):
         
         self.elements.append(make_back_button(self.exit_screen))
         # Anchored relative to the UI so it never scrolls away!
-        self.elements.append(Button(MUSIC_LEFT_PANE_W + 20, 80, "medium", "green", "Skip / Random Song",
+        self.elements.append(Button(MUSIC_LEFT_PANE_W + 20, 80, "medium", "green", "Skip / random song",
                                     self.play_track, sound_kind="skip_song"))
         
         # Add Pause Button
@@ -405,13 +405,13 @@ class MusicPlayer(ScrollPanes, Screen):
         self.elements.append(make_choice_button(
             MUSIC_TIMELINE_BUTTON_X, MUSIC_TIMELINE_BUTTON_Y, MUSIC_TIMELINE_BUTTON_SIZE, "Static",
             timeline_mode == c.MUSIC_PITCH_TIMELINE_STATIC, self.set_static_pitch_timeline,
-            idle_color="grey", font_preset="tiny",
+            font_preset="tiny",
         ))
         self.elements.append(make_choice_button(
             MUSIC_TIMELINE_BUTTON_X + MUSIC_TIMELINE_BUTTON_SIZE[0] + MUSIC_TIMELINE_BUTTON_GAP,
             MUSIC_TIMELINE_BUTTON_Y, MUSIC_TIMELINE_BUTTON_SIZE, "Dynamic",
             timeline_mode == c.MUSIC_PITCH_TIMELINE_DYNAMIC, self.set_dynamic_pitch_timeline,
-            idle_color="grey", font_preset="tiny",
+            font_preset="tiny",
         ))
         self.elements.append(make_info_button(
             MUSIC_TIMELINE_HELP_BUTTON_X,
@@ -422,29 +422,29 @@ class MusicPlayer(ScrollPanes, Screen):
         # --- 4. Top Layer: Audio Sliders ---
         slider_x = MUSIC_RIGHT_CONTROL_X
         
-        self.elements.append(Slider(slider_x, 40, 200, "SFX Vol", self.controller.sfx_volume, self.set_sfx_volume))
-        self.elements.append(Slider(slider_x, 100, 200, "SFX Pitch", self.controller.sfx_pitch, self.set_sfx_pitch))
+        self.elements.append(Slider(slider_x, 40, 200, "SFX vol", self.controller.sfx_volume, self.set_sfx_volume))
+        self.elements.append(Slider(slider_x, 100, 200, "SFX pitch", self.controller.sfx_pitch, self.set_sfx_pitch))
 
-        self.elements.append(Slider(slider_x, 180, 200, "Music Vol", self.controller.music_volume, self.set_music_volume))
-        self.elements.append(Slider(slider_x, 240, 200, "Music Pitch", self.controller.music_pitch, self.set_music_pitch))
+        self.elements.append(Slider(slider_x, 180, 200, "Music vol", self.controller.music_volume, self.set_music_volume))
+        self.elements.append(Slider(slider_x, 240, 200, "Music pitch", self.controller.music_pitch, self.set_music_pitch))
 
         # --- 5. Reset Audio Button ---
         reset_y = 300
-        self.elements.append(Button(slider_x, reset_y, "medium", "red", "Reset to Default", self.reset_audio_defaults))
+        self.elements.append(Button(slider_x, reset_y, "medium", "red", "Reset to default", self.reset_audio_defaults))
 
         # The starting song is independent of active albums and shuffle exclusions.
         track = self.controller.starting_song
-        name = os.path.basename(track) if track else "None (Random)"
-        self.starting_song_label = render_wrapped_lines(f"Starting Song: {name}", fonts.get("normal"),
+        name = os.path.basename(track) if track else "None (random)"
+        self.starting_song_label = render_wrapped_lines(f"Starting song: {name}", fonts.get("normal"),
                                                         MUSIC_RIGHT_CONTROL_W, c.COLOR_GOLD_HIGHLIGHT)
         self.elements.append(ScreenLayer(self, "draw_starting_song_label"))
         set_y = MUSIC_STARTING_SONG_Y + self.starting_song_label.get_height() + MUSIC_PIN_LABEL_GAP
-        set_button = Button(slider_x, set_y, MUSIC_PIN_BUTTON_SIZE, "blue", "Set as Starting Song",
+        set_button = Button(slider_x, set_y, MUSIC_PIN_BUTTON_SIZE, "blue", "Set as starting song",
                             self.set_starting_song, font_size=18)
         set_button.apply_state(enabled=bool(self.controller.now_playing)
                                and self.controller.now_playing != "None", color="blue")
         clear_button = Button(slider_x, set_y + MUSIC_PIN_BUTTON_SIZE[1] + MUSIC_PIN_BUTTON_GAP,
-                              MUSIC_PIN_BUTTON_SIZE, "red", "Clear Starting Song",
+                              MUSIC_PIN_BUTTON_SIZE, "red", "Clear starting song",
                               self.reset_starting_song, font_size=18)
         clear_button.apply_state(enabled=bool(self.controller.starting_song), color="red")
         self.elements.extend((set_button, clear_button))
@@ -625,13 +625,23 @@ class MusicPlayer(ScrollPanes, Screen):
     def add_song(self, album, path):
         if not path:
             return
+        self._change_library("Add Song", queries.add_song_to_album, path, album)
+
+    def _change_library(self, title, change, *args):
+        """Change the music files and show the result, or the reason it failed."""
         try:
-            queries.add_song_to_album(path, album)
+            change(*args)
         except ValueError as error:
-            dialogs.show_error("Add Song", str(error))
+            dialogs.show_error(title, str(error))
             return
         self.controller.load_music_data()
         self.refresh_ui()
+        # A shorter list can leave a pane scrolled past its new end.
+        panes = [pane for pane in (self.pane("track"), self.pane("album")) if pane.value < pane.limit]
+        for pane in panes:
+            pane.value = pane.limit
+        if panes:
+            self.refresh_ui()
 
     def start_delete_song(self, track_path):
         dialogs.ask_yes_no(
@@ -643,17 +653,7 @@ class MusicPlayer(ScrollPanes, Screen):
             # The playing file stays open, which blocks deleting it.
             dialogs.show_error("Delete Song", "This song is playing. Play another song first.")
             return
-        try:
-            queries.delete_song(track_path)
-        except ValueError as error:
-            dialogs.show_error("Delete Song", str(error))
-            return
-        self.controller.load_music_data()
-        self.refresh_ui()
-        # The shorter list can leave the pane scrolled past its new end.
-        if self.pane("track").value < self.pane("track").limit:
-            self.pane("track").value = self.pane("track").limit
-            self.refresh_ui()
+        self._change_library("Delete Song", queries.delete_song, track_path)
 
     def start_new_album(self):
         dialogs.ask_string("New Album", "Album name:", self.create_album, allow_empty=False)
@@ -661,13 +661,7 @@ class MusicPlayer(ScrollPanes, Screen):
     def create_album(self, name):
         if name is None:
             return
-        try:
-            queries.create_album(name)
-        except ValueError as error:
-            dialogs.show_error("New Album", str(error))
-            return
-        self.controller.load_music_data()
-        self.refresh_ui()
+        self._change_library("New Album", queries.create_album, name)
 
     def start_delete_album(self, album):
         dialogs.ask_yes_no(
@@ -680,17 +674,7 @@ class MusicPlayer(ScrollPanes, Screen):
             # The playing file stays open, which blocks deleting its folder.
             dialogs.show_error("Delete Album", f"A song from {album} is playing. Play a song from another album first.")
             return
-        try:
-            queries.delete_album(album)
-        except ValueError as error:
-            dialogs.show_error("Delete Album", str(error))
-            return
-        self.controller.load_music_data()
-        self.refresh_ui()
-        # The shorter list can leave the pane scrolled past its new end.
-        if self.pane("album").value < self.pane("album").limit:
-            self.pane("album").value = self.pane("album").limit
-            self.refresh_ui()
+        self._change_library("Delete Album", queries.delete_album, album)
 
     def toggle_album(self, album):
         if album in self.controller.active_albums:
@@ -733,9 +717,9 @@ class MusicPlayer(ScrollPanes, Screen):
 
         font_title = fonts.get("heading1")
         font_norm = fonts.get("normal")
-        surface.blit(font_title.render("ALBUMS", True, (255, 255, 255)), (20, 80))
-        now_playing = (f"Now Playing: {os.path.basename(self.controller.now_playing)}"
-                       if self.controller.now_playing != "None" else "Now Playing: Nothing")
+        surface.blit(font_title.render("Albums", True, (255, 255, 255)), (20, 80))
+        now_playing = (f"Now playing: {os.path.basename(self.controller.now_playing)}"
+                       if self.controller.now_playing != "None" else "Now playing: nothing")
         surface.blit(font_norm.render(now_playing, True, c.COLOR_GOLD_HIGHLIGHT),
                      (MUSIC_LEFT_PANE_W + 20, 30))
 

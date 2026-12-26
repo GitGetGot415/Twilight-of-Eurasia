@@ -99,10 +99,8 @@ def _keep_own_pre_war_borders(nation_data, leaver, fac):
     """Carries a departing member's pre-war borders out of the faction with it.
 
     A faction's snapshot is the only record of where its members' borders were
-    when the war started, and walking out used to delete this nation's share of
-    it outright. That was harmless while the snapshot only fed a map mode. It is
-    not now: peace hands unnamed occupied land back to its pre-war owner, and
-    with no record left the fallback is the first core on the tile -- so a nation
+    when the war started. Peace hands unnamed occupied land back to its pre-war
+    owner, and with no record left the fallback is the first core on the tile -- so a nation
     that bought its way out of a bloc war with a separate peace, which is exactly
     the manoeuvre that ends with somebody leaving a faction, would have its
     borders reconstructed from guesswork at the moment it mattered most.
@@ -137,7 +135,7 @@ def finalize_create_faction(map_data, nation_data, creator):
     if queries.is_faction_at_war(fac, nation_data):
         queries.save_faction_pre_war_map(fac, map_data, nation_data)
 
-    pull_puppets_into_faction(leader, fac, map_data, nation_data)
+    pull_puppets_into_faction(leader, fac, nation_data)
     guarantees.reconcile(nation_data)
 
 def finalize_disband_faction(nation_data, leader):
@@ -215,7 +213,7 @@ def finalize_faction_join(map_data, nation_data, host, joiner):
     if queries.is_faction_at_war(fac, nation_data):
         queries.add_member_to_pre_war_map(joiner, fac, map_data, nation_data)
 
-    pull_puppets_into_faction(joiner, fac, map_data, nation_data)
+    pull_puppets_into_faction(joiner, fac, nation_data)
     guarantees.reconcile(nation_data)
 
     return True

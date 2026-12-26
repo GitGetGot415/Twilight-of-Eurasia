@@ -1,12 +1,10 @@
 import pygame
 import os
-import re
 from fnmatch import fnmatchcase
 import numpy as np
 import data.constants as c
 
 from data import queries
-from data.queries import get_base_item_name
 
 CLASSIC_UNIT_ART_DIR = c.CLASSIC_UNIT_ART_DIR
 COMBAT_BUBBLES_DIR = f"{c.ASSETS_ROOT_DIR}/combat_bubbles"
@@ -25,15 +23,10 @@ COLORED_SYMBOLS = {}
 
 #: What each requested name resolved to: its key in SYMBOLS, or None for "no
 #: such icon anywhere".
-#:
-#: The resolution in _resolve_against tries five fallbacks in turn and two of
-#: them walk every loaded symbol building a regex per key. The map asks for
-#: one symbol per unit box per frame, so at 178 loaded symbols that was
-#: 200,000 re.escape calls a second and 40% of a zoomed-out frame -- the whole
-#: of the lag when a player zoomed out with units showing.
+#: The map asks for one symbol per unit box per frame.
 RESOLVED_NAMES = {}
 
-#: (image identity, color, alpha, size, grayscale) -> the scaled surface. Shared with every
+#: (image identity, color, alpha, size) -> the scaled surface. Shared with every
 #: caller asking for the same picture, so what comes back is read-only: pass
 #: `alpha` to get_symbol rather than calling set_alpha on the result, or the next
 #: caller inherits it. Everything else here already copies before it mutates.
@@ -93,14 +86,6 @@ def _load_army_symbols(path):
                 pygame.image.load(os.path.join(path, file)).convert_alpha())
 
 
-ROMAN_TO_INT = {roman.casefold(): number for number, roman in c.ROMAN_NUMERALS.items()}
-
-
-def _normalize_family(name):
-    """Converts a unit family name to the filename convention."""
-    return re.sub(r"\s+", "_", name.strip()).casefold()
-
-
 def get_research_scale(name):
     """Return the resolved image's research multiplier from RESEARCH_ICON_SCALES.
 
@@ -119,7 +104,7 @@ def get_research_scale(name):
     return 1.0
 
 
-# --- NEW: NumPy Colorizer ---
+# --- NumPy Colorizer ---
 def colorize_red_image(img, new_color):
     """Treats the Red channel as brightness, but ONLY for red-tinted pixels.
        Leaves white, grey, and black pixels completely untouched."""
@@ -158,154 +143,29 @@ def colorize_red_image(img, new_color):
 
     return new_img
 
-def _resolve_against(name, table):
-    """Which key of `table` (a SYMBOLS-shaped dict) `name` should draw, or
-    None if nothing in it applies."""
-    # 1. Resolve base name
-    base_name = name
-
-    # Convoys wrap the carried unit's name in parens (e.g.
-    # "Convoy (Infantry Type 1940)"); the convoy itself is what should be
-    # drawn on the map/orders panel, so strip the carried unit off first.
-    if re.match(r'^Convoy \(.+\)$', name):
-        base_name = "Convoy"
-
-    # Building art may name a range of levels ("Factory Lvl 1-3").
-    if base_name not in table:
-        lvl_match = re.search(r'^(.*?)\s+Lvl\s+(\d+)$', name, re.IGNORECASE)
-        if lvl_match:
-            base_type = lvl_match.group(1)
-            target_lvl = int(lvl_match.group(2))
-
-            # Check for range keys (e.g., "Factory Lvl 1-3"). Keep scanning
-            # rather than stopping at the first hit so a later-listed
-            # matching key overrides an earlier, overlapping one.
-            for sym_key in table.keys():
-                range_match = re.match(rf'^{re.escape(base_type)}\s+Lvl\s+(\d+)-(\d+)$', sym_key, re.IGNORECASE)
-                if range_match:
-                    start_lvl, end_lvl = int(range_match.group(1)), int(range_match.group(2))
-                    if start_lvl <= target_lvl <= end_lvl:
-                        base_name = sym_key
-
-    if base_name not in table:
-        # Check if there is a 4-digit year in the name (e.g., "Infantry Type 1860")
-        year_match = re.search(r'\b(\d{4})\b', name)
-        if year_match:
-            year = int(year_match.group(1))
-
-            # Dynamically strip "Type" and the year to extract the generic class ("Infantry")
-            base_type = re.sub(r'\s*(?:Type)?\s*\d{4}.*', '', name, flags=re.IGNORECASE).strip()
-
-            range_found = False
-            # Look for an image formatted as "BaseType YYYY-YYYY" (e.g. "Infantry 1850-1900").
-            # Ranges can overlap; keep scanning rather than stopping at the first
-            # hit so a later-listed matching key overrides an earlier one.
-            for sym_key in table.keys():
-                pattern = rf'^{re.escape(base_type)}\s+(\d{{4}})-(\d{{4}})$'
-                range_match = re.match(pattern, sym_key, re.IGNORECASE)
-
-                if range_match:
-                    start_year, end_year = int(range_match.group(1)), int(range_match.group(2))
-                    # Check if our requested year falls within the bounds of this image file
-                    if start_year <= year <= end_year:
-                        base_name = sym_key
-                        range_found = True
-
-            # If no specific era image matched, fallback to generic base type (e.g., "Infantry")
-            if not range_found and base_type in table:
-                base_name = base_type
-
-    # Original fallback for Roman Numerals (Tanks & Navy)
-    if base_name not in table:
-        base_name = re.sub(r'\s+[IVXLCDM]+$', '', name, flags=re.IGNORECASE).strip()
-
-    # Fallback for Lvl # (Research, Buildings, etc.)
-    if base_name not in table:
-        base_name = re.sub(r'\s+Lvl\s+\d+$', '', name, flags=re.IGNORECASE).strip()
-
-    if base_name not in table:
-        return None
-
-    return base_name
-
-
-def _resolve_classic_era(name, table=None):
-    """Select classic era artwork from the unit's equipment year."""
-    if table is None:
-        table = SYMBOLS
-    family, year = _unit_art_request(name)
-    if year is None or year < 1000:
-        return None
-    resolved = None
-    for key in table:
-        match = re.fullmatch(r"(.+?) (\d{4})(?:-(\d{4})|(\+))", key)
-        if match and _normalize_family(match.group(1)) == family:
-            start = int(match.group(2))
-            end = int(match.group(3)) if match.group(3) else float("inf")
-            if start <= year <= end:
-                resolved = key
-    return resolved
-
-
-def _unit_art_request(name):
-    """Returns ``(normalized_family, level)`` for a game unit name.
-
-    Calendar-year families use their four-digit suffix as the level; all
-    other tiered families use Roman numerals. Bare families have a None level
-    and therefore only match a bare ``family.png`` baseline.
-    """
-    library = queries.get_unit_library()
-    if name in library:
-        metadata = queries.get_unit_metadata(name, library)
-        family = metadata.get("settings_family", metadata["family"])
-        if metadata.get("tier_kind") == "roman":
-            return _normalize_family(family), ROMAN_TO_INT[metadata["tier_label"].casefold()]
-        return _normalize_family(family), metadata["tier_order"] or None
-    # Synthetic art keys and metadata-free assets retain the filename adapter.
-    year_match = re.fullmatch(r"(.+?) Type (\d{4})", name, re.IGNORECASE)
-    if year_match:
-        return _normalize_family(year_match.group(1)), int(year_match.group(2))
-
-    roman_match = re.fullmatch(r"(.+?) ([IVXLCDM]+)", name, re.IGNORECASE)
-    if roman_match:
-        level = ROMAN_TO_INT.get(roman_match.group(2).casefold())
-        if level is not None:
-            return _normalize_family(roman_match.group(1)), level
-
-    # Permit the direct synthetic key used by discovered infantry files too.
-    direct_year_match = re.fullmatch(r"(.+?) (\d{4})", name, re.IGNORECASE)
-    if direct_year_match:
-        return _normalize_family(direct_year_match.group(1)), int(direct_year_match.group(2))
-
-    return _normalize_family(name), None
-
-
 def _resolve_name(name):
-    """Which SYMBOLS key `name` should draw, or None if nothing matches.
-
-    The same answer every time for a given set of loaded symbols, which is
-    the only reason it is safe to memoise -- see RESOLVED_NAMES for why it is
-    worth memoising.
-    """
+    """Which SYMBOLS key `name` should draw, or None if nothing matches."""
     if name not in RESOLVED_NAMES:
-        RESOLVED_NAMES[name] = _classic_resolve(name, SYMBOLS)
+        RESOLVED_NAMES[name] = _resolve_in(name, SYMBOLS)
     return RESOLVED_NAMES[name]
 
 
 _CLASSIC_SYMBOL_PATHS = None
 
 
-def _classic_resolve(name, table):
-    """Resolve `name` against classic art `table`, honoring tech level_icons."""
-    unit_library = queries.get_unit_library()
-    classic_name = queries.get_unit_icon_name(name, unit_library) if name in unit_library else name
-    resolved = _resolve_classic_era(classic_name, table)
-    if resolved is None:
-        resolved = _resolve_against(classic_name, table)
-    if resolved is None and name in unit_library:
-        family = get_base_item_name(name, context=unit_library)
-        resolved = family if family in table else None
-    return resolved
+def _resolve_in(name, table):
+    """Which key of `table` (a SYMBOLS-shaped dict) `name` should draw, or None.
+
+    A unit draws its research level's icon, or else its family's picture. A convoy
+    draws the convoy, not the unit it carries: "Convoy (Infantry Type 1990)".
+    """
+    if name.startswith("Convoy ("):
+        name = "Convoy"
+    library = queries.get_unit_library()
+    if name in library:
+        icon = queries.get_unit_icon_name(name, library)
+        name = icon if icon in table else queries.get_base_unit_name(name, library)
+    return name if name in table else None
 
 
 def classic_symbol_path(name):
@@ -320,7 +180,7 @@ def classic_symbol_path(name):
         _CLASSIC_SYMBOL_PATHS = paths
     if not name or not _CLASSIC_SYMBOL_PATHS:
         return None
-    resolved = _classic_resolve(name, _CLASSIC_SYMBOL_PATHS)
+    resolved = _resolve_in(name, _CLASSIC_SYMBOL_PATHS)
     return _CLASSIC_SYMBOL_PATHS.get(resolved)
 
 
@@ -341,14 +201,12 @@ def get_native_size(name):
     return base_img.get_size() if base_img else None
 
 
-def get_symbol(name, zoom, color=None, alpha=255, *, fit_size=None, grayscale=False):
+def get_symbol(name, zoom, color=None, alpha=255, *, fit_size=None):
     """Returns the scaled icon, or None if no loaded symbol matches the name.
 
     `fit_size` fits the native image into a pixel box, preserving proportions
     and enlarging small images. It replaces zoom and map-specific scale tuning
     for fixed-size UI icons, without scaling an intermediate image first.
-
-    `grayscale` returns a cached gray version without changing the source image.
 
     The surface is shared with every other caller asking for the same picture at
     the same size, so treat what comes back as read-only. That is what `alpha` is
@@ -371,7 +229,7 @@ def get_symbol(name, zoom, color=None, alpha=255, *, fit_size=None, grayscale=Fa
     # define __eq__), so names that resolve to the same art share an entry.
     img_key = id(base_img)
 
-    key = (img_key, color, alpha, size, grayscale)
+    key = (img_key, color, alpha, size)
     scaled = SCALED_SYMBOLS.get(key)
     if scaled is not None:
         return scaled
@@ -387,12 +245,6 @@ def get_symbol(name, zoom, color=None, alpha=255, *, fit_size=None, grayscale=Fa
         target_img = base_img
 
     scaled = pygame.transform.scale(target_img, size)
-    if grayscale:
-        gray = pygame.transform.grayscale(scaled)
-        # On Apple Silicon, pygame-ce 2.5.7 grayscale writes the gray value
-        # into the alpha of every second pixel. Keep the source alpha.
-        pygame.surfarray.pixels_alpha(gray)[...] = pygame.surfarray.array_alpha(scaled)
-        scaled = gray
     if alpha < 255:
         scaled.set_alpha(alpha)
 

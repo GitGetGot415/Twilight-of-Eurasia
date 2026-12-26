@@ -319,7 +319,7 @@ def _faction(map_screen, words, default):
         if not queries.is_faction_leader(leader, nation_data):
             raise CommandError(f"{_name(map_screen, leader)} leads no faction.")
         if not faction_actions.finalize_faction_join(world.map_data, nation_data, leader, country):
-            raise CommandError(f"{_name(map_screen, country)} is in a faction or follows its master.")
+            raise CommandError(f"{_name(map_screen, country)} is in a faction or follows its overlord.")
         return [f"{_name(map_screen, country)} joined {queries.get_country_faction(leader, nation_data)}"]
     if action not in ("create", "leave", "disband"):
         raise CommandError("Usage: faction <create|join|leave|disband> ...")
@@ -340,7 +340,7 @@ def _faction(map_screen, words, default):
     if queries.is_faction_leader(country, nation_data):
         raise CommandError("A leader disbands its faction instead.")
     if not queries.can_choose_own_faction(country, nation_data):
-        raise CommandError("A puppet leaves with its master.")
+        raise CommandError("A puppet leaves with its overlord.")
     faction_actions.finalize_faction_leave(nation_data, country)
     return [f"{_name(map_screen, country)} left {faction}"]
 
@@ -417,7 +417,7 @@ COMMANDS = {
     "help": Command(("help [command]",), "this list, or one command", _help),
     "tag": Command(("tag <country|spectator>",), "play as a country", _tag),
     "pp": Command(("pp <amount> [country]",), "add Political Power", _political_power),
-    "manpower": Command(("manpower <amount> [country]",), "add Manpower", _manpower),
+    "manpower": Command(("manpower <amount> [country]",), "add manpower", _manpower),
     "equipment": Command(("equipment <amount> <equipment> [country]",), "add equipment to stockpile", _equipment),
     "focus": Command(("focus [focus|current] [country]",), "finish a focus now",
                      _focus, redraw=True),

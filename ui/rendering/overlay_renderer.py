@@ -107,7 +107,7 @@ class _UnitRenderIndex:
             organized_unit_ids = {
                 unit_id
                 for army in queries.get_armies(
-                    map_screen.session.player_country, map_screen.world.nation_data, map_screen.world.map_data)
+                    map_screen.session.player_country, map_screen.world.nation_data)
                 for unit_id in army.get("unit_ids", [])
                 if isinstance(unit_id, str)
             }
@@ -725,10 +725,9 @@ def _cache_box(key, build):
 #: The border + colorized symbol art for one (unit type, nation color)
 #: combination, before the unit count is drawn on top.
 #: Unlike UNIT_BOXES this key excludes `count` and `size` -- a stack's count
-#: changes almost every hour on an active front, which used to invalidate the
-#: whole box (colorize the symbol, draw the border, fit it to width) even
-#: though none of that actually depends on how many units are in the stack.
-#: This stays a near-permanent cache instead of being rebuilt every hour.
+#: changes almost every hour on an active front, but the colorized
+#: symbol, the border and the fitted width don't depend on how many units are
+#: in the stack. So this cache is near-permanent.
 _BOX_TEMPLATES = {}
 _BOX_TEMPLATE_CACHE_LIMIT = 500
 
@@ -999,7 +998,7 @@ def compact_army_groups(map_screen, faded=False):
         return []
 
     player_country = map_screen.session.player_country
-    armies = queries.get_armies(player_country, map_screen.world.nation_data, map_screen.world.map_data)
+    armies = queries.get_armies(player_country, map_screen.world.nation_data)
     if not armies:
         return []
     unit_index = _unit_render_index(map_screen)

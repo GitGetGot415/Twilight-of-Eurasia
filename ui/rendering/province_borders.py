@@ -40,28 +40,33 @@ def _domain_surface(map_screen, naval):
     return surface
 
 
-def shade_for_region(map_screen, source, size):
-    """Return a cached SRCALPHA surface darkening everything outside the unit
-    view's branch for one viewport slice."""
-    if size[0] < 1 or size[1] < 1:
-        return None
+def _region(map_screen, source, size, kind, paint):
+    """A cached SRCALPHA surface for one viewport slice. paint(ids) gives (mask, alpha):
+    the pixels to darken, from the slice's domain ids, and by how much."""
     domain = _domain_surface(map_screen, map_screen.unit_view_filter == "NAVAL")
-    key = ("shade", id(domain), (source.x, source.y, source.width, source.height), tuple(size))
+    key = (kind, id(domain), (source.x, source.y, source.width, source.height), tuple(size))
     cached = _REGION_CACHE.get(key)
     if cached is not None:
         return cached
     scaled = pygame.transform.scale(domain.subsurface(source), size)
     ids = pygame.surfarray.pixels2d(scaled)
-    outside = ids == 0
+    mask, alpha = paint(ids)
     del ids
-    shade = pygame.Surface(size, pygame.SRCALPHA)
-    alpha_array = pygame.surfarray.pixels_alpha(shade)
-    alpha_array[outside] = OTHER_BRANCH_SHADE_ALPHA
+    layer = pygame.Surface(size, pygame.SRCALPHA)
+    alpha_array = pygame.surfarray.pixels_alpha(layer)
+    alpha_array[mask] = alpha
     del alpha_array
     if len(_REGION_CACHE) >= _REGION_CACHE_LIMIT:
         _REGION_CACHE.clear()
-    _REGION_CACHE[key] = shade
-    return shade
+    _REGION_CACHE[key] = layer
+    return layer
+
+
+def shade_for_region(map_screen, source, size):
+    """A shade that darkens everything outside the unit view's branch for one viewport slice."""
+    if size[0] < 1 or size[1] < 1:
+        return None
+    return _region(map_screen, source, size, "shade", lambda ids: (ids == 0, OTHER_BRANCH_SHADE_ALPHA))
 
 
 def border_alpha(zoom):
@@ -69,31 +74,15 @@ def border_alpha(zoom):
 
 
 def for_region(map_screen, source, size):
-    """Return a cached SRCALPHA surface of 1px province borders for one viewport slice."""
+    """The 1px province borders for one viewport slice."""
     if size[0] < 2 or size[1] < 2:
         return None
-    domain = _domain_surface(map_screen, map_screen.unit_view_filter == "NAVAL")
     alpha = border_alpha(map_screen.camera.zoom)
-    rect_key = (source.x, source.y, source.width, source.height)
-    key = (id(domain), rect_key, tuple(size), alpha)
-    cached = _REGION_CACHE.get(key)
-    if cached is not None:
-        return cached
 
-    scaled = pygame.transform.scale(domain.subsurface(source), size)
-    ids = pygame.surfarray.pixels2d(scaled)
-    inside = ids != 0
-    edges = np.zeros(ids.shape, dtype=bool)
-    edges[:-1] |= (ids[:-1] != ids[1:]) & inside[:-1] & inside[1:]
-    edges[:, :-1] |= (ids[:, :-1] != ids[:, 1:]) & inside[:, :-1] & inside[:, 1:]
-    del ids
-
-    borders = pygame.Surface(size, pygame.SRCALPHA)
-    alpha_array = pygame.surfarray.pixels_alpha(borders)
-    alpha_array[edges] = alpha
-    del alpha_array
-
-    if len(_REGION_CACHE) >= _REGION_CACHE_LIMIT:
-        _REGION_CACHE.clear()
-    _REGION_CACHE[key] = borders
-    return borders
+    def edges(ids):
+        inside = ids != 0
+        result = np.zeros(ids.shape, dtype=bool)
+        result[:-1] |= (ids[:-1] != ids[1:]) & inside[:-1] & inside[1:]
+        result[:, :-1] |= (ids[:, :-1] != ids[:, 1:]) & inside[:, :-1] & inside[:, 1:]
+        return result, alpha
+    return _region(map_screen, source, size, ("borders", alpha), edges)

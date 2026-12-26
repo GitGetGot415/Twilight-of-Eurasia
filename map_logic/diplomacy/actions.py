@@ -50,7 +50,7 @@ def _name(world, country):
 
 
 def _family(nation_data, country, other):
-    """Whether one of the two is the other's master."""
+    """Whether one of the two is the other's overlord."""
     return (nation_data.get(country, {}).get("master") == other
             or nation_data.get(other, {}).get("master") == country)
 
@@ -61,6 +61,11 @@ def is_human(context, country):
 
 #: How many messages a player's inbox or the spectator's pending feed keeps.
 INBOX_LIMIT = 50
+
+#: Refusal reasons that more than one check gives.
+NOT_IN_FACTION = "The country is not in a faction."
+PUPPET_WARS = "Only its overlord can end a puppet's wars."
+GONE = "That country no longer exists."
 
 #: The temporary opinion modifier a refused faction invite leaves.
 INVITE_REFUSED = "invite_refused"
@@ -101,24 +106,22 @@ def notify_spectator(context, sender, text, about=None, kind="DIPLOMACY"):
         _queue_alert(context, session.spectator_diplomatic_alerts, sender, text, about, kind)
 
 
-def announce(context, sender, announcement, about=None, personal=None):
+def announce(context, sender, announcement, about=None, personal=None, kind=None, personal_kind="DIPLOMACY"):
     """A diplomatic event that every viewer hears of: no event is quiet. The player
-    of a country in `personal` ({country: its own message}) gets that message, the
-    player of the sender or of `about` gets the announcement, both as a popup. Any
-    other player and the spectator get the announcement as a corner notice."""
-    world = world_for(context)
+    of a country in `personal` ({country: its own message}) gets that message as
+    personal_kind. With a kind (a war, an annexation, a new faction) everyone else
+    gets the announcement as that corner notice. Without one, the player of the
+    sender or of `about` gets it as a popup, and any other player and the spectator
+    as a corner notice."""
     personal = personal or {}
     player = session_for(context).human_country
     # No player country (the spectator, or none yet) gets only the spectator's notice below.
-    if player not in world.nation_data:
-        pass
-    elif player in personal:
-        notify(context, player, sender, personal[player], about)
-    elif player in (sender, about):
-        notify(context, player, sender, announcement, about)
-    else:
-        notify(context, player, sender, announcement, about, DIPLOMATIC_EVENT)
-    notify_spectator(context, sender, announcement, about, DIPLOMATIC_EVENT)
+    if player in personal:
+        notify(context, player, sender, personal[player], about, personal_kind)
+    elif player in world_for(context).nation_data:
+        own = "DIPLOMACY" if player in (sender, about) else DIPLOMATIC_EVENT
+        notify(context, player, sender, announcement, about, kind or own)
+    notify_spectator(context, sender, announcement, about, kind or DIPLOMATIC_EVENT)
 
 
 def announce_superevent(context, sender, title, text, button):
@@ -140,19 +143,19 @@ def announce_superevent(context, sender, title, text, button):
 def _check_war(world, country, target):
     nation_data = world.nation_data
     if target == country:
-        return "a country cannot declare war on itself"
+        return "A country cannot declare war on itself."
     if queries.are_at_war(country, target, nation_data):
-        return "the countries are already at war"
+        return "The countries are already at war."
     master = nation_data[country].get("master")
     if master and master != target:
-        return "a puppet may only declare war on its master"
+        return "A puppet may only declare war on its overlord."
     if (nation_data[target].get("master")
             and nation_data[target].get("puppet_type") == c.PUPPET_TYPE_INTEGRATED):
-        return "integrated puppets cannot be declared on"
+        return "You cannot declare war on an integrated puppet."
     if queries.are_in_same_faction(country, target, nation_data) and not _family(nation_data, country, target):
-        return "the countries are in the same faction"
+        return "The countries are in the same faction."
     if queries.has_active_truce(country, target, nation_data):
-        return "the countries have an active truce"
+        return "The countries have an active truce."
     return ""
 
 
@@ -177,15 +180,10 @@ def declare_war(context, country, target):
                     and not queries.are_in_same_faction(attacker, defender, nation_data)):
                 war_actions.finalize_war(world.map_data, nation_data, attacker, defender,
                                          activate_guarantees=False)
-    # Every declaration is announced. An attacking ally gets a personal message.
-    announcement = f"{_name(world, country)} has declared war on {_name(world, target)}!"
-    player = session_for(context).human_country
-    if player in attackers[1:]:
-        notify(context, player, country, f"We have joined {_name(world, country)}'s war on {_name(world, target)}.",
-               target, WAR_JOINED)
-    elif player in nation_data:
-        notify(context, player, country, announcement, target, WAR_DECLARED)
-    notify_spectator(context, country, announcement, target, WAR_DECLARED)
+    # An attacking ally gets a personal message.
+    allies = {ally: f"We have joined {_name(world, country)}'s war on {_name(world, target)}." for ally in attackers[1:]}
+    announce(context, country, f"{_name(world, country)} has declared war on {_name(world, target)}!", target, allies,
+             WAR_DECLARED, WAR_JOINED)
     return f"War declared on {_name(world, target)}."
 
 
@@ -198,44 +196,51 @@ def announce_annexation(context, country, annexer):
     nation_data = world.nation_data
     if country not in nation_data or annexer not in nation_data or annexer == country:
         return
-    announcement = f"{_name(world, country)} has been annexed by {_name(world, annexer)}."
     date = world.time_manager.get_date_string()
-
-    def announced(messages, recipient=None):
-        return any(message.get("type") == ANNEXED and message.get("date") == date
-                   and message.get("about", recipient) == country for message in messages)
-
-    player = session_for(context).human_country
-    if player in nation_data and not announced(nation_data[player].get("inbox", ()), player):
-        notify(context, player, annexer, announcement, country, ANNEXED)
-    if not announced(session_for(context).spectator_diplomatic_alerts):
-        notify_spectator(context, annexer, announcement, country, ANNEXED)
+    session = session_for(context)
+    player = session.human_country
+    inbox = (nation_data[player].get("inbox", ()) if player in nation_data
+             else session.spectator_diplomatic_alerts)
+    if any(message.get("type") == ANNEXED and message.get("date") == date
+           and message.get("about", player) == country for message in inbox):
+        return
+    announce(context, annexer, f"{_name(world, country)} has been annexed by {_name(world, annexer)}.", country,
+             kind=ANNEXED)
 
 
 def announce_faction(context, country):
     """Every new faction is announced, as a declaration of war is."""
     world = world_for(context)
     faction = queries.get_country_faction(country, world.nation_data)
-    announcement = f"{_name(world, country)} has formed {faction}."
-    player = session_for(context).human_country
-    if player in world.nation_data:
-        notify(context, player, country, announcement, country, FACTION_CREATED)
-    notify_spectator(context, country, announcement, country, FACTION_CREATED)
+    announce(context, country, f"{_name(world, country)} has formed {faction}.", country, kind=FACTION_CREATED)
+
+
+def leader_reason(nation_data, country, what):
+    """Why country may not do what only a faction leader may, or ""."""
+    return "" if queries.is_faction_leader(country, nation_data) else f"Only a faction leader may {what}."
+
+
+def own_faction_reason(nation_data, country):
+    """Why country may not choose its own faction, or ""."""
+    return "" if queries.can_choose_own_faction(country, nation_data) else "A puppet follows its overlord's faction."
+
+
+def new_member_reason(nation_data, country):
+    """Why country may not enter or form a faction, or ""."""
+    if queries.get_country_faction(country, nation_data):
+        return "The country is already in a faction."
+    return own_faction_reason(nation_data, country)
 
 
 def _check_invite(world, country, target):
     nation_data = world.nation_data
-    if not queries.is_faction_leader(country, nation_data):
-        return "only a faction leader may invite"
-    if queries.get_country_faction(target, nation_data):
-        return "the country is already in a faction"
-    if not queries.can_choose_own_faction(target, nation_data):
-        return "a puppet follows its master's faction"
+    if reason := leader_reason(nation_data, country, "invite") or new_member_reason(nation_data, target):
+        return reason
     if queries.are_at_war(country, target, nation_data):
-        return "the countries are at war"
+        return "The countries are at war."
     refused = nation_data[target].get("temp_modifiers", {}).get(country, {}).get(INVITE_REFUSED)
     if refused:
-        return f"the country refused your last invite ({refused['days']}d)"
+        return f"The country refused your last invite ({refused['days']}d)."
     return ""
 
 
@@ -266,14 +271,12 @@ def _check_join_request(world, country, target):
     nation_data = world.nation_data
     faction = queries.get_country_faction(target, nation_data)
     if not faction:
-        return "the country is not in a faction"
-    if queries.get_country_faction(country, nation_data):
-        return "the country is already in a faction"
-    if not queries.can_choose_own_faction(country, nation_data):
-        return "a puppet follows its master's faction"
+        return NOT_IN_FACTION
+    if reason := new_member_reason(nation_data, country):
+        return reason
     if any(queries.are_at_war(country, member, nation_data)
            for member in queries.get_faction_members(faction, nation_data)):
-        return "the country is at war with a member of the faction"
+        return "The country is at war with a member of the faction."
     return ""
 
 
@@ -281,13 +284,13 @@ def _check_leave(world, country, _target):
     nation_data = world.nation_data
     faction = queries.get_country_faction(country, nation_data)
     if not faction:
-        return "the country is not in a faction"
-    if not queries.can_choose_own_faction(country, nation_data):
-        return "a puppet follows its master's faction"
+        return NOT_IN_FACTION
+    if reason := own_faction_reason(nation_data, country):
+        return reason
     if queries.is_faction_leader(country, nation_data):
-        return "a faction leader disbands its faction instead"
+        return "A faction leader disbands its faction instead."
     if queries.is_faction_at_war(faction, nation_data):
-        return "the faction is at war"
+        return "The faction is at war."
     return ""
 
 
@@ -303,13 +306,11 @@ def _leave(context, country, _target):
 
 def _check_kick(world, country, target):
     nation_data = world.nation_data
-    if not queries.is_faction_leader(country, nation_data):
-        return "only a faction leader may expel members"
+    if reason := leader_reason(nation_data, country, "expel members"):
+        return reason
     if target == country or not queries.are_in_same_faction(country, target, nation_data):
-        return "the country is not a member of this faction"
-    if not queries.can_choose_own_faction(target, nation_data):
-        return "a puppet follows its master's faction"
-    return ""
+        return "The country is not a member of this faction."
+    return own_faction_reason(nation_data, target)
 
 
 def _kick(context, country, target):
@@ -322,7 +323,7 @@ def _kick(context, country, target):
 
 
 def _check_disband(world, country, _target):
-    return "" if queries.is_faction_leader(country, world.nation_data) else "only a faction leader may disband it"
+    return leader_reason(world.nation_data, country, "disband it")
 
 
 def _disband(context, country, _target):
@@ -339,9 +340,9 @@ def _disband(context, country, _target):
 
 def _check_guarantee(world, country, target):
     if target in guarantees.guaranteed_targets(country, world.nation_data):
-        return "the country is already guaranteed"
+        return "The country is already guaranteed."
     _eligible, reason = guarantees.is_eligible(country, target, world.nation_data)
-    return reason.rstrip(".")
+    return reason
 
 
 def _guarantee(context, country, target):
@@ -353,7 +354,7 @@ def _guarantee(context, country, target):
 
 
 def _check_revoke_guarantee(world, country, target):
-    return "" if target in guarantees.guaranteed_targets(country, world.nation_data) else "there is no guarantee to revoke"
+    return "" if target in guarantees.guaranteed_targets(country, world.nation_data) else "There is no guarantee to revoke."
 
 
 def _revoke_guarantee(context, country, target):
@@ -367,13 +368,13 @@ def _revoke_guarantee(context, country, target):
 def _check_access_request(world, country, target):
     nation_data = world.nation_data
     if target == country:
-        return "a country already has access to itself"
+        return "A country already has access to its own territory."
     if queries.are_at_war(country, target, nation_data):
-        return "enemies cannot request military access"
+        return "The countries are at war."
     if queries.has_military_access(country, target, nation_data):
-        return "military access is already granted"
+        return "Military access is already granted."
     if not queries.needs_military_access_request(country, target, nation_data):
-        return "allies already have military access through each other"
+        return "Allies already have military access through each other."
     return ""
 
 
@@ -387,7 +388,7 @@ def _grant_access(context, country, target):
 
 
 def _check_cancel_access(world, country, target):
-    return "" if queries.has_military_access(country, target, world.nation_data) else "there is no military access to cancel"
+    return "" if queries.has_military_access(country, target, world.nation_data) else "There is no military access to cancel."
 
 
 def _cancel_access(context, country, target):
@@ -399,7 +400,7 @@ def _cancel_access(context, country, target):
 
 
 def _check_revoke_access(world, country, target):
-    return "" if queries.has_military_access(target, country, world.nation_data) else "they have no military access to revoke"
+    return "" if queries.has_military_access(target, country, world.nation_data) else "There is no military access to revoke."
 
 
 def _revoke_access(context, country, target):
@@ -415,11 +416,11 @@ def _revoke_access(context, country, target):
 def _check_ceasefire(world, country, target):
     nation_data = world.nation_data
     if not queries.are_at_war(country, target, nation_data):
-        return "the countries are not at war"
+        return "The countries are not at war."
     if not queries.can_negotiate_peace(country, target, nation_data):
-        return "a puppet's wars are its master's to end"
+        return PUPPET_WARS
     if not queries.can_negotiate_peace(target, country, nation_data):
-        return "that puppet's wars are its master's to end"
+        return PUPPET_WARS
     return ""
 
 
@@ -437,15 +438,15 @@ def _ceasefire(context, country, target):
 
 # --- Puppets ---
 
-def _check_subject(integrated):
-    def check_subject(world, country, target):
+def _check_puppet(integrated):
+    def check_puppet(world, country, target):
         record = world.nation_data[target]
         if record.get("master") != country:
-            return "the country is not your puppet"
+            return "The country is not your puppet."
         if integrated and record.get("puppet_type") != c.PUPPET_TYPE_INTEGRATED:
-            return "only an integrated puppet can be"
+            return "The country is not an integrated puppet."
         return ""
-    return check_subject
+    return check_puppet
 
 
 def _annex(context, country, target):
@@ -457,9 +458,9 @@ def _annex(context, country, target):
 
 def _release(context, country, target):
     world = world_for(context)
-    puppet_actions.finalize_release(world.map_data, world.nation_data, country, target, context)
-    announce(context, country, f"{_name(world, country)} has released {_name(world, target)} as an independent nation.",
-             target, {target: f"{_name(world, country)} has released us as an independent nation."})
+    puppet_actions.break_puppet_link(world.nation_data, country, target)
+    announce(context, country, f"{_name(world, country)} has released {_name(world, target)} as an independent country.",
+             target, {target: f"{_name(world, country)} has released us as an independent country."})
     return f"Released {_name(world, target)}."
 
 
@@ -472,21 +473,21 @@ def _take_puppets(context, country, target):
 
 
 ACTIONS = {
-    "WAR_DECLARATION": Action("Declare War", _check_war, declare_war, cost=50),
-    "FACTION_INVITE": Action("Invite to Faction", _check_invite, lambda context, country, target: _join(context, country, target), asks="target", cost=25),
-    "JOIN_FACTION_REQ": Action("Ask to Join Faction", _check_join_request, lambda context, country, target: _join(context, target, country), asks="leader", cost=25),
-    "LEAVE_FACTION": Action("Leave Faction", _check_leave, _leave, cost=25),
-    "KICK_FACTION_MEMBER": Action("Expel from Faction", _check_kick, _kick, cost=25),
-    "DISBAND_FACTION": Action("Disband Faction", _check_disband, _disband),
-    "GUARANTEE": Action("Guarantee Independence", _check_guarantee, _guarantee, cost=50),
-    "REVOKE_GUARANTEE": Action("Revoke Guarantee", _check_revoke_guarantee, _revoke_guarantee, cost=25),
-    "REQ_MILITARY_ACCESS": Action("Request Military Access", _check_access_request, _grant_access, asks="target", cost=25),
-    "CANCEL_MILITARY_ACCESS": Action("Cancel Military Access", _check_cancel_access, _cancel_access, cost=10),
-    "REVOKE_MILITARY_ACCESS": Action("Revoke Military Access", _check_revoke_access, _revoke_access, cost=25),
-    "CEASEFIRE": Action("Offer Ceasefire", _check_ceasefire, _ceasefire, asks="target", cost=25),
-    "ANNEX_PUPPET": Action("Annex", _check_subject(True), _annex),
-    "RELEASE_PUPPET": Action("Release", _check_subject(False), _release),
-    "TAKE_PUPPETS": Action("Take Puppets", _check_subject(True), _take_puppets),
+    "WAR_DECLARATION": Action("Declare war", _check_war, declare_war, cost=50),
+    "FACTION_INVITE": Action("Invite to faction", _check_invite, lambda context, country, target: _join(context, country, target), asks="target", cost=25),
+    "JOIN_FACTION_REQ": Action("Ask to join faction", _check_join_request, lambda context, country, target: _join(context, target, country), asks="leader", cost=25),
+    "LEAVE_FACTION": Action("Leave faction", _check_leave, _leave, cost=25),
+    "KICK_FACTION_MEMBER": Action("Expel from faction", _check_kick, _kick, cost=25),
+    "DISBAND_FACTION": Action("Disband faction", _check_disband, _disband),
+    "GUARANTEE": Action("Guarantee independence", _check_guarantee, _guarantee, cost=50),
+    "REVOKE_GUARANTEE": Action("Revoke guarantee", _check_revoke_guarantee, _revoke_guarantee, cost=25),
+    "REQ_MILITARY_ACCESS": Action("Request military access", _check_access_request, _grant_access, asks="target", cost=25),
+    "CANCEL_MILITARY_ACCESS": Action("Cancel military access", _check_cancel_access, _cancel_access, cost=10),
+    "REVOKE_MILITARY_ACCESS": Action("Revoke military access", _check_revoke_access, _revoke_access, cost=25),
+    "CEASEFIRE": Action("Offer ceasefire", _check_ceasefire, _ceasefire, asks="target", cost=25),
+    "ANNEX_PUPPET": Action("Annex", _check_puppet(True), _annex),
+    "RELEASE_PUPPET": Action("Release", _check_puppet(False), _release),
+    "TAKE_PUPPETS": Action("Take puppets", _check_puppet(True), _take_puppets),
 }
 
 #: The actions a country chooses itself (take()) towards another country, as the
@@ -510,9 +511,9 @@ def check(context, country, target, action):
     nation_data = world.nation_data
     definition = ACTIONS.get(action)
     if definition is None:
-        return "unknown diplomatic action"
+        return "Unknown diplomatic action."
     if country not in nation_data or target not in nation_data:
-        return "that country no longer exists"
+        return GONE
     return definition.check(world, country, target)
 
 
@@ -532,9 +533,9 @@ def answer_factors(context, asked, asker, action):
     event of asked's that answers it decides first, then the AI's own judgement."""
     scripted = scripted_events.scripted_event_response_preview(context, asked, asker, action)
     if scripted == "NO":
-        return [(False, "a scripted event refuses")]
+        return [(False, "A scripted event refuses")]
     if scripted == "YES":
-        return [(True, "a scripted event accepts")]
+        return [(True, "A scripted event accepts")]
     return ai_diplomacy.answer_factors(context, asked, asker, action)
 
 
@@ -553,13 +554,13 @@ def locked_reason(world, country, action=None):
     settings = world.scenario_settings
     conditions = queries.scenario_rule(settings, "diplomacy_conditions")
     if country not in world.nation_data:
-        return "that country no longer exists"
+        return GONE
     unmet = scenario_options.first_unmet(world, country, conditions)
     if not unmet:
         return ""
     war_text = queries.scenario_rule(settings, "war_locked_text") if action == "WAR_DECLARATION" else ""
     return (world.nation_data[country].get("diplomacy_locked_text") or war_text
-            or queries.scenario_rule(settings, "diplomacy_locked_text") or f"requires {unmet}")
+            or queries.scenario_rule(settings, "diplomacy_locked_text") or f"Requires {unmet}.")
 
 
 def take_reason(context, country, target, action):
@@ -571,7 +572,7 @@ def take_reason(context, country, target, action):
         return reason
     cost = ACTIONS[action].cost
     if world.nation_data[country].get("political_power", 0.0) < cost:
-        return f"requires {cost} Political Power"
+        return f"Requires {cost} Political Power."
     return ""
 
 
@@ -580,7 +581,7 @@ def take(context, country, target, action):
     political power once it is done or sent. Returns (done, what happened)."""
     reason = take_reason(context, country, target, action)
     if reason:
-        return False, f"{ACTIONS[action].label}: {reason}."
+        return False, f"{ACTIONS[action].label}: {reason}"
     done, message = _send(context, country, target, action)
     if done:
         record = world_for(context).nation_data[country]
@@ -598,21 +599,19 @@ def create_faction_reason(context, country, civilian=None):
     if reason:
         return reason
     record = nation_data[country]
-    if queries.get_country_faction(country, nation_data):
-        return "the country is already in a faction"
-    if not queries.can_choose_own_faction(country, nation_data):
-        return "a puppet follows its master's faction"
+    if reason := new_member_reason(nation_data, country):
+        return reason
     if queries.faction_project(record):
-        return "a faction is already being formed"
+        return "A faction is already being formed."
     settings = world.scenario_settings
     cost = queries.scenario_rule(settings, "faction_cost")
     if record.get("political_power", 0.0) < cost:
-        return f"requires {cost} Political Power"
+        return f"Requires {cost} Political Power."
     factories = queries.scenario_rule(settings, "faction_factories")
     if civilian is None:
         civilian = queries.get_country_industry(context, country)["civilian"]
     if civilian < factories:
-        return f"requires {factories} civilian factories"
+        return f"Requires {factories} civilian factories."
     return ""
 
 
@@ -624,7 +623,7 @@ def create_faction(context, country, civilian=None):
     what happened)."""
     reason = create_faction_reason(context, country, civilian)
     if reason:
-        return False, f"Create Faction: {reason}."
+        return False, f"Create faction: {reason}"
     world = world_for(context)
     settings = world.scenario_settings
     record = world.nation_data[country]
@@ -643,7 +642,7 @@ def perform(context, country, target, action):
     if reason:
         definition = ACTIONS.get(action)
         label = definition.label if definition else action
-        return False, f"{label}: {reason}."
+        return False, f"{label}: {reason}"
     return _send(context, country, target, action)
 
 
@@ -684,7 +683,7 @@ def respond(context, country, request, accept):
         return f"Declined: {ACTIONS[action].label} from {_name(world, sender)}."
     reason = check(context, sender, target, action)
     if reason:
-        return f"{ACTIONS[action].label} is no longer possible: {reason}."
+        return f"{ACTIONS[action].label} is no longer possible: {reason}"
     message = ACTIONS[action].run(context, sender, target)
     world.diplomacy_revision += 1
     return message

@@ -5,10 +5,10 @@ from copy import deepcopy
 
 import data.constants as c
 from data import queries
-from map_logic.scenario_options import CONDITIONS, REWARDS, apply_rewards, effect_source, first_unmet, validate_entries
+from map_logic.scenario_options import apply_rewards, effect_source, first_unmet, is_definition, validate_rules
 
 
-PREREQUISITE_MODES = {"all": "Require All", "any": "Require Any"}
+PREREQUISITE_MODES = {"all": "Require all", "any": "Require any"}
 
 
 def tree_for(world, country_id):
@@ -196,11 +196,7 @@ def validate_tree(tree):
         raise ValueError("A focus tree must contain named nodes.")
     prerequisites, exclusive = {}, {}
     for node_id, node in tree.items():
-        if (not isinstance(node_id, str) or not node_id.strip() or not isinstance(node, dict)
-                or not isinstance(node.get("name"), str) or not node["name"].strip()
-                or not isinstance(node.get("description", ""), str)
-                or type(node.get("days")) is not int or node["days"] < 1
-                or type(node.get("priority", 0)) is not int):
+        if not is_definition(node_id, node, (("days", 1),)):
             raise ValueError("Each focus needs an ID, name, and positive duration.")
         position = node.get("position", [0, 0])
         if not isinstance(position, list) or len(position) != 2 or any(type(axis) is not int for axis in position):
@@ -210,9 +206,7 @@ def validate_tree(tree):
             raise ValueError(f"{node['name']} has an invalid prerequisite mode.")
         if "rewards" in node:
             raise ValueError(f"{node['name']} has an invalid resource reward.")
-        validate_entries(node.get("conditions", []), CONDITIONS, node["name"])
-        validate_entries(node.get("start_effects", []), REWARDS, node["name"])
-        validate_entries(node.get("effects", []), REWARDS, node["name"])
+        validate_rules(node, "conditions")
         for field, links in (("prerequisites", prerequisites), ("exclusive", exclusive)):
             targets = node.get(field, [])
             if (not isinstance(targets, list)

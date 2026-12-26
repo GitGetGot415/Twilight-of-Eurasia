@@ -123,4 +123,4 @@ def validate_country_state(world):
             if days is not None and (type(days) is not int or days < 1):
                 raise ValueError(f"{country_id}: Invalid modifier duration for {mod_id}.")
             if type(entry.get("remove_at_war", False)) is not bool:
-                raise ValueError(f"{country_id}: Invalid Remove at War setting for {mod_id}.")
+                raise ValueError(f"{country_id}: Invalid Remove at war setting for {mod_id}.")

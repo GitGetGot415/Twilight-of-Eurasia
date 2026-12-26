@@ -32,7 +32,7 @@ def filter_picker_items(items, search_text):
     return [item for item in items if query in picker_item_label(item).casefold()] if query else items
 
 
-def render_inline_text(parts, font, max_width, color, *, icon_gap=INLINE_ICON_GAP):
+def render_inline_text(parts, font, max_width, color):
     """Cache text lines with optional icons, wrapped to max_width. Each part contains text and a cached icon."""
     if max_width <= 0:
         raise ValueError("Inline text needs a positive width.")
@@ -55,7 +55,7 @@ def render_inline_text(parts, font, max_width, color, *, icon_gap=INLINE_ICON_GA
         keep_first_word = icon is not None
         if icon is not None:
             first_word = text.split()[0] if text.split() else ""
-            icon_width = icon.get_width() + icon_gap
+            icon_width = icon.get_width() + INLINE_ICON_GAP
             prefix_width = font.size(pending_space)[0] if width else 0
             if width and width + prefix_width + icon_width + font.size(first_word)[0] > max_width:
                 finish_line()
@@ -98,7 +98,7 @@ def render_inline_text(parts, font, max_width, color, *, icon_gap=INLINE_ICON_GA
     return lines
 
 
-def wrap_text(text, font, max_width, *, keep_blank_lines=True, break_long_words=True):
+def wrap_text(text, font, max_width, *, break_long_words=True):
     """Word-wraps `text` to `max_width` pixels, returning every line.
 
     Newlines in `text` are honoured as hard breaks. A word too wide to ever fit
@@ -111,8 +111,7 @@ def wrap_text(text, font, max_width, *, keep_blank_lines=True, break_long_words=
     for paragraph in normalized.split("\n"):
         if not paragraph:
             # An empty paragraph is a deliberate blank line in the source text.
-            if keep_blank_lines:
-                lines.append("")
+            lines.append("")
             continue
 
         current = ""
@@ -142,6 +141,11 @@ def wrap_text(text, font, max_width, *, keep_blank_lines=True, break_long_words=
 
         lines.append(current)
     return lines
+
+
+def wrapped_height(lines, font, least, pad=10):
+    """A row's height for its wrapped lines: at least `least`."""
+    return max(least, len(lines) * font.get_height() + pad)
 
 
 def render_wrapped_lines(text, font, max_width, color, *, center_x=False):
@@ -193,7 +197,7 @@ def fit_text(text, font, max_width, ellipsis=c.ELLIPSIS):
     return (text[:lo] + ellipsis) if lo > 0 else ellipsis
 
 
-def fit_path(text, font, max_width, ellipsis=c.ELLIPSIS):
+def fit_path(text, font, max_width):
     """Counterpart to fit_text that trims from the *left*, which keeps the
     deepest -- and most identifying -- part of a file path readable."""
     text = str(text)
@@ -203,8 +207,8 @@ def fit_path(text, font, max_width, ellipsis=c.ELLIPSIS):
     lo, hi = 0, len(text)
     while lo < hi:
         mid = (lo + hi + 1) // 2
-        if font.size(ellipsis + text[len(text) - mid:])[0] <= max_width:
+        if font.size(c.ELLIPSIS + text[len(text) - mid:])[0] <= max_width:
             lo = mid
         else:
             hi = mid - 1
-    return (ellipsis + text[len(text) - lo:]) if lo > 0 else ellipsis
+    return (c.ELLIPSIS + text[len(text) - lo:]) if lo > 0 else c.ELLIPSIS

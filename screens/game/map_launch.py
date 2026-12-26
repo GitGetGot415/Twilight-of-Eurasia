@@ -35,7 +35,7 @@ def prepare_scenario_steps(path):
 
     def prepare():
         game_map = yield from map_steps
-        yield "Preparing Country Selection..."
+        yield "Preparing country selection..."
         province_pixels.for_id_map(game_map.id_map).bounds_of(0)
         for entry in game_map.playable_interesting_countries:
             country = entry["country"]

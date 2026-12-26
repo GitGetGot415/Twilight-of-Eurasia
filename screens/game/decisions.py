@@ -15,7 +15,7 @@ from ui.navigation.screen import DockedPanelScreen
 from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
 from ui.widgets import ui_elements
-from ui.widgets.text_utils import wrap_text
+from ui.widgets.text_utils import wrap_text, wrapped_height
 from ui.widgets.ui_elements import Button
 
 PANEL_WIDTH = 440
@@ -73,11 +73,6 @@ AVAILABLE_ROW_COLOR = (32, 46, 36)
 LOCKED_ROW_COLOR = (36, 36, 40)
 
 
-def _wrapped_height(lines, font, least):
-    """A row's height for its wrapped lines: at least `least`."""
-    return max(least, len(lines) * font.get_height() + 10)
-
-
 class DecisionsScreen(DockedPanelScreen):
     STATE = "DECISIONS"
     MENU_BUTTON = "btn_gp_decisions"
@@ -102,9 +97,7 @@ class DecisionsScreen(DockedPanelScreen):
 
     def on_enter(self, app, previous):
         self.open_panel(app.states["MAP"])
-        self.scroll.cancel()
-        self.scroll.value = 0
-        self.scroll.track = self.scroll.handle = None
+        self.scroll.reset()
         self.scroll.content_rect = LIST_RECT
         self.panel_elements = [self.make_close_button()]
         self.refresh_ui()
@@ -139,7 +132,7 @@ class DecisionsScreen(DockedPanelScreen):
                 name = GROUP_NAMES.get(group) or world.nation_data[self.country_id].get("name") or self.country_id
                 label = wrap_text(f"{OPEN_MARKER if group_open else CLOSED_MARKER}  {name} ({len(group_sections)})",
                                   font, LIST_RECT.width - 16)
-                height = _wrapped_height(label, font, CATEGORY_HEIGHT)
+                height = wrapped_height(label, font, CATEGORY_HEIGHT)
                 entries.append(("group", y_offset, height, group, "\n".join(label)))
                 y_offset += height + ROW_GAP
                 if not group_open:
@@ -159,7 +152,7 @@ class DecisionsScreen(DockedPanelScreen):
                 if small_bar:
                     label_width -= self._meter_text(font, cat["meter"]).get_width() + METER_BAR_SIZE[0] + 2 * METER_GAP
                 label = wrap_text(text, font, label_width)
-                height = _wrapped_height(label, font, CATEGORY_HEIGHT)
+                height = wrapped_height(label, font, CATEGORY_HEIGHT)
                 entries.append(("category", y_offset, height, cat_id, cat, "\n".join(label), small_bar, group))
                 y_offset += height + ROW_GAP
                 if expanded and panel:
@@ -170,7 +163,7 @@ class DecisionsScreen(DockedPanelScreen):
                     for dec_id, dec, status, reason in rows:
                         lines = wrap_text(dec["name"], font, self._decision_name_width(width, dec_id, dec, status, reason,
                                                                                       progress, font))
-                        height = _wrapped_height(lines, font, DECISION_HEIGHT)
+                        height = wrapped_height(lines, font, DECISION_HEIGHT)
                         states = ()
                         if dec.get("execute_operation") and status in ("available", "locked", "active"):
                             operation = (cat.get("meter") or {}).get("operation") or {}
@@ -328,36 +321,26 @@ class DecisionsScreen(DockedPanelScreen):
                 pygame.draw.rect(surface, fill, row_rect)
                 pygame.draw.rect(surface, c.HUD_PANEL_BORDER, row_rect, 1)
 
-                right_edge = row_rect.right - 8
+                right = row_rect.right - 8
+                text, color, icon = "", c.UI_TEXT_MUTED, None
                 if status in ("available", "locked"):
-                    right_edge = row_rect.right - 6 - ACTION_SIZE[0] - COST_GAP
-                    cost_str = str(dec.get("cost", 0))
-                    cost_color = c.COLOR_RESOURCE_POLITICAL_POWER if status == "available" else c.UI_TEXT_MUTED
-                    cost_surf = font.render(cost_str, True, cost_color)
-                    cost_rect = cost_surf.get_rect(midright=(right_edge, row_rect.centery))
-                    surface.blit(cost_surf, cost_rect)
-                    right_edge = cost_rect.left - 4
-                    if pp_icon is not None:
-                        icon_rect = pp_icon.get_rect(midright=(right_edge, row_rect.centery))
-                        surface.blit(pp_icon, icon_rect)
-                        right_edge = icon_rect.left - 6
+                    right = row_rect.right - 6 - ACTION_SIZE[0] - COST_GAP
+                    text, icon = str(dec.get("cost", 0)), pp_icon
+                    if status == "available":
+                        color = c.COLOR_RESOURCE_POLITICAL_POWER
                 elif status in ("active", "cooldown"):
                     days = progress.get("active" if status == "active" else "cooldowns", {}).get(dec_id, 0)
-                    timer_color = c.COLOR_GOLD_HIGHLIGHT if status == "active" else c.UI_TEXT_MUTED
-                    timer_text = reason if status == "active" and dec.get("execute_operation") else f"{days}d"
-                    timer_surf = font.render(timer_text, True, timer_color)
-                    timer_rect = timer_surf.get_rect(midright=(right_edge, row_rect.centery))
-                    surface.blit(timer_surf, timer_rect)
-                    right_edge = timer_rect.left - 4
-                    if clock_icon is not None:
-                        icon_rect = clock_icon.get_rect(midright=(right_edge, row_rect.centery))
-                        surface.blit(clock_icon, icon_rect)
-                        right_edge = icon_rect.left - 6
+                    text, icon = f"{days}d", clock_icon
+                    if status == "active":
+                        color = c.COLOR_GOLD_HIGHLIGHT
+                        text = reason if dec.get("execute_operation") else text
                 elif status == "completed":
-                    done_surf = font.render("Done", True, c.UI_TEXT_MUTED)
-                    done_rect = done_surf.get_rect(midright=(right_edge, row_rect.centery))
-                    surface.blit(done_surf, done_rect)
-                    right_edge = done_rect.left - 6
+                    text = "Done"
+                label = font.render(text, True, color)
+                label_rect = label.get_rect(midright=(right, row_rect.centery))
+                surface.blit(label, label_rect)
+                if icon is not None:
+                    surface.blit(icon, icon.get_rect(midright=(label_rect.left - 4, row_rect.centery)))
 
                 name_color = c.UI_TEXT_BRIGHT if status in ("available", "active") else c.UI_TEXT_MUTED
                 name_y = row_rect.centery - len(lines) * font.get_height() // 2

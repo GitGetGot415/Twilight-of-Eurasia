@@ -63,27 +63,16 @@ def _province_tooltip_lines(map_screen, prov):
         visible_units = queries.filter_visible_units(
             units, map_screen.session.player_country, prov, map_screen.world.nation_data)
         if not is_visible:
-            lines.append("(Units hidden by Fog of War)")
+            lines.append("(Units hidden by fog of war)")
         else:
             units = visible_units
             if not units:
-                lines.append("No Units in Selected Category")
+                lines.append("No units in selected category")
             else:
                 lines.append("--- Units ---")
                 # Limit the preview after applying visibility and category.
                 for u in units[:UNIT_PREVIEW_LIMIT]:
-                    u_name = u.get("type", "Unit")
-                    level = u.get("level", 0)
-                    # Single-level families omit their numeral in visible labels.
-                    display_name = queries.get_unit_display_name(u_name, context=map_screen)
-
-                    if level > 0:
-                        # refactor: Use 'Type' for Infantry, 'Lvl' for others
-                        base_name = queries.get_base_unit_name(u_name, context=map_screen)
-                        label = "Type" if base_name == "Infantry" else "Lvl"
-                        lines.append(f"- {display_name} ({label} {level})")
-                    else:
-                        lines.append(f"- {display_name}")
+                    lines.append(f"- {u.get('type', 'Unit')}")
 
                 if len(units) > UNIT_PREVIEW_LIMIT:
                     lines.append(f"...and {len(units)-UNIT_PREVIEW_LIMIT} more")
@@ -122,8 +111,7 @@ def draw_unit_stack_tooltip(map_screen, surface, *, workspace=None):
     counts = Counter(unit.get("type", "Unit") for unit in stack["units"])
     total = len(stack["units"])
     lines = ["1 unit" if total == 1 else f"{total} units"]
-    library = queries.get_unit_library(map_screen)
-    lines.extend(f"{count} × {queries.get_unit_display_name(kind, library, context=map_screen)}"
+    lines.extend(f"{count} × {kind}"
                  for kind, count in counts.most_common())
     font = map_screen.small_font
     wrapped = wrap_text("\n".join(lines), font, max(1, min(380, surface.get_width() - 20)))

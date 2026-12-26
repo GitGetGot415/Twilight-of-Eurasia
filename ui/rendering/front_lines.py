@@ -35,7 +35,7 @@ def _lines(map_screen):
     country = map_screen.session.player_country
     drawn = []
     segments = None
-    for army in queries.get_armies(country, world_state.nation_data, world_state.map_data):
+    for army in queries.get_armies(country, world_state.nation_data):
         front = fronts.army_front(world_state, country, army)
         targets = set(army.get("offensive", [])) if front else set(army.get("defense_area", []))
         if not front and not targets:
@@ -148,11 +148,14 @@ def _draw_arrow(map_screen, surface, arrow, color, *, alpha):
         surface.blit(overlay, visible)
 
 
-def _dashes(points, length=9, gap=5):
+DASH_LENGTH, DASH_GAP = 9, 5
+
+
+def _dashes(points):
     distances = np.concatenate(([0.0], np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))))
     total = distances[-1]
-    for start in range(0, ceil(total), length + gap):
-        end = min(start + length, total)
+    for start in range(0, ceil(total), DASH_LENGTH + DASH_GAP):
+        end = min(start + DASH_LENGTH, total)
         first = distances.searchsorted(start, side="right")
         last = distances.searchsorted(end)
         stops = (start, *distances[first:last], end)

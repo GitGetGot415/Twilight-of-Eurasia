@@ -265,16 +265,8 @@ class OrdersScreen(UnitCommandControls, LiveMapScreen):
             self.map_screen.unit_selection_drag["current"] = event.pos
             return True
 
-        if (event.type == pygame.MOUSEBUTTONUP and self.map_screen.unit_selection_drag
-                and event.button == self.map_screen.unit_selection_drag.get("button")):
-            drag = self.map_screen.unit_selection_drag
-            self.map_screen.unit_selection_drag = None
-            if not drag:
-                return True
-            rect = pygame.Rect(
-                drag["start"],
-                (event.pos[0] - drag["start"][0], event.pos[1] - drag["start"][1]))
-            rect.normalize()
+        if finished := map_input.finish_unit_drag(self.map_screen, event):
+            drag, rect = finished
             if rect.width < MAP_CLICK_DRAG_THRESHOLD and rect.height < MAP_CLICK_DRAG_THRESHOLD:
                 if not drag["select_units"]:
                     return True
@@ -485,7 +477,7 @@ class OrdersScreen(UnitCommandControls, LiveMapScreen):
             self._add_control(rect, label, help_text, callback, **options)
             right -= TOOL_GAP
 
-        title_button("\u00d7", "Close Orders", self.exit_screen, sound_kind="back")
+        title_button("\u00d7", "Close orders", self.exit_screen, sound_kind="back")
         if in_battle:
             battle_open = self.battle_screen is not None
             battle_label = "Close battle" if battle_open else "Manage battle" if battle_owned else "View battle"
@@ -506,11 +498,11 @@ class OrdersScreen(UnitCommandControls, LiveMapScreen):
             self._add_control(general, "+", "Assign general",
                               lambda: army_panel.open_general_picker(map_screen, army, self),
                               enabled=can_manage)
-            counts = Counter(queries.get_base_item_name(unit.get("type", "Unit"), context=map_screen)
+            counts = Counter(queries.get_stored_unit_family(unit)
                              for _key, unit, _province, _index in rows)
             self._type_counts = counts.most_common()
             self._type_tooltip = " | ".join(
-                f"{count} {queries.get_unit_display_name(kind, self.unit_library, context=map_screen)}"
+                f"{count} {kind}"
                 for kind, count in self._type_counts)
             y += PROFILE_HEIGHT
 
@@ -654,14 +646,14 @@ class OrdersScreen(UnitCommandControls, LiveMapScreen):
                     province = next(province for province in self.map_screen.world.map_data.values()
                                     if any(current is unit for current in province.get("units", [])))
                     had_order = bool(unit["order"])
-                    result = unit_actions.cancel_action(self.map_screen, unit["owner"], province, unit)
+                    result = unit_actions.cancel_action(self.map_screen, self.map_screen.session.player_country, province, unit)
                     if had_order:
                         cancelled_orders.append(result)
                     cleared_any = True
 
         if cleared_any:
             played_sound = self._play_order_sound("cancel_orders", cancelled_orders)
-            self._mark_draft_changed()
+            self.map_screen.invalidate_map_presentation_cache()
             self.map_screen.show_feedback("All orders cleared")
         if cleared_any:
             self.refresh_ui()
@@ -676,8 +668,7 @@ class OrdersScreen(UnitCommandControls, LiveMapScreen):
                                               map_screen.visible_provinces):
             return ()
 
-        library = queries.get_unit_library(map_screen)
-        unit_type = queries.get_unit_display_name(unit.get("type", "Unit"), library, context=map_screen)
+        unit_type = unit.get("type", "Unit")
         name = unit.get("custom_name") or unit_type
         lines = [name]
         if name != unit_type:

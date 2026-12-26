@@ -38,7 +38,7 @@ MUTED_TEXT_COLOR = (170, 170, 170)
 class CountrySelectScreen(Screen):
     """Choose an interesting country, or Other Countries to choose on the map."""
     back_state = "MENU"
-    title = "Select Country"
+    title = "Select a country"
 
     def __init__(self):
         super().__init__()
@@ -135,7 +135,7 @@ class CountrySelectScreen(Screen):
                                                                name_surfs[country]),
                                         show_text=False, sound_kind="select_category"))
             x += card_width + CARD_GAP
-        other = Button(x, MAJOR_TOP, (card_width, card_height), "blue", "Other Countries",
+        other = Button(x, MAJOR_TOP, (card_width, card_height), "blue", "Other countries",
                        self.choose_on_map)
         other.fit_text = True
         other.apply_state(enabled=True, color="blue")
@@ -157,7 +157,7 @@ class CountrySelectScreen(Screen):
 
         select_height = c.SIZES["medium"][1]
         select = Button("centered", c.SCREEN_HEIGHT - SELECT_BUTTON_BOTTOM_MARGIN - select_height, "medium",
-                        "green", "Select Country", self.start)
+                        "green", "Select a country", self.start)
         select.apply_state(enabled=self.selected is not None, color="green")
         self.elements.append(select)
 

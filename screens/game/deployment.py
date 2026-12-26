@@ -116,7 +116,7 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
 
     def _name_lines(self, unit, width):
         """A unit's condensed name wrapped to width."""
-        return wrap_text(queries.get_condensed_unit_name(unit, self.unit_library, context=self.map_screen),
+        return wrap_text(queries.get_condensed_unit_name(unit),
                          fonts.get("small"), width)
 
     def _row_width(self, pane):
@@ -218,7 +218,7 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
         self._button("queue", pygame.Rect(rect.x + 5, rect.y + 4, 24, 23), "▾" if expanded else "▸",
                      lambda: self.toggle_group(key))
         self._unit_art("queue", unit, (rect.x + 49, rect.y + 15), (34, 24))
-        name = queries.get_condensed_unit_name(unit, self.unit_library, context=self.map_screen)
+        name = queries.get_condensed_unit_name(unit)
         count_text = f"×{len(group)}"
         count_width = fonts.get("small").size(count_text)[0]
         line_h = fonts.get("small").get_height()
@@ -352,7 +352,7 @@ class DeploymentScreen(ScrollPanes, MapPlacement, CountryIndustryPanel):
         queue = self.country_data().get("deployments", [])
         index = next((index for index, entry in enumerate(queue) if entry is item), None)
         if index is not None:
-            self.apply_industry_action(production_actions.cancel_deployment, index, feedback="Cancelled & Refunded")
+            self.apply_industry_action(production_actions.cancel_deployment, index, feedback="Cancelled & refunded")
 
     def target_at(self, position):
         province = queries.get_clicked_province(position, self.map_screen)

@@ -3,7 +3,7 @@
 A country at war capitulates once its enemies hold CAPITULATE_AT of the
 victory points of the land it held when its wars began (the pre-war borders,
 faction_records; its cores when nothing was recorded). Victory points are its
-cities' (data/queries/states.py); land without a city counts each province as
+cities' (data/queries/geometry.py); land without a city counts each province as
 one point instead. Checked every day (check_capitulations).
 
 The lead victor is the enemy holding most of the loser's victory points.

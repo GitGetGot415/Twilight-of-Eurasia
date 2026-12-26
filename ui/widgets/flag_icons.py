@@ -63,6 +63,6 @@ def _framed_flag(flag):
     return framed
 
 
-def draw_flag_centered(surface, nation, nation_data, x, y, line_h, size=ROW_FLAG_SIZE):
+def draw_flag_centered(surface, nation, nation_data, x, y, line_h):
     """Same, vertically centred against a line of text `line_h` tall."""
-    return draw_flag(surface, nation, nation_data, x, y + (line_h - size[1]) // 2, size)
+    return draw_flag(surface, nation, nation_data, x, y + (line_h - ROW_FLAG_SIZE[1]) // 2, ROW_FLAG_SIZE)

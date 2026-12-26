@@ -4,7 +4,7 @@ import copy
 from dataclasses import dataclass
 
 from data import queries
-from data.state_access import world_for, session_for
+from data.state_access import world_for
 
 DISBAND_BLOCKED_MESSAGE = "Unit disbanding is disabled."
 
@@ -14,7 +14,7 @@ class UnitActionResult:
     changed: bool
 
 
-def place_units(context, province, country, unit_type, quantity=1, *, before_change=None):
+def place_units(context, province, country, unit_type, quantity=1):
     """Place units directly for an editor brush or an authored scenario reward."""
     library = queries.get_unit_library(context)
     if unit_type not in library:
@@ -23,27 +23,15 @@ def place_units(context, province, country, unit_type, quantity=1, *, before_cha
     bonuses = queries.get_infantry_research_bonuses(nation, queries.get_tech_tree(context))
     units = [queries.create_unit_dict(unit_type, country, library, infantry_bonuses=bonuses)
              for _ in range(quantity)]
-    if units and before_change:
-        before_change()
     province.setdefault("units", []).extend(units)
 
 
-def unit_permission(context, country_id, unit, *, authority="player"):
+def _check_unit(country_id, province, unit):
+    """Refuse a unit of another country, or one that left the province."""
     if unit.get("owner") != country_id:
-        return False
-    if authority == "simulation":
-        return True
-    session = session_for(context)
-    return session.player_country == country_id
-
-
-def prepare_action(context, country_id, province, unit, order):
-    """Derive an order without modifying the unit."""
-    if unit.get("owner") != country_id:
-        raise ValueError("Players may only order their own units.")
-    existing = unit.get("order")
-    canonical = canonical_order(context, country_id, province, unit, order)
-    return UnitActionResult(canonical, canonical != existing)
+        raise ValueError("You cannot command that unit.")
+    if not any(current is unit for current in province.get("units", [])):
+        raise ValueError("The unit is no longer in that province.")
 
 
 def _set_order(unit, result):
@@ -54,17 +42,16 @@ def _set_order(unit, result):
             unit["order"] = copy.deepcopy(result.order)
 
 
-def _prepare_order_at_province(context, country_id, province, unit, order, authority):
-    if not unit_permission(context, country_id, unit, authority=authority):
-        raise ValueError("You cannot command that unit.")
-    if not any(current is unit for current in province.get("units", [])):
-        raise ValueError("The unit is no longer in that province.")
-    return prepare_action(context, country_id, province, unit, order)
+def _prepare_order(context, country_id, province, unit, order):
+    """Check the unit and derive its order without modifying it."""
+    _check_unit(country_id, province, unit)
+    canonical = canonical_order(context, province, unit, order)
+    return UnitActionResult(canonical, canonical != unit.get("order"))
 
 
-def apply_action(context, country_id, province, unit, order, *, authority="player"):
-    """Recheck authority and state before replacing an order."""
-    result = _prepare_order_at_province(context, country_id, province, unit, order, authority)
+def apply_action(context, country_id, province, unit, order):
+    """Recheck the unit and its state before replacing an order."""
+    result = _prepare_order(context, country_id, province, unit, order)
     _set_order(unit, result)
     return result
 
@@ -72,8 +59,7 @@ def apply_action(context, country_id, province, unit, order, *, authority="playe
 def apply_army_move(context, country_id, province, unit, path, *, offensive_army=None):
     """Validate an automatic route and record its army source."""
     try:
-        result = _prepare_order_at_province(
-            context, country_id, province, unit, {"type": "MOVE", "path": path}, "simulation")
+        result = _prepare_order(context, country_id, province, unit, {"type": "MOVE", "path": path})
     except ValueError:
         return False
     order = result.order
@@ -85,22 +71,22 @@ def apply_army_move(context, country_id, province, unit, path, *, offensive_army
     return True
 
 
-def cancel_action(context, country_id, province, unit, *, authority="player"):
-    return apply_action(context, country_id, province, unit, None, authority=authority)
+def cancel_action(context, country_id, province, unit):
+    return apply_action(context, country_id, province, unit, None)
 
 
-def apply_batch(context, country_id, choices, *, authority="player"):
+def apply_batch(context, country_id, choices):
     """Check every order before giving any of them."""
     prepared = []
     for unit, province, order in choices:
-        result = _prepare_order_at_province(context, country_id, province, unit, order, authority)
+        result = _prepare_order(context, country_id, province, unit, order)
         prepared.append((unit, result))
     for unit, result in prepared:
         _set_order(unit, result)
     return [result for _, result in prepared]
 
 
-def canonical_order(context, country_id, province, unit, order):
+def canonical_order(context, province, unit, order):
     """Validate and normalize a unit order."""
     world_state = world_for(context)
     if order is not None and not isinstance(order, dict):
@@ -132,7 +118,7 @@ def canonical_order(context, country_id, province, unit, order):
     raise ValueError("Unknown unit order.")
 
 
-def disband_units(context, country_id, choices, *, authority="player"):
+def disband_units(context, country_id, choices):
     """Disband units at once. Each one's equipment, and its manpower, go back to
     its owner in proportion to its health. Every unit is checked before any is
     removed. choices: [(unit, province)]."""
@@ -141,10 +127,7 @@ def disband_units(context, country_id, choices, *, authority="player"):
     if not queries.can_disband_units(country):
         raise ValueError(DISBAND_BLOCKED_MESSAGE)
     for unit, province in choices:
-        if not unit_permission(context, country_id, unit, authority=authority):
-            raise ValueError("You cannot command that unit.")
-        if not any(current is unit for current in province.get("units", [])):
-            raise ValueError("The unit is no longer in that province.")
+        _check_unit(country_id, province, unit)
     library = queries.get_unit_library(context)
     for unit, province in choices:
         _return_to_stockpile(country, unit, library)

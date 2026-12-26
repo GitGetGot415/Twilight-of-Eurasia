@@ -464,7 +464,7 @@ class FocusTreeScreen(LiveMapScreen):
             bottom -= DETAIL_ACTION_SIZE[1]
             self.detail_buttons.append(ui_elements.Button(right - DETAIL_ACTION_SIZE[0], bottom,
                                                           DETAIL_ACTION_SIZE, "orange" if undo else "blue",
-                                                          "Undo Selection" if undo else "Start Focus", self.change_focus))
+                                                          "Undo selection" if undo else "Start focus", self.change_focus))
             bottom -= GAP
         self.elements.extend(self.detail_buttons)
         left, top = self.details.x + GAP, self.details.y + GAP
@@ -555,26 +555,26 @@ class FocusTreeScreen(LiveMapScreen):
         prerequisites = node.get("prerequisites", [])
         if prerequisites:
             requires_any = focus_trees.prerequisite_mode(node) == "any" and len(prerequisites) > 1
-            add_section_heading("Prerequisites (Any)" if requires_any else "Prerequisites")
+            add_section_heading("Prerequisites (any)" if requires_any else "Prerequisites")
             for key in prerequisites:
                 color = c.COLOR_SUCCESS_GREEN if state != "hidden" and key in completed else c.UI_TEXT_BRIGHT
                 add_lines(f"• {self.tree[key]['name']}", body_font, color, x_offset=DETAIL_INDENT)
 
         excluded = focus_trees.exclusive_nodes(self.tree, self.selected)
         if excluded:
-            add_section_heading("Mutually Exclusive")
+            add_section_heading("Mutually exclusive")
             for key in excluded:
                 color = DETAIL_WARNING_COLOR if state != "hidden" and key in chosen else c.UI_TEXT_BRIGHT
                 add_lines(f"• {self.tree[key]['name']}", body_font, color, x_offset=DETAIL_INDENT)
 
         conditions = node.get("conditions", [])
         if conditions:
-            add_section_heading("Start Conditions")
+            add_section_heading("Start conditions")
             for entry in conditions:
                 add_lines(f"• {scenario_options.describe(world, entry, scenario_options.CONDITIONS)}",
                           body_font, c.UI_TEXT_BRIGHT, x_offset=DETAIL_INDENT)
 
-        for field, heading in (("start_effects", "Starting Rewards"), ("effects", "Completion Rewards")):
+        for field, heading in (("start_effects", "Starting rewards"), ("effects", "Completion rewards")):
             entries = node.get(field, [])
             if entries:
                 add_section_heading(heading)
@@ -583,7 +583,7 @@ class FocusTreeScreen(LiveMapScreen):
 
         skipped = self.progress.get("skipped_rewards", {}).get(self.selected, [])
         if skipped:
-            add_section_heading("Skipped Rewards", color=DETAIL_WARNING_COLOR)
+            add_section_heading("Skipped rewards", color=DETAIL_WARNING_COLOR)
             for message in skipped:
                 add_lines(f"• {message}", small_font, c.UI_TEXT_LIGHT, x_offset=DETAIL_INDENT)
 
@@ -704,11 +704,11 @@ class FocusTreeScreen(LiveMapScreen):
 
     def board_heading(self):
         subject = self.map_screen.world.nation_data.get(self.country_id, {})
-        source = "Country Tree" if subject.get("focus_tree") else "Default Tree"
+        source = "Country tree" if subject.get("focus_tree") else "Default tree"
         active = self.tree.get(self.progress.get("active"))
         if active:
             remaining = self.progress["days_remaining"]
-            source += f"  •  {active['name']}  •  {remaining}d"
+            source += f" · {active['name']} · {remaining}d"
         return source
 
     def additional_draw(self, surface):

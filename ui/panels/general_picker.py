@@ -60,7 +60,7 @@ class GeneralPickerScreen(ListSelectScreen):
         self.generals = {general_id: general for general_id, general
                          in queries.get_generals(self.country_id, world.nation_data).items() if general.get("active")}
         self.commands = {other["general_id"]: other["name"]
-                         for other in queries.get_armies(self.country_id, world.nation_data, world.map_data)
+                         for other in queries.get_armies(self.country_id, world.nation_data)
                          if other["id"] != self.army_id and other.get("general_id")}
         return [(general["name"], general_id) for general_id, general in self.generals.items()]
 

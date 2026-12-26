@@ -45,7 +45,7 @@ IS_WINDOWS = os.name == "nt"
 DRIVE_VIEW = "::drives::"
 DRIVE_VIEW_LABEL = "This PC"
 
-_DRIVE_TYPES = {2: "Removable", 3: "Local Disk", 4: "Network", 5: "CD/DVD", 6: "RAM Disk"}
+_DRIVE_TYPES = {2: "Removable", 3: "Local disk", 4: "Network", 5: "CD/DVD", 6: "RAM disk"}
 
 # FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM
 _WIN_HIDDEN_MASK = 0x2 | 0x4
@@ -237,7 +237,7 @@ def build_places(start_dir=None):
         if os.path.isdir(path):
             places.append((label, path))
 
-    for label, path in (("Game Folder", GAME_DIR), (None, start_dir)):
+    for label, path in (("Game folder", GAME_DIR), (None, start_dir)):
         if not path:
             continue
         path = os.path.abspath(path)
@@ -388,14 +388,14 @@ class FileBrowserScreen(ModalScreen):
     MENU_ROW_H = 30
 
     def __init__(self, game_state, title, start_dir, on_confirm,
-                 mode="open_file", extensions=None, confirm_label=None, initial_name=""):
+                 mode="open_file", extensions=None, initial_name=""):
         super().__init__(game_state, title)
         self.on_confirm = on_confirm
         self.mode = mode
         self._save_name = initial_name
         self.extensions = tuple(e.lower() for e in extensions) if extensions else None
-        self.confirm_label = confirm_label or ("Save" if mode.startswith("save_") else
-                                               "Select Folder" if mode == "select_folder" else "Open")
+        self.confirm_label = ("Save" if mode.startswith("save_") else
+                                               "Select folder" if mode == "select_folder" else "Open")
 
         # The picked file, at most one.
         self.selected = set()
@@ -940,9 +940,9 @@ class FileBrowserScreen(ModalScreen):
             return self._icon(folder_icon_name(self._full_path(entry.name)))
         return self._icon(EXTENSION_ICONS.get(os.path.splitext(entry.name)[1].lower(), FILE_ICON))
 
-    def _chrome_button(self, x, y, size, text, callback, font_preset="normal"):
+    def _chrome_button(self, x, y, size, text, callback):
         """A column header or breadcrumb: quieter than the action buttons around it."""
-        button = Button(x, y, size, "grey", text, callback, font_preset=font_preset)
+        button = Button(x, y, size, "grey", text, callback)
         button.set_colors(CHROME_COLOR, CHROME_HOVER_COLOR)
         return button
 
@@ -1159,7 +1159,7 @@ class FileBrowserScreen(ModalScreen):
 # ---------------------------------------------------------------------- #
 
 def run_file_browser(title, start_dir=None, mode="open_file", extensions=None,
-                     confirm_label=None, game_state=None, on_result=None, initial_name=""):
+                     game_state=None, on_result=None, initial_name=""):
     """Answers on_result(path), or None if cancelled.
 
     Hands off to the modal stack and returns immediately.
@@ -1169,5 +1169,5 @@ def run_file_browser(title, start_dir=None, mode="open_file", extensions=None,
     screen_runner.run_screen(FileBrowserScreen(game_state, title, start_dir,
                                                lambda picked: result.setdefault("picked", picked),
                                                mode=mode, extensions=extensions,
-                                               confirm_label=confirm_label, initial_name=initial_name),
+                                               initial_name=initial_name),
                              on_done=lambda: on_result(result.get("picked")) if on_result else None)

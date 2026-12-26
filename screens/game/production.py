@@ -9,7 +9,7 @@ from ui.panels import dock
 from screens.game.industry_panel import CountryIndustryPanel
 from ui.background_styles import PRODUCTION_PANEL_STYLES
 from ui.widgets import ui_elements
-from ui.widgets.text_utils import render_wrapped_lines, wrap_text
+from ui.widgets.text_utils import render_wrapped_lines, wrap_text, wrapped_height
 from ui.widgets.ui_elements import Button
 from ui import sound_effects
 from ui.dialogs import pickers
@@ -140,7 +140,7 @@ SCROLL_LERP = 0.15
 # adding a row here plus the matching self.<prefix>_start_y / _end_y markers.
 # The lines have only their label: each line card has its own outline (LAND_LINE_COLOR, NAVAL_LINE_COLOR).
 SECTION_PANELS = [
-    ("lines",    "PRODUCTION LINES",   None,  (255, 255, 255),  None),
+    ("lines",    "Production lines",   None,  (255, 255, 255),  None),
     ("equipment", "EQUIPMENT", (50, 150, 50), c.COLOR_SUCCESS_GREEN, "infantry"),
 ]
 
@@ -148,26 +148,9 @@ BAR_BORDER_COLOR = (100, 100, 100)
 BAR_YIELD_COLOR = (150, 255, 150)
 BAR_STAT_COLOR = (200, 200, 200)
 
-_ARROWS = {}
-
-
-def _arrow(up):
-    """A small triangle for the move up/down buttons."""
-    if up not in _ARROWS:
-        image = pygame.Surface((11, 6), pygame.SRCALPHA)
-        points = ((0, 5), (5, 0), (10, 5)) if up else ((0, 0), (5, 5), (10, 0))
-        pygame.draw.polygon(image, c.UI_TEXT_BRIGHT, points)
-        _ARROWS[up] = image
-    return _ARROWS[up]
-
-
 def _header_height(card_rect):
     """A line card's header: what its fixed body leaves of the card."""
     return card_rect.height - CARD_BODY_HEIGHT
-
-
-def _wrapped_height(lines, font, least, pad):
-    return max(least, len(lines) * font.get_height() + pad)
 
 
 def _art_rect(card_rect):
@@ -210,7 +193,7 @@ def _equipment_art(filename, directory, box):
     return pygame.transform.smoothscale_by(source, scale)
 
 
-def _product_art(product, country, context, box=ART_BOX):
+def _product_art(product, context, box=ART_BOX):
     if product.slot == equipment.RIFLES:
         return _equipment_art("Assault Rifle.png", c.ASSETS_DIR, box)
     if product.slot == equipment.TRUCKS:
@@ -346,7 +329,7 @@ class ProductionScreen(CountryIndustryPanel):
         if self.spectating:
             self.elements.append(self.country_button(COUNTRY_BUTTON_X, HEADER_Y))
         if self.country_id:
-            catalog = Button(CATALOG_BUTTON_X, HEADER_Y, (114, 30), "blue", "Add Line",
+            catalog = Button(CATALOG_BUTTON_X, HEADER_Y, (114, 30), "blue", "Add line",
                              self.toggle_catalog, font_preset="small", sound_kind="paper")
             catalog.disabled = not self.can_edit()
             self.elements.append(catalog)
@@ -403,7 +386,7 @@ class ProductionScreen(CountryIndustryPanel):
 
     def _add_bar(self, kind, stats):
         if kind == "LINE":
-            header = _wrapped_height(stats["name_lines"], fonts.get("small"), CARD_HEADER_HEIGHT, 8)
+            header = wrapped_height(stats["name_lines"], fonts.get("small"), CARD_HEADER_HEIGHT, 8)
             bar_rect = pygame.Rect(LIST_X, self._list_y, CARD_WIDTH, header + CARD_BODY_HEIGHT)
         else:
             bar_rect = pygame.Rect(LIST_X, self._list_y, DOCK_WIDTH - LIST_X - LIST_RIGHT_PAD, COMPACT_HEIGHT)
@@ -413,7 +396,7 @@ class ProductionScreen(CountryIndustryPanel):
     def _add_catalog_bar(self, kind, stats):
         x = DOCK_WIDTH + LIST_X
         if kind == "EQUIPMENT":
-            height = _wrapped_height(stats["name_lines"], fonts.get("small"), EQUIPMENT_HEIGHT, 12)
+            height = wrapped_height(stats["name_lines"], fonts.get("small"), EQUIPMENT_HEIGHT, 12)
             bar_rect = pygame.Rect(x, self._catalog_y, CARD_WIDTH, height)
         else:
             bar_rect = pygame.Rect(x, self._catalog_y, DOCK_WIDTH - LIST_X - LIST_RIGHT_PAD, COMPACT_HEIGHT)
@@ -424,7 +407,7 @@ class ProductionScreen(CountryIndustryPanel):
         lines = self.country_data().get("production", [])
         editable = self.can_edit()
         if not lines:
-            self._add_bar("NOTE", {"text": "Choose Add Line to start production."})
+            self._add_bar("NOTE", {"text": "Choose Add line to start production."})
         researched = equipment.available_products(self.unit_library, self._owner_research(), context=self.map_screen)
         for index, line in enumerate(lines):
             top = self._list_y
@@ -432,7 +415,7 @@ class ProductionScreen(CountryIndustryPanel):
             naval = queries.is_naval_line(line)
             more = editable and self.free_factories(naval) > 0 and line["factories"] < c.LINE_MAX_FACTORIES
 
-            for x, step, image in ((MOVE_UP_X, -1, _arrow(up=True)), (MOVE_DOWN_X, 1, _arrow(up=False))):
+            for x, step, image in ((MOVE_UP_X, -1, ui_elements.move_arrow(up=True)), (MOVE_DOWN_X, 1, ui_elements.move_arrow(up=False))):
                 button = self._add_scroll_button(LIST_X + x, header_y, "grey", "",
                                                  lambda i=index, s=step: self.move_line(i, s),
                                                  size=CARD_BUTTON_SIZE, image=image)
@@ -457,7 +440,7 @@ class ProductionScreen(CountryIndustryPanel):
                         else equipment.product_versions(line["product"], researched, self.unit_library))
             name_lines = wrap_text(name, fonts.get("small"), NAME_WIDTH)
             art = _art_rect(pygame.Rect(LIST_X, top, CARD_WIDTH,
-                                        _wrapped_height(name_lines, fonts.get("small"), CARD_HEADER_HEIGHT, 8)
+                                        wrapped_height(name_lines, fonts.get("small"), CARD_HEADER_HEIGHT, 8)
                                         + CARD_BODY_HEIGHT))
             # Ship lines make one ship and end, so they have no gear.
             if not naval:
@@ -782,7 +765,7 @@ class ProductionScreen(CountryIndustryPanel):
     def _product_name(self, product):
         if product.slot in (equipment.RIFLES, equipment.TRUCKS):
             return product.label
-        return queries.get_condensed_unit_name(product.source, self.unit_library, context=self.map_screen)
+        return queries.get_condensed_unit_name(product.source)
 
     def _draw_equipment_card(self, surface, stats, rect):
         """An equipment card, or the convert card (stats without a "product")."""
@@ -794,7 +777,7 @@ class ProductionScreen(CountryIndustryPanel):
         ui_elements.draw_hud_frame(surface, rect,
                                    color=(42, 54, 42) if hovered else ART_COLOR,
                                    border_color=CELL_HOVER_COLOR if hovered else c.HUD_PANEL_BORDER)
-        image = (_product_art(product, self.country_id, self.map_screen, EQUIPMENT_ART_BOX) if product
+        image = (_product_art(product, self.map_screen, EQUIPMENT_ART_BOX) if product
                  else _equipment_art(*CONVERT_ART, EQUIPMENT_ART_BOX))
         if image is not None:
             surface.blit(image, image.get_rect(center=(rect.x + 57, rect.centery)))
@@ -842,7 +825,7 @@ class ProductionScreen(CountryIndustryPanel):
         surface.fill(CARD_BODY_COLOR, body)
         art = _art_rect(rect)
         surface.fill(ART_COLOR, art)
-        image = _product_art(product, self.country_id, self.map_screen) if product else None
+        image = _product_art(product, self.map_screen) if product else None
         if image is not None:
             surface.blit(image, image.get_rect(center=(art.centerx, art.bottom - NEXT_BAR_SPACE - ART_BOX[1] // 2)))
         output = queries.get_line_output(line, self.country_data(), context=self.map_screen) / cost if cost else 0

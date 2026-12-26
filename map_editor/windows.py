@@ -604,7 +604,7 @@ class RuleDialog(Dialog):
 
 class ResearchWindow(Window):
     def __init__(self, app, country):
-        super().__init__(app, f"Research - {country}")
+        super().__init__(app, f"Research · {country}")
         self.country = country
         world = app.world
         research = world.nations[country].get("research", {})
@@ -650,8 +650,7 @@ class ResearchWindow(Window):
 
     def _show_name(self, tech, label):
         level = self.spinboxes[tech].get()
-        names = self.app.world.tech_tree[tech].get("level_names", {})
-        label.configure(text=names.get(level, "Not researched" if level == "0" else ""))
+        label.configure(text="Not researched" if level == "0" else "")
 
     def _set_all(self, value):
         for tech, spinbox in self.spinboxes.items():
@@ -677,7 +676,7 @@ class FocusTreeWindow(Window):
     without one use. Without a country it edits the default tree."""
 
     def __init__(self, app, country=None):
-        super().__init__(app, f"Focus tree - {country}" if country else "Default focus tree")
+        super().__init__(app, f"Focus tree · {country}" if country else "Default focus tree")
         self.country = country
         self.geometry(f"{round(1300 * app.scale)}x{round(800 * app.scale)}")
         own = country is not None and app.world.nations[country].get("focus_tree")
@@ -1160,7 +1159,7 @@ class DecisionsWindow(Window):
     decisions may go in a default category, listed greyed out among its own."""
 
     def __init__(self, app, country=None):
-        super().__init__(app, f"Decisions - {country}" if country else "Default decisions")
+        super().__init__(app, f"Decisions · {country}" if country else "Default decisions")
         self.country = country
         self.geometry(f"{round(1300 * app.scale)}x{round(820 * app.scale)}")
         stored = (app.world.nations[country].get("decisions") if country
@@ -1514,7 +1513,7 @@ class GeneralsWindow(Window):
     them in game by ID; only active ones can command an army."""
 
     def __init__(self, app, country):
-        super().__init__(app, f"Generals - {country}")
+        super().__init__(app, f"Generals · {country}")
         self.country = country
         self.generals = copy.deepcopy(app.world.nations[country].get("generals") or {})
         self.selected = None
@@ -1664,7 +1663,7 @@ class GeneralsWindow(Window):
 
 class EventsWindow(Window):
     def __init__(self, app, country):
-        super().__init__(app, f"Scripted events - {country}")
+        super().__init__(app, f"Scripted events · {country}")
         self.country = country
         world = app.world
         self.geometry(f"{round(1100 * app.scale)}x{round(760 * app.scale)}")
@@ -1876,7 +1875,7 @@ RULE_SETTINGS = (
     ("ai_queue_days", "AI unit queue, days of output (1-90)", int),
     ("ai_faction_leave_opinion", "AI leaves faction, opinion of leader below (-200 to 200)", int),
     ("war_notice_days", "War notice shown, days (1-60)", int),
-    ("faction_cost", "Create faction, political power (0-1000)", int),
+    ("faction_cost", "Create faction, Political Power (0-1000)", int),
     ("faction_factories", "Create faction, civilian factories (1-100)", int),
     ("faction_days", "Create faction, days (1-365)", int),
     ("faction_refusal_opinion", "Refused faction invite, opinion (-200 to 0)", int),
@@ -1960,7 +1959,7 @@ class RulesWindow(Window):
         ttk.Label(column, text="Disabled units", font=("Segoe UI", 9, "bold")).pack(anchor="w")
         frame, box = widgets.list_box(column, 12, toggle=True)
         frame.pack(fill="both", expand=True)
-        families = sorted({queries.get_base_item_name(name) for name in world.unit_library})
+        families = sorted({stats["metadata"]["family"] for stats in world.unit_library.values()})
         widgets.fill(box, families)
         for index, family in enumerate(families):
             if family in settings.get("unit_disabled", []):

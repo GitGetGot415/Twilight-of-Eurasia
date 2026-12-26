@@ -112,26 +112,20 @@ def draw_modal_box(surface, rect, bg_color=(40, 40, 50), border_color=(100, 150,
     ui_elements.draw_pixel_panel(surface, rect, bg_color, border_color,
                                  border_width=border_width, gradient_strength=gradient_strength)
 
-def draw_translucent_panel(surface, rect, rgba, border_color=None, border_width=2, radius=0):
+def draw_translucent_panel(surface, rect, rgba, border_color=None, border_width=2):
     """A panel with an alpha fill -- the map-layered HUD boxes.
 
-    draw_modal_box takes the same 4-tuple path, but six panels were building the
-    SRCALPHA surface by hand because they also wanted a corner radius or no
-    border at all. This is that variant, kept separate so neither call site has
-    to pass arguments it doesn't use.
+    Unlike draw_modal_box it is flat, and its border is optional.
     """
-    surface.blit(_translucent_panel_surface(rect.size, tuple(rgba), radius), rect.topleft)
+    surface.blit(_translucent_panel_surface(rect.size, tuple(rgba)), rect.topleft)
     if border_color:
-        pygame.draw.rect(surface, border_color, rect, border_width, border_radius=radius)
+        pygame.draw.rect(surface, border_color, rect, border_width)
 
 
 @lru_cache(maxsize=64)
-def _translucent_panel_surface(size, rgba, radius):
+def _translucent_panel_surface(size, rgba):
     panel_surf = pygame.Surface(size, pygame.SRCALPHA)
-    if radius:
-        pygame.draw.rect(panel_surf, rgba, panel_surf.get_rect(), border_radius=radius)
-    else:
-        panel_surf.fill(rgba)
+    panel_surf.fill(rgba)
     return panel_surf
 
 
@@ -192,11 +186,11 @@ def set_display_mode(size, flags=0):
     return surface
 
 
-def draw_centered_title(surface, text, y_pos, font_preset="heading1", color=(255, 255, 255), shadow=False,
+def draw_centered_title(surface, text, y_pos, font_preset="heading1", shadow=False,
                         center_x=None):
     """Draws title text centered on the screen, or on center_x when given."""
     title_font = fonts.get(font_preset)
-    title_surf = title_font.render(text, True, color)
+    title_surf = title_font.render(text, True, (255, 255, 255))
     x_pos = (c.SCREEN_WIDTH // 2 if center_x is None else center_x) - title_surf.get_width() // 2
     if shadow:
         surface.blit(title_font.render(text, True, (0, 0, 0)), (x_pos + 1, y_pos + 1))
@@ -208,22 +202,12 @@ def draw_centered_title(surface, text, y_pos, font_preset="heading1", color=(255
 # CACHE & DRAWING
 # ==========================================
 
-def get_ui_image(filename, scale=1.0, directory=c.ASSETS_DIR):
-    cache_key = (filename, scale, directory)
+def get_ui_image(filename, directory):
+    cache_key = (filename, directory)
     
     if cache_key not in _ui_images_cache:
         try:
-            # Load the original image (Change .convert() to .convert_alpha())
-            img = pygame.image.load(os.path.join(directory, filename)).convert_alpha()
-            
-            # Apply scaling if the scale multiplier is not exactly 1.0
-            if scale != 1.0:
-                new_w = max(1, int(img.get_width() * scale))
-                new_h = max(1, int(img.get_height() * scale))
-                img = pygame.transform.scale(img, (new_w, new_h))
-                
-            _ui_images_cache[cache_key] = img
-            
+            _ui_images_cache[cache_key] = pygame.image.load(os.path.join(directory, filename)).convert_alpha()
         except FileNotFoundError:
             print(f"Warning: {directory}/{filename} not found. Using fallback.")
             fallback = pygame.Surface((64, 64))

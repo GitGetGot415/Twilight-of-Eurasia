@@ -78,7 +78,6 @@ class UnitCommandControls:
         self.scroll.limit = 0
         self.row_height = UNIT_ROW_HEIGHT
 
-        self.unit_library = queries.get_unit_library(self.map_screen)
 
     def _begin_command_session(self, province, map_ref):
         """Reset per-visit state and read the map's one-shot entry flags.
@@ -122,10 +121,6 @@ class UnitCommandControls:
         game_map = app.states["MAP"]
         if game_map.selected_province:
             self.start_with_province(game_map.selected_province, game_map)
-
-    def _mark_draft_changed(self):
-        """Publish one order-edit boundary to the hosting map cache/sync path."""
-        self.map_screen.invalidate_map_presentation_cache()
 
     def battle_panel_rect(self):
         """The clear right-hand space beside Orders while a battle is open."""
@@ -179,7 +174,7 @@ class UnitCommandControls:
         except ValueError as error:
             map_screen.show_feedback(str(error))
             return
-        self._mark_draft_changed()
+        self.map_screen.invalidate_map_presentation_cache()
         map_screen.show_feedback(f"Disbanded {len(choices)} unit{'s' if len(choices) != 1 else ''}")
         self.refresh_ui()
 
@@ -246,7 +241,7 @@ class UnitCommandControls:
         else:
             unit.pop("custom_name", None)
         self.renaming_unit = None
-        self._mark_draft_changed()
+        self.map_screen.invalidate_map_presentation_cache()
         self.refresh_ui()
 
     def disband_unit(self, index, province=None):
@@ -264,11 +259,12 @@ class UnitCommandControls:
                 return
             if "order" in units[index]:
                 had_order = bool(units[index]["order"])
-                result = unit_actions.cancel_action(self.map_screen, units[index]["owner"], province, units[index])
+                result = unit_actions.cancel_action(
+                    self.map_screen, self.map_screen.session.player_country, province, units[index])
                 if had_order:
                     self._play_order_sound("cancel_orders", [result])
-                self._mark_draft_changed()
-                self.map_screen.show_feedback("Order Cancelled")
+                self.map_screen.invalidate_map_presentation_cache()
+                self.map_screen.show_feedback("Order cancelled")
                 self.refresh_ui()
 
     @property
@@ -520,21 +516,14 @@ class UnitCommandControls:
             box = pygame.Rect(name_x, row.y + 2, name_width, row.height - 4)
             draw_text_box(surface, box, self.rename_text, active=True, font=tiny_font, pad_x=5)
         else:
-            name = unit.get("custom_name") or queries.get_unit_display_name(
-                unit.get("type", "Unit"), self.unit_library)
+            name = unit.get("custom_name") or unit.get("type", "Unit")
             name_color = c.HUD_TEXT_COLOR if selectable else c.UI_TEXT_MUTED
             label = name_font.render(fit_text(name, name_font, name_width), True, name_color)
             surface.blit(label, label.get_rect(midleft=(name_x, row.centery)))
 
     def draw_background(self, surface):
-        # Defer to Map's own background (flat fill or checkerboard,
-        # per the Settings toggle, tinted to the live zoom-based ocean color)
-        # instead of the generic always-on checkerboard every other screen
-        # without a bg_image_path gets -- Orders is just the map plus a panel.
-        if self.map_screen:
-            self.map_screen.draw_background(surface)
-        else:
-            super().draw_background(surface)
+        # The map's own ocean background, not the menu checkerboard.
+        self.map_screen.draw_background(surface)
 
     def _current_presentation_state(self):
         """Track map state boundaries."""

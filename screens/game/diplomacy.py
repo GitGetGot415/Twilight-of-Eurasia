@@ -25,7 +25,7 @@ from screens.game.country_summary import CountrySummary
 from ui.bars import resource_hud
 from ui.rendering import symbol_loader
 from ui.rendering.font_manager import fonts
-from ui.widgets import flag_icons, scrolling
+from ui.widgets import flag_icons
 from ui.widgets.text_utils import render_wrapped_lines, wrap_text
 from ui.widgets.ui_elements import Button, HudButton, draw_pixel_panel
 
@@ -33,8 +33,8 @@ RELATION_FACTORS = {
     "war": "At war",
     "faction": "Same faction",
     "shared_enemy": "Shared enemy",
-    "overlord": "Overlord's view of subject",
-    "subject": "Subject's view of overlord",
+    "overlord": "Overlord's view of puppet",
+    "subject": "Puppet's view of overlord",
 }
 TEMPORARY_RELATION_FACTORS = {
     "recent_war": "Recent war",
@@ -50,7 +50,6 @@ OPINION_FLAG = (24, 16)
 VP_WIDTH = 62
 BOX_ICON = 18
 TAB_HEIGHT = 26
-PORTRAIT_SIZE = 100
 SPIRIT_ROW_HEIGHT = 52
 COLUMN_GAP = 8
 COLUMN_PAD = 6
@@ -128,6 +127,7 @@ class DiplomacyScreen(politics.PoliticsScreen):
     OWN = False
     SUBPANELS = ("FOCUS_TREE",)
     follows_map_country = True
+    PORTRAIT_SIZE = 100
     FOCUS_HEIGHT = 44
 
     def __init__(self):
@@ -137,6 +137,10 @@ class DiplomacyScreen(politics.PoliticsScreen):
     def entered_country(self):
         self.tab = "diplomacy"
         return self.map_screen.diplomacy_country
+
+    def get_panel_title(self):
+        """The header names the country."""
+        return self.PANEL_TITLE
 
     def show_country(self, country_id):
         """A country's flag, or a click on it on the map, shows it here."""
@@ -151,17 +155,13 @@ class DiplomacyScreen(politics.PoliticsScreen):
         self.refresh_ui()
 
     def refresh_ui(self):
-        self.elements = [self.make_close_button()]
-        self.fixed_hovers, self.static, self.boxes = [], [], []
-        world = self.map_screen.world
-        nation = world.nation_data.get(self.country_id)
+        nation = self._begin()
         if not nation:
-            self.body = None
             return
         pad = self.PAD
         width = self.panel_rect.width - 2 * pad
         bottom = self.panel_rect.bottom - pad
-        header_height = self._header(nation)
+        header_height = self._header()
 
         tab_y = self.CONTENT_TOP + header_height + pad
         tab_width = (width - ACTION_GAP) // 2
@@ -185,16 +185,7 @@ class DiplomacyScreen(politics.PoliticsScreen):
             rect = pygame.Rect(left.x + COLUMN_PAD, left.y + COLUMN_PAD,
                                left.width - 2 * COLUMN_PAD - self.SCROLLBAR_WIDTH - 4, left.height - 2 * COLUMN_PAD)
             self._actions(right)
-        self.scroll.content_rect = rect
-
-        time_manager = world.time_manager
-        stamp = (self.country_id, self.tab, self.map_screen._economy_revision, world.diplomacy_revision,
-                 time_manager.year, time_manager.month_index, time_manager.day)
-        if self.body_stamp != stamp:
-            self.body = self._build_body(rect.width)
-            self.body_stamp = stamp
-        self.scroll.limit = min(0, rect.height - self.body.get_height())
-        self.scroll.value = max(self.scroll.limit, min(0, self.scroll.value))
+        self._place_body(rect, self.tab)
 
     # ------------------------------------------------------------------ #
     #                         FIXED PARTS                                #
@@ -206,7 +197,7 @@ class DiplomacyScreen(politics.PoliticsScreen):
         self.static.append((block, position))
         return position[1] + block.get_height()
 
-    def _header(self, nation):
+    def _header(self):
         """Flag, name and faction, then the opinion box and the victory point box.
         Returns its height: more than HEADER_HEIGHT when the text wraps onto more lines."""
         world = self.map_screen.world
@@ -281,10 +272,7 @@ class DiplomacyScreen(politics.PoliticsScreen):
     def _leader(self, nation, y):
         """The portrait, then beside it the leader's name and title above the focus button."""
         pad = self.PAD
-        self.portrait_rect = pygame.Rect(pad, y, PORTRAIT_SIZE, PORTRAIT_SIZE)
-        portrait = queries.load_country_image(nation.get("portrait_data"), c.PORTRAIT_SIZE,
-                                              is_portrait=True, country_name=self.country_id)
-        self.portrait = pygame.transform.scale(portrait, self.portrait_rect.size)
+        self._load_portrait(nation, pad, y)
         x = self.portrait_rect.right + pad
         text_width = self.panel_rect.right - pad - x
         focus = self.focus_button(x, y, text_width)
@@ -294,7 +282,7 @@ class DiplomacyScreen(politics.PoliticsScreen):
                  if text]
         height = sum(line.get_height() for line in lines)
         # The title and name fill the room above the focus; taller ones or a taller focus push what follows down.
-        self.leader_rect = pygame.Rect(x, y, text_width, max(PORTRAIT_SIZE - focus.rect.height - pad, height + 8))
+        self.leader_rect = pygame.Rect(x, y, text_width, max(self.PORTRAIT_SIZE - focus.rect.height - pad, height + 8))
         focus.rect.y = self.leader_rect.bottom + pad
         line_y = self.leader_rect.centery - height // 2
         for line in lines:
@@ -308,7 +296,7 @@ class DiplomacyScreen(politics.PoliticsScreen):
         rect = pygame.Rect(self.PAD, y, width, SPIRIT_ROW_HEIGHT)
         self.spirit_rect = rect
         font = fonts.get("small")
-        label = font.render("National Spirit", True, c.UI_TEXT_MUTED)
+        label = font.render("National spirit", True, c.UI_TEXT_MUTED)
         self.static.append((label, label.get_rect(midleft=(rect.x + 8, rect.centery))))
         left = rect.x + 8 + label.get_width() + 16
         self.spirit_tiles = self.spirit_row_tiles(nation, left, rect.right - 6,
@@ -332,10 +320,10 @@ class DiplomacyScreen(politics.PoliticsScreen):
             reason = actions.take_reason(self.map_screen, player, self.country_id, action)
             button = ActionButton(pygame.Rect(rect.x + COLUMN_PAD, y, rect.width - 2 * COLUMN_PAD, ACTION_HEIGHT),
                                   definition.label, definition.cost, bool(blocked),
-                                  lambda action=action: self.take(action))
+                                  lambda action=action: self.take(action, self.country_id))
             button.disabled = bool(reason)
             self.elements.append(button)
-            lines = [((reason[0].upper() + reason[1:], c.UI_TEXT_LIGHT),)] if reason else []
+            lines = [((reason, c.UI_TEXT_LIGHT),)] if reason else []
             asked = actions.who_answers(world, player, self.country_id, action)
             if asked not in (None, player) and not actions.is_human(self.map_screen, asked) and not blocked:
                 # The answer is worked out on the first hover, not on every refresh.
@@ -353,43 +341,20 @@ class DiplomacyScreen(politics.PoliticsScreen):
         name = queries.get_country_display_name(asked, self.map_screen.world.nation_data)
         lines = [((f"{name} would {'accept' if accepted else 'refuse'}",
                    c.COLOR_SUCCESS_GREEN if accepted else c.COLOR_DANGER_RED),)]
-        lines += [((text[0].upper() + text[1:], c.COLOR_SUCCESS_GREEN if ok else c.COLOR_DANGER_RED),)
+        lines += [((text, c.COLOR_SUCCESS_GREEN if ok else c.COLOR_DANGER_RED),)
                   for ok, text in factors]
         return lines
-
-    def take(self, action):
-        session = self.map_screen.session
-        if session.world_busy or session.is_saving:
-            return
-        _done, message = actions.take(self.map_screen, session.player_country, self.country_id, action)
-        self.map_screen.show_feedback(message)
-        self.map_screen.invalidate_map_presentation_cache()
-        self.map_screen.refresh_diplomacy_maps()
-        self.refresh_menu_row()
-        self.body_stamp = None
-        self.refresh_ui()
 
     # ------------------------------------------------------------------ #
     #                     THE SCROLLING BODY                             #
     # ------------------------------------------------------------------ #
 
-    def _build_body(self, width):
-        self.width = width
-        self.ops, self.hovers, self.flags = [], [], []
+    def _build_body(self):
         if self.tab == "details":
-            summary = CountrySummary(self.map_screen, self.country_id, width)
-            body = pygame.Surface((width, summary.height), pygame.SRCALPHA)
-            summary.draw(body, 0, 0)
-            return body
-        y = 0
-        for icon, arrow, caption, countries, notes in self._rows():
-            if countries:
-                y = self._icon_row(icon, arrow, caption, countries, y, notes)
-        body = pygame.Surface((width, max(1, y)), pygame.SRCALPHA)
-        for op in self.ops:
-            op(body)
-        self.ops = []
-        return body
+            summary = CountrySummary(self.map_screen, self.country_id, self.width)
+            self.ops.append(lambda surface: summary.draw(surface, 0, 0))
+            return summary.height
+        return self._icon_rows(self._rows(), 0)
 
     # ------------------------------------------------------------------ #
     #                         DRAWING                                    #
@@ -403,16 +368,5 @@ class DiplomacyScreen(politics.PoliticsScreen):
         for box in self.boxes:
             box(surface)
         if self.tab == "diplomacy":
-            surface.blit(self.portrait, self.portrait_rect)
-            pygame.draw.rect(surface, c.HUD_PANEL_BORDER, self.portrait_rect, 1)
-            for rect in (self.leader_rect, self.spirit_rect, *self.columns):
-                draw_pixel_panel(surface, rect, c.HUD_PANEL_BG, c.HUD_PANEL_BORDER, border_width=1)
-            for hit, icon in self.spirit_tiles:
-                self._draw_spirit(surface, hit, icon)
-        surface.blits(self.static, doreturn=False)
-
-        rect = self.scroll.content_rect
-        with scrolling.clip_scroll_region(surface, rect):
-            surface.blit(self.body, (rect.x, rect.y + self.scroll.value))
-            self._draw_flags(surface, rect)
-        self.draw_list_scrollbar(surface, rect.right + 4, rect.top, rect.height, width=self.SCROLLBAR_WIDTH)
+            self._draw_leader_parts(surface, (self.leader_rect, self.spirit_rect, *self.columns))
+        self._draw_body(surface, 4)

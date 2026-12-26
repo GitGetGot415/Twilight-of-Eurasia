@@ -163,11 +163,8 @@ def finalize_war(map_data, nation_data, a, b, activate_guarantees=True):
     # A faction cannot contain belligerents. Usually the declarer leaves before
     # the war begins. A master/puppet war is different: the puppet is about to
     # become independent, so it must leave instead. finalize_faction_leave
-    # correctly refuses to move an ordinary puppet on its own, but that rule
-    # used to leave the newly independent puppet in its former master's faction
-    # after this branch broke the puppet link below (Italy/Albania was the
-    # visible case). leave_faction is the shared, ungated mutation used by that
-    # forced independence transition.
+    # correctly refuses to move an ordinary puppet on its own, so this branch
+    # uses leave_faction, the shared, ungated mutation.
     if queries.are_in_same_faction(a, b, nation_data):
         if master_a == b:
             leave_faction(nation_data, a)
@@ -209,12 +206,12 @@ def finalize_war(map_data, nation_data, a, b, activate_guarantees=True):
             nation_data[country].setdefault("war_durations", {})[other] = 0
 
     # Pull subjects into the fray
-    pull_puppets_into_war(a, b, map_data, nation_data)
-    pull_puppets_into_war(b, a, map_data, nation_data)
+    pull_puppets_into_war(a, b, nation_data)
+    pull_puppets_into_war(b, a, nation_data)
 
     # Pull masters into the fray (which cascades to their other puppets)
-    pull_master_into_war(a, b, map_data, nation_data)
-    pull_master_into_war(b, a, map_data, nation_data)
+    pull_master_into_war(a, b, nation_data)
+    pull_master_into_war(b, a, nation_data)
 
     if activate_guarantees:
         # A promise only defends its target. `a` initiated this war, so

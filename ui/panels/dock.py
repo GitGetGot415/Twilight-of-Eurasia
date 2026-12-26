@@ -27,8 +27,7 @@ _slide_buffer = None
 class SlideMotion:
     """Ease-out horizontal slide offset for opening and closing UI panels."""
 
-    def __init__(self, duration_ms=SLIDE_DURATION_MS):
-        self.duration_ms = duration_ms
+    def __init__(self):
         self.from_offset = 0
         self.to_offset = 0
         self.start_ms = None
@@ -66,12 +65,12 @@ class SlideMotion:
             self.start_ms = pygame.time.get_ticks()
             return self.from_offset
         elapsed = pygame.time.get_ticks() - self.start_ms
-        if elapsed >= self.duration_ms:
+        if elapsed >= SLIDE_DURATION_MS:
             self.from_offset = self.to_offset
             self.start_ms = None
             self.moving = False
             return self.to_offset
-        progress = 1.0 - (1.0 - max(0.0, elapsed / self.duration_ms)) ** 3
+        progress = 1.0 - (1.0 - max(0.0, elapsed / SLIDE_DURATION_MS)) ** 3
         return round(self.from_offset + (self.to_offset - self.from_offset) * progress)
 
     @property

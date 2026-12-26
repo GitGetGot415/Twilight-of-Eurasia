@@ -18,17 +18,13 @@ _DIPLO_LOCAL = threading.local()
 
 
 @contextlib.contextmanager
-def diplomacy_snapshot(freeze_access=True):
+def diplomacy_snapshot():
     """Memoises friendly lookups for the duration of a read-only pass.
 
-    Only wrap code that leaves the faction records, "master", and "puppets"
-    alone -- a change to any of those inside the block would be invisible to the
-    rest of it.
-
-    freeze_access additionally memoises the "may I stand on this tile" rule,
-    which also turns on military_access and on queued war declarations; pass
-    False for a pass that edits either while it runs. Nesting is safe, and the
-    inner block reuses the outer snapshot as-is.
+    Only wrap code that leaves the faction records, "master", "puppets", wars and
+    military access alone -- a change to any of those inside the block would be
+    invisible to the rest of it. Nesting is safe, and the inner block reuses the
+    outer snapshot as-is.
     """
     if getattr(_DIPLO_LOCAL, "store", None) is not None:
         yield
@@ -36,7 +32,7 @@ def diplomacy_snapshot(freeze_access=True):
 
     _DIPLO_LOCAL.store = {
         "friendly": {},
-        "entry": {} if freeze_access else None,
+        "entry": {},
     }
     try:
         yield
@@ -202,7 +198,7 @@ def get_faction_core_transfer_target(capturer, province, nation_data):
     return capturer
 
 
-# --- NEW FACTION WAR BORDER TRACKING QUERIES ---
+# --- FACTION WAR BORDER TRACKING QUERIES ---
 def is_faction_at_war(faction_name, nation_data):
     """Returns True if any member of the given faction is actively at war."""
     members = get_faction_members(faction_name, nation_data)

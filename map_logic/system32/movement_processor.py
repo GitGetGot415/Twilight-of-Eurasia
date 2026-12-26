@@ -241,12 +241,7 @@ def process_beached_units(context):
     its move order: a convoy may sail into an adjacent land tile and unpacks on
     arrival, so an invasion that was already under way still lands.
 
-    Written for saves/HOW DO YOU LAUNCH ARTILLERY FROM THE OCEAN, where a
-    meeting engagement fought across a shoreline unpacked three convoys that
-    were still at sea (a rule since fixed, and meeting engagements since
-    replaced by hour_processor's border battles). This is the net under that:
-    it heals the saves the old rule already damaged, and closes off any other
-    route to the same state.
+    This is a safety net: it closes off any route to that state.
     """
     world_state = world_for(context)
     unit_library = queries.get_unit_library(context)

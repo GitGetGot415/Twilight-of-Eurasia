@@ -1,13 +1,7 @@
 """What a unit is worth to a particular nation right now, from its stats.
 
-The AI used to pick units off two hand-written lists in constants.py, walked in
-reverse so the last entry won. That meant Main Battle Tanks and Destroyers the
-moment either was researched, at any price, and Heavy Tanks, Super Heavy Tanks,
-Artillery, Submarines and Carriers never, because nobody had put them on a list.
-Rebalancing unit_data.json changed nothing about how the AI played.
-
-Everything here is derived instead, and it is derived from how combat actually
-resolves rather than from a general notion of "good stats":
+Everything here is derived from the unit library, so a rebalance of the units
+changes how the AI plays. It is derived from how combat actually resolves rather than from a general notion of "good stats":
 
   - Only a battle's front line deals damage: COMBAT_WIDTH of them in an
     ordinary battle (combat_rules.land_battle), so offence is raw
@@ -18,8 +12,7 @@ resolves rather than from a general notion of "good stats":
     (combat_processor.apply_group_damage). So defense is worth much more than
     its magnitude suggests. Bodies past the front absorb NOTHING -- they wait in
     reserve, untouchable, which is worth something as a queue of replacements
-    and nothing at all as protection. Under the pot this replaced they thinned
-    the volley for the whole stack, which is why AI_RESERVE_DEPTH now caps how
+    and nothing at all as protection, so AI_RESERVE_DEPTH caps how
     many of them are worth buying.
   - Terrain never affects combat, so it is not scored.
 
@@ -143,8 +136,8 @@ def buildable_units(research, unit_library, *, research_index=None):
     """
     global _BUILDABLE_CACHE_LIBRARY
 
-    # Compare the parsed index itself, not id() integers (identity tests on
-    # large integers previously wiped this cache every call). Its identity
+    # Compare the parsed index itself, not id() integers: an identity test on
+    # large integers would wipe this cache every call. Its identity
     # also changes when library names or research rules are edited in place.
     index = (queries.get_unit_research_index(unit_library)
              if research_index is None else research_index)
@@ -167,8 +160,8 @@ def buildable_units(research, unit_library, *, research_index=None):
 
     best = []
     for _base, tiers in index:
-        for name, _tier, requirement in tiers:
-            if queries.unit_requirement_is_met(requirement, research, context=unit_library):
+        for name, _tier, (tech, level) in tiers:
+            if research.get(tech, 0) >= level:
                 best.append(name)
                 break
 
@@ -229,9 +222,7 @@ def evaluate(names, unit_library, ctx):
         # apply_group_damage deals sum(max(0, volley/N - defense_i)), so with
         # defense 0 that sum is exactly `volley` for any N -- splitting a stack
         # into more zero-defense bodies reduces incoming damage by nothing at
-        # all. This term used to be flat, on the reasoning that dividing damage
-        # across more defenders helps whatever the body is made of; the combat
-        # model says otherwise, and the flat version overvalued cheap units.
+        # all.
         # Scaling by health would count it twice, since durability already has it.
         # Scale by the damage each body absorbs.
         soak_share = min(defense, share) / share if share > 0 else 0.0
@@ -321,11 +312,8 @@ def role_targets(ctx, naval_need, values=None):
     Within the budget:
       - assault is additionally capped by the combat rules, since only a battle's
         front line fires and the unit after that contributes nothing
-      - depth is capped too, which is new. Under the pot this replaced an extra
-        body always thinned somebody's volley, so depth had unbounded if
-        diminishing value; now a body past the relief rank absorbs
-        nothing at all, so it is pure waste and AI_LINE_SPEND_RATIO is no longer
-        the only thing bounding it
+      - depth is capped too: a body past the relief rank absorbs
+        nothing at all, so it is pure waste
       - assault and depth take their share by *spend*, because a heavy tank costs
         seventeen infantry and a count-based split silently commits the whole
         budget to armour
@@ -387,16 +375,10 @@ def marginal_score(value, have, targets):
     return value.score * (ai_tuning.AI_ROLE_DIMINISH ** saturation)
 
 
-def pick_next(values, have, targets, affordable=None):
-    """The best unit to buy next, or None when nothing is worth it.
-
-    `affordable` filters to what the nation can actually pay for right now, so
-    the choice is always executable.
-    """
+def pick_next(values, have, targets):
+    """The best unit to buy next, or None when nothing is worth it."""
     best, best_marginal = None, 0.0
     for value in values.values():
-        if affordable is not None and value.name not in affordable:
-            continue
         m = marginal_score(value, have, targets)
         if m > best_marginal:
             best, best_marginal = value, m

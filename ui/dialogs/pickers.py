@@ -4,14 +4,12 @@ Dialog screens call these helpers back, so each function imports its screen loca
 """
 
 
-def open_listbox_selector(game_state, title, prompt, items, on_confirm_callback, *, is_enabled=None,
-                          close_on_select=True, background_draw=None, selected_value=None):
-    """Show a modal list, optionally redrawing its cached background after selections."""
+def open_listbox_selector(game_state, title, prompt, items, on_confirm_callback, *, selected_value=None):
+    """Show a modal list."""
     from ui.dialogs.list_select_screen import ListSelectScreen
     from ui.navigation.screen_runner import run_screen
     screen = ListSelectScreen(game_state, title, prompt, items, on_confirm_callback,
-                              is_enabled=is_enabled, close_on_select=close_on_select,
-                              background_draw=background_draw, selected_value=selected_value)
+                              selected_value=selected_value)
     run_screen(screen, map_screen=game_state)
 
 
@@ -23,17 +21,15 @@ def _clear_phantom_hover(game_state):
 
 
 def open_file_browser(game_state, title, start_dir=None, mode="open_file", extensions=None,
-                      on_confirm_callback=None, on_result=None, initial_name=""):
+                      on_result=None, initial_name=""):
     """In-engine file/folder picker: replaces filedialog.askopenfilename and askdirectory.
 
     Browses the whole machine -- `start_dir` is only where it opens, never a
     fence. `mode` is "open_file", "select_folder",
     "save_file", or "save_folder". Save modes accept an initial_name.
-    Answers on_result with the pick (a path, or None when cancelled); on_confirm_callback, when given, fires only on a real pick.
+    Answers on_result with the pick (a path, or None when cancelled).
     """
     def _on_result(picked):
-        if picked is not None and on_confirm_callback:
-            on_confirm_callback(picked)
         _clear_phantom_hover(game_state)
         if on_result:
             on_result(picked)

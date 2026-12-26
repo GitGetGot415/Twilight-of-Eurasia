@@ -49,17 +49,17 @@ BASE_POLITICAL_POWER_PER_DAY = 2.0
 FOCUS_POLITICAL_POWER_COST_PER_DAY = 1.0
 NATIONAL_MODIFIER_STATS = {
     "pp_gain": "Daily Political Power",
-    "construction_speed": "Construction Speed",
-    "military_factory_output": "Military Factory Output",
-    "dockyard_output": "Dockyard Output",
-    "research_speed": "Research Speed",
-    "manpower_factor": "Manpower Gain",
-    "combat_attack": "Division Attack",
-    "training_speed": "Training Speed",
-    "movement_speed": "Division Speed",
-    "unit_disband_blocked": "Cannot Disband Units",
-    "unit_training_blocked": "Cannot Train Units",
-    "puppet_creation_blocked": "Cannot Create Puppets",
+    "construction_speed": "Construction speed",
+    "military_factory_output": "Military factory output",
+    "dockyard_output": "Dockyard output",
+    "research_speed": "Research speed",
+    "manpower_factor": "Manpower gain",
+    "combat_attack": "Division attack",
+    "training_speed": "Training speed",
+    "movement_speed": "Division speed",
+    "unit_disband_blocked": "Cannot disband units",
+    "unit_training_blocked": "Cannot train units",
+    "puppet_creation_blocked": "Cannot create puppets",
 }
 
 # The resources a country stores. Integrated puppets pay a share of each to
@@ -223,10 +223,7 @@ COLOR_CHROMA_PINK = (255, 0, 255)
 # ==========================================
 # UI PALETTE / GEOMETRY
 # ==========================================
-# The shared vocabulary for chrome that every screen draws. Before these existed
-# the same values were retyped as literals -- (200,200,200) alone appeared 79
-# times -- so a palette tweak meant a repo-wide find-and-replace that always
-# missed a few sites and left screens visibly out of step with each other.
+# The shared vocabulary for chrome that every screen draws.
 
 # Body text, brightest to dimmest.
 UI_TEXT_BRIGHT = (220, 220, 220)
@@ -262,10 +259,7 @@ HUD_GOLD_PRESSED_COLOR = (88, 68, 24)
 #     class StartingEconomyListScreen(MapOverlayScreen):
 #         PANEL_BG, PANEL_BORDER, PANEL_BORDER_WIDTH = c.PANEL_THEME_CONFIRM
 #
-# Seventeen panels used to pass their own hand-picked RGB straight to
-# ui_bars.draw_modal_box -- no two calls alike, several a couple of RGB points
-# apart from each other, and two files repeating the same tuple twice. The
-# border is what carries a panel's identity, so the backgrounds are all
+# The border is what carries a panel's identity, so the backgrounds are all
 # MODAL_BG apart from the deliberately red-tinted danger one.
 PANEL_THEME_DANGER  = ((40, 30, 30), (255, 50, 50), 3)   # declaring war, leaving, wiping the map
 PANEL_THEME_CONFIRM = (MODAL_BG, (76, 175, 80), 3)       # agreeing to something: peace, trade
@@ -317,30 +311,22 @@ DEFAULT_UNIT_SPD = 1
 # Map pixels traveled per game day at speed 1.
 MOVEMENT_PIXELS_PER_SPEED = 30
 
-#: The roman numeral alphabet, largest first. Both directions of the conversion
-#: read it, so they cannot disagree about which symbols exist: data/queries/unit_info.py's
-#: roman_to_int used to know only I/V/X while _gen_roman could emit L and C, so
-#: a tier numeral past XLIX parsed as a smaller number (or as zero) and the tier
-#: suffix silently failed to strip off a unit's name.
+# The roman numeral symbols, largest first.
 ROMAN_SYMBOL_VALUES = (
     ("M", 1000), ("CM", 900), ("D", 500), ("CD", 400),
     ("C", 100), ("XC", 90), ("L", 50), ("XL", 40),
     ("X", 10), ("IX", 9), ("V", 5), ("IV", 4), ("I", 1),
 )
 
-#: Single-letter values, for parsing in the subtractive-notation direction.
-ROMAN_LETTER_VALUES = {sym: val for sym, val in ROMAN_SYMBOL_VALUES if len(sym) == 1}
 
-
-def _gen_roman(n):
+def roman_numeral(n):
+    """The numeral of a research level: 4 -> "IV"."""
     res = ""
     for sym, val in ROMAN_SYMBOL_VALUES:
         while n >= val:
             res += sym
             n -= val
     return res
-
-ROMAN_NUMERALS = {i: _gen_roman(i) for i in range(1, 101)}
 
 
 # ==========================================
@@ -369,12 +355,6 @@ CONVOY_ATK = 100
 CONVOY_DEF = 0
 CONVOY_SPEED = 1
 
-# Orders that take days and are therefore a standing commitment, not a plan
-# to be re-derived. The AI wipes its units' orders when it replans so it can
-# rethink its movement; these are the ones it must NOT wipe, or the order is
-# destroyed before the day processor ever sees it. A unit doing any of
-# these cannot also move.
-
 # ==========================================
 # STAT ICONS
 # ==========================================
@@ -394,15 +374,9 @@ NON_CORE_TERRITORY_DAMAGE = 0.9
 # ==========================================
 # AI UNIT VALUATION (map_logic/ai/ai_unit_eval.py)
 # ==========================================
-# Weights for the stat-derived replacement for the lists above. They are applied
-# to values normalised against the mean of whatever the nation can currently
-# build, so they stay meaningful after any rebalance of the unit library.
-
 # Waves deep a tile is worth reinforcing to: one front line, and one relief line
 # to replace it as it breaks. Bodies past this cannot reach the front line before
-# the battle resolves, and they absorb nothing while they wait in reserve --
-# which is the single biggest difference from the model this replaced, where
-# every extra body thinned the volley for the whole stack.
+# the battle resolves, and they absorb nothing while they wait in reserve.
 AI_RESERVE_DEPTH = 2.0
 
 

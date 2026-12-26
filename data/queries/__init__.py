@@ -1,6 +1,6 @@
 """Shared state queries, rule helpers, caches, and the save-dictionary builder.
 
-This package replaces the former single module `data/queries.py`. It re-exports the public names
+This package re-exports the public names
 of each submodule, so callers keep writing `queries.get_unit_library(...)`.
 A new public name needs no entry here. Do not use a public name in two submodules.
 Add a private name below only when a caller outside its submodule reads it through this package.

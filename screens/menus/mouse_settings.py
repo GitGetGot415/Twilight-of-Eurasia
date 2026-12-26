@@ -29,7 +29,7 @@ MOUSE_PAN_EXCLUDE_GAP_X = 6
 MOUSE_ACTION_HELP_GAP_Y = 8
 PAN_ACTION = "pan_map"
 EXCLUDE_ORDERS_ACTION = "exclude_orders"
-EXCLUDE_ORDERS_LABEL = "Exclude Orders"
+EXCLUDE_ORDERS_LABEL = "Exclude orders"
 
 
 def mouse_control_warnings(actions):
@@ -56,10 +56,9 @@ class MouseSettings(Screen):
     back_state = "SETTINGS"
     title = "Mouse Settings"
 
-    def __init__(self, controller, *, preview=False):
+    def __init__(self, controller):
         super().__init__()
         self.controller = controller
-        self.preview = preview
         self.refresh_ui()
 
     @staticmethod
@@ -74,17 +73,15 @@ class MouseSettings(Screen):
         actions[button][action] = not actions[button][action]
         if action == PAN_ACTION and not actions[button][action]:
             actions[button][EXCLUDE_ORDERS_ACTION] = False
-        if not self.preview:
-            c.apply_runtime_settings({"mouse_button_actions": actions})
-            save_settings(self.controller)
+        c.apply_runtime_settings({"mouse_button_actions": actions})
+        save_settings(self.controller)
         self.refresh_ui()
 
     def reset_defaults(self):
         """Restore the configured starting mouse layout."""
         self.controller.mouse_button_actions = c.default_mouse_button_actions()
-        if not self.preview:
-            c.apply_runtime_settings({"mouse_button_actions": self.controller.mouse_button_actions})
-            save_settings(self.controller)
+        c.apply_runtime_settings({"mouse_button_actions": self.controller.mouse_button_actions})
+        save_settings(self.controller)
         self.refresh_ui()
 
     def refresh_ui(self):
@@ -94,7 +91,7 @@ class MouseSettings(Screen):
             card = self._card_rect(index)
             for row, (action, label, _help) in enumerate(c.MOUSE_CONTROL_ACTIONS):
                 enabled = actions[button][action]
-                pan_label = "Pan outside Orders" if (
+                pan_label = "Pan outside orders" if (
                     action == PAN_ACTION and actions[button][EXCLUDE_ORDERS_ACTION]) else label
                 action_x = card.centerx - MOUSE_ACTION_BUTTON_SIZE[0] // 2
                 option_x = (action_x + MOUSE_PAN_INDENT_X if action == PAN_ACTION
@@ -120,7 +117,7 @@ class MouseSettings(Screen):
                     self.elements.append(exclude)
         self.elements.append(
             Button(c.SCREEN_WIDTH // 2 - c.SIZES["medium"][0] // 2,
-                   MOUSE_SETTINGS_RESET_Y, "medium", "red", "Reset Defaults",
+                   MOUSE_SETTINGS_RESET_Y, "medium", "red", "Reset defaults",
                    self.reset_defaults)
         )
 

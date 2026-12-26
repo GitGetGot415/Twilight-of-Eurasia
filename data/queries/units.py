@@ -35,13 +35,11 @@ def get_base_unit_type(unit):
 
 
 def get_stored_unit_family(unit):
-    """Return the settings family of a stored unit. A convoy uses the unit it carries.
+    """Return the family of a stored unit. A convoy uses the unit it carries.
 
-    This reads the complete default library. A world's active library omits disabled families,
-    and a name alone gives the wrong family for stage names such as "Flintlock Infantry I".
+    This reads the complete default library. A world's active library omits disabled families.
     """
-    unit_type = get_base_unit_type(unit)
-    return queries.get_base_item_name(unit_type)
+    return queries.get_base_unit_name(get_base_unit_type(unit))
 
 
 def remove_units_of_families(province, families):
@@ -55,8 +53,8 @@ def generate_unit_custom_name(unit, unit_counters, *, context=None):
     owner = unit.get("owner", "Unclaimed")
     unit_type = unit.get("type", "Infantry")
     
-    label = queries.get_unit_metadata(unit_type, context=context).get("division_suffix", "")
-    suffix = f" ({label})" if label else ""
+    year = queries.get_unit_tier(unit_type, context=context)
+    suffix = f" ({year})" if year else ""
 
     # Clean up the base name using our new unified string parser
     base_name = get_formatted_division_name(unit_type, context=context)
@@ -82,34 +80,30 @@ def build_active_unit_counters(map_data, *, context=None):
 
 # i don't know if this would really count as a query...
 def embark_unit(unit, *, context=None):
-    """Put a land unit aboard a convoy, remembering its original stats."""
+    """Put a land unit aboard a convoy, which remembers its type."""
     base_type = get_base_unit_type(unit)
     if unit.get("naval_unit") or is_in_transport(unit) or is_naval_unit(base_type, context=context):
         return
-
     unit["original_type"] = base_type
-    unit["original_speed"] = unit.get("speed", 1)
-    unit["original_max_health"] = unit.get("max_health", c.DEFAULT_UNIT_HP)
-    unit["original_max_org"] = unit_max_org(unit)
-    unit["original_attack"] = unit.get("attack", c.DEFAULT_UNIT_ATK)
-    unit["original_defense"] = unit.get("defense", c.DEFAULT_UNIT_DEF)
-
-    pct = unit.get("health", 1) / max(1, unit.get("max_health", 1))
-
     unit["type"] = f"Convoy ({base_type})"
-    unit.update(_convoy_stats())
-    unit["health"] = unit["max_health"] * pct
+    _apply_owner_stats(unit, context)
+
+
+def _apply_owner_stats(unit, context):
+    """Set a unit's combat stats with its owner's infantry research."""
+    bonuses = None
+    if context is not None:
+        country = world_for(context).nation_data.get(unit.get("owner"), {})
+        bonuses = queries.get_infantry_research_bonuses(country, queries.get_tech_tree(context))
+    apply_library_stats(unit, queries.get_unit_library(context), infantry_bonuses=bonuses)
 
 
 def set_unit_owner(unit, country_id, *, context=None):
     """Transfer a unit to another country."""
     unit["owner"] = country_id
-    if context is not None:
-        library = queries.get_unit_library(context)
-        if _uses_infantry_research(library.get(get_base_unit_type(unit), {})):
-            country = world_for(context).nation_data.get(country_id, {})
-            bonuses = queries.get_infantry_research_bonuses(country, queries.get_tech_tree(context))
-            apply_library_stats(unit, library, infantry_bonuses=bonuses)
+    if context is not None and _uses_infantry_research(
+            queries.get_unit_library(context).get(get_base_unit_type(unit), {})):
+        _apply_owner_stats(unit, context)
 
 
 def unit_max_org(unit):
@@ -166,22 +160,8 @@ def revert_transport(unit, *, context=None):
     if not is_in_transport(unit):
         return
 
-    base_type = get_base_unit_type(unit)
-    pct = unit.get("health", 1) / max(1, unit.get("max_health", 1))
-
-    unit["type"] = base_type
-    unit["speed"] = unit.get("original_speed", 1)
-    unit["max_health"] = unit.get("original_max_health", c.DEFAULT_UNIT_HP)
-    if "original_max_org" in unit:
-        unit["max_org"] = unit["original_max_org"]
-    unit["attack"] = unit.get("original_attack", c.DEFAULT_UNIT_ATK)
-    unit["defense"] = unit.get("original_defense", c.DEFAULT_UNIT_DEF)
-
-    unit["health"] = unit["max_health"] * pct
-    unit["naval_unit"] = is_naval_unit(unit["type"], context=context)
-
-    for key in ["original_type", "original_speed", "original_max_health", "original_max_org", "original_attack", "original_defense"]:
-        if key in unit: del unit[key]
+    unit["type"] = unit.pop("original_type")
+    _apply_owner_stats(unit, context)
 
 
 def refresh_unit_stats(context, *, country_id=None):
@@ -237,8 +217,8 @@ def apply_library_stats(unit, unit_library, *, infantry_bonuses=None):
 
     Library entries supply the base stats. Unit records hold the effective
     values and refresh after ownership, research, or unit type changes, and on load.
-    A convoy takes its own stats from the shared constants and keeps
-    the carried unit's library stats in its original_* fields.
+    A convoy takes its own stats from the shared constants, and its
+    organization from the unit it carries.
     Return False for a type that is not in the library, and leave the unit unchanged.
     """
     unit_type = unit.get("type", "")
@@ -250,7 +230,6 @@ def apply_library_stats(unit, unit_library, *, infantry_bonuses=None):
     old_max_org = unit.get("max_org")
     values = library_unit_stats(stats, infantry_bonuses=infantry_bonuses)
     if convoy:
-        unit.update({"original_" + field: value for field, value in values.items()})
         values = {**_convoy_stats(), "max_org": values["max_org"]}
     else:
         values["naval_unit"] = bool(stats.get("naval_unit", False))
@@ -279,11 +258,13 @@ def get_best_unit(units, sort_keys):
 def get_best_unit_by_defense_then_attack_then_speed(units): return get_best_unit(units, ["defense", "attack", "speed"])
 
 
-def unit_movement_speed(unit, *, disembarked=False):
-    """Effective speed rating, including truck coverage when on land."""
-    speed = unit.get("original_speed" if disembarked else "speed", c.DEFAULT_UNIT_SPD)
+def unit_movement_speed(unit, *, land_speed=None):
+    """Effective speed rating, including truck coverage when on land.
+
+    land_speed is the carried unit's own speed, to rate a convoy as if it were on land."""
+    speed = unit.get("speed", c.DEFAULT_UNIT_SPD) if land_speed is None else land_speed
     trucks = unit.get("equipment_requirements", {}).get(equipment.TRUCKS)
-    if trucks and (disembarked or not is_in_transport(unit)):
+    if trucks and (land_speed is not None or not is_in_transport(unit)):
         coverage = min(1, unit["equipment"].get(equipment.TRUCKS, 0) / trucks[1])
         foot_speed = min(speed, 1)
         return foot_speed + (speed - foot_speed) * coverage

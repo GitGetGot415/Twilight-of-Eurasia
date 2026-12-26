@@ -48,6 +48,8 @@ CARD_DARKEN = 0.42
 CARD_SELECTED_LIGHTEN = 0.18
 CARD_BORDER_LIGHTEN = 0.35
 EDITOR_BORDER = (125, 175, 240)
+EDITOR_BUTTON_COLOR = (39, 60, 95)
+EDITOR_BUTTON_TEXT = (240, 245, 250)
 EDITOR_MIN_HEIGHT = 390
 SYMBOL_TILE_SIZE = 40
 SYMBOL_TILE_GAP = 8
@@ -117,7 +119,7 @@ def _editor_state(map_screen):
     if not isinstance(state, dict):
         return None
     army = next((item for item in queries.get_armies(
-        map_screen.session.player_country, map_screen.world.nation_data, map_screen.world.map_data)
+        map_screen.session.player_country, map_screen.world.nation_data)
                  if item.get("id") == state.get("army_id")), None)
     if army is None or army["id"] == c.UNASSIGNED_ARMY_ID:
         map_screen.army_editor_state = None
@@ -272,6 +274,32 @@ def _save_editor(map_screen):
     return True
 
 
+def _draw_button(surface, rect, text, color=EDITOR_BUTTON_COLOR, *, selected=False):
+    ui_elements.draw_pixel_button(surface, rect, color, selected=selected)
+    label = fonts.get("tiny").render(text, True, EDITOR_BUTTON_TEXT)
+    surface.blit(label, label.get_rect(center=rect.center))
+
+
+def _confirm_rects(rect):
+    """The (confirm, cancel) buttons in an army editor's bottom-right corner."""
+    return (pygame.Rect(rect.right - 230, rect.bottom - 42, 98, 26),
+            pygame.Rect(rect.right - 122, rect.bottom - 42, 98, 26))
+
+
+def _draw_confirm_buttons(surface, rect, confirm_text):
+    confirm, cancel = _confirm_rects(rect)
+    _draw_button(surface, confirm, confirm_text, (55, 120, 78))
+    _draw_button(surface, cancel, "Cancel", (84, 100, 130))
+
+
+def _close_rect(rect):
+    return pygame.Rect(rect.right - 30, rect.y + 10, 18, 18)
+
+
+def _clear_symbol_rect(rect):
+    return pygame.Rect(rect.x + 330, rect.y + 268, 135, 30)
+
+
 def _open_custom_symbol_editor(map_screen, editor_state):
     map_screen.army_custom_symbol_state = {
         "army_id": editor_state["army_id"],
@@ -352,12 +380,10 @@ def _handle_custom_symbol_event(map_screen, event, cancel_editor):
         if button.collidepoint(event.pos):
             custom_state["brush"] = value
             return True
-    clear = pygame.Rect(rect.x + 330, rect.y + 268, 135, 30)
-    if clear.collidepoint(event.pos):
+    if _clear_symbol_rect(rect).collidepoint(event.pos):
         custom_state["pixels"] = _blank_custom_symbol()
         return True
-    cancel = pygame.Rect(rect.right - 120, rect.bottom - 42, 94, 26)
-    done = pygame.Rect(rect.right - 224, rect.bottom - 42, 94, 26)
+    done, cancel = _confirm_rects(rect)
     if cancel.collidepoint(event.pos):
         cancel_editor()
     elif done.collidepoint(event.pos):
@@ -401,8 +427,7 @@ def _handle_editor_event(map_screen, event, cancel_editor):
         return True
     if not rect.collidepoint(event.pos):
         return True
-    close = pygame.Rect(rect.right - 30, rect.y + 10, 18, 18)
-    if close.collidepoint(event.pos):
+    if _close_rect(rect).collidepoint(event.pos):
         cancel_editor()
         return True
     for symbol, symbol_rect in _symbol_rects(rect):
@@ -428,8 +453,7 @@ def _handle_editor_event(map_screen, event, cancel_editor):
     if flip.collidepoint(event.pos):
         state["symbol_flipped"] = not state["symbol_flipped"]
         return True
-    save = pygame.Rect(rect.right - 230, rect.bottom - 42, 98, 26)
-    cancel = pygame.Rect(rect.right - 122, rect.bottom - 42, 98, 26)
+    save, cancel = _confirm_rects(rect)
     if save.collidepoint(event.pos):
         _save_editor(map_screen)
     elif cancel.collidepoint(event.pos):
@@ -443,12 +467,9 @@ def _draw_editor(map_screen, surface):
         return
     rect = _editor_rect()
     title_font, text_font = fonts.get("button"), fonts.get("tiny")
-    title = title_font.render("ARMY SYMBOL", True, (235, 245, 255))
+    title = title_font.render("Army Symbol", True, (235, 245, 255))
     surface.blit(title, (rect.x + 18, rect.y + 11))
-    close = pygame.Rect(rect.right - 30, rect.y + 10, 18, 18)
-    ui_elements.draw_pixel_button(surface, close, (130, 45, 45))
-    x = text_font.render("X", True, (255, 235, 235))
-    surface.blit(x, x.get_rect(center=close.center))
+    _draw_button(surface, _close_rect(rect), "X", (130, 45, 45))
     label = text_font.render("Name", True, (205, 220, 240))
     surface.blit(label, (rect.x + 20, rect.y + 66))
     name_box = _name_field_rect(rect)
@@ -464,7 +485,7 @@ def _draw_editor(map_screen, surface):
     for symbol, symbol_rect in _symbol_rects(rect):
         is_custom = symbol is CUSTOM_SYMBOL_CHOICE
         selected = has_custom if is_custom else not has_custom and state["symbol"] == symbol
-        ui_elements.draw_pixel_button(surface, symbol_rect, (39, 60, 95), selected=selected)
+        ui_elements.draw_pixel_button(surface, symbol_rect, EDITOR_BUTTON_COLOR, selected=selected)
         if symbol and not is_custom:
             _draw_emblem(surface, symbol, None, state["symbol_color"], state["symbol_rotation"],
                          symbol_rect.center, 26, flipped=state["symbol_flipped"])
@@ -494,20 +515,9 @@ def _draw_editor(map_screen, surface):
     surface.blit(rotation_label, (sample.right + 12, sample.y + 15))
     for rotation, button in _rotation_button_rects(rect):
         selected = state["symbol_rotation"] == rotation
-        ui_elements.draw_pixel_button(surface, button, (39, 60, 95), selected=selected)
-        label = text_font.render(f"{rotation}", True, (235, 245, 255))
-        surface.blit(label, label.get_rect(center=button.center))
-    flip = _flip_button_rect(rect)
-    ui_elements.draw_pixel_button(surface, flip, (39, 60, 95), selected=state["symbol_flipped"])
-    label = text_font.render("Flip", True, (235, 245, 255))
-    surface.blit(label, label.get_rect(center=flip.center))
-    cancel = pygame.Rect(rect.right - 122, rect.bottom - 42, 98, 26)
-    save = pygame.Rect(rect.right - 230, rect.bottom - 42, 98, 26)
-    for button, text, color in ((cancel, "Cancel", (84, 100, 130)),
-                                (save, "Save", (55, 120, 78))):
-        ui_elements.draw_pixel_button(surface, button, color)
-        label = text_font.render(text, True, (245, 245, 250))
-        surface.blit(label, label.get_rect(center=button.center))
+        _draw_button(surface, button, str(rotation), selected=selected)
+    _draw_button(surface, _flip_button_rect(rect), "Flip", selected=state["symbol_flipped"])
+    _draw_confirm_buttons(surface, rect, "Save")
 
 
 def _draw_custom_symbol_editor(map_screen, surface):
@@ -516,7 +526,7 @@ def _draw_custom_symbol_editor(map_screen, surface):
         return
     rect = _custom_symbol_editor_rect()
     title_font, text_font = fonts.get("button"), fonts.get("tiny")
-    title = title_font.render("DRAW CUSTOM EMBLEM", True, (235, 245, 255))
+    title = title_font.render("Draw Custom Emblem", True, (235, 245, 255))
     surface.blit(title, (rect.x + 18, rect.y + 15))
     instructions = text_font.render("20 x 20 pixels; red, black, or erase", True,
                                     (205, 220, 240))
@@ -545,17 +555,8 @@ def _draw_custom_symbol_editor(map_screen, surface):
                                  (245, 245, 250) if value != c.ARMY_CUSTOM_SYMBOL_BLACK
                                  else (230, 230, 235))
         surface.blit(label, label.get_rect(center=button.center))
-    clear = pygame.Rect(rect.x + 330, rect.y + 268, 135, 30)
-    ui_elements.draw_pixel_button(surface, clear, (72, 84, 110))
-    clear_label = text_font.render("Clear", True, (245, 245, 250))
-    surface.blit(clear_label, clear_label.get_rect(center=clear.center))
-    cancel = pygame.Rect(rect.right - 120, rect.bottom - 42, 94, 26)
-    done = pygame.Rect(rect.right - 224, rect.bottom - 42, 94, 26)
-    for button, text, color in ((cancel, "Cancel", (84, 100, 130)),
-                                (done, "Done", (55, 120, 78))):
-        ui_elements.draw_pixel_button(surface, button, color)
-        label = text_font.render(text, True, (245, 245, 250))
-        surface.blit(label, label.get_rect(center=button.center))
+    _draw_button(surface, _clear_symbol_rect(rect), "Clear", (72, 84, 110))
+    _draw_confirm_buttons(surface, rect, "Done")
 
 
 class _ArmyEditorModal(ModalScreen):
@@ -620,7 +621,7 @@ def _refresh_presentation(map_screen):
 
 def _armies(map_screen):
     armies = [army for army in queries.get_armies(map_screen.session.player_country,
-                                                 map_screen.world.nation_data, map_screen.world.map_data)
+                                                 map_screen.world.nation_data)
               if map_screen.unit_view_filter in queries.army_roster_domains(army, map_screen.army_unit_domains)]
     unassigned = map_screen.unassigned_army_card
     cache_country = map_screen.unassigned_army_country
@@ -707,10 +708,10 @@ def order_options(map_screen, army):
     has_orders = bool(army.get("front") or army.get("offensive")
                       or army.get("defense_area") or has_unit_orders)
     return (
-        ("front", f"{front_label} • Click a border or drag a segment", land),
-        ("offensive", "Offensive • Paint enemy provinces",
+        ("front", f"{front_label} · Click a border or drag a segment", land),
+        ("offensive", "Offensive · Paint enemy provinces",
          land and bool(army.get("front")) and not inactive),
-        ("area", "Target area • Paint provinces", len(branches) == 1),
+        ("area", "Target area · Paint provinces", len(branches) == 1),
         ("clear_orders", "Clear the army plan and its units' orders", has_orders),
     )
 

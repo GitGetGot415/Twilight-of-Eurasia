@@ -49,12 +49,7 @@ def process_ai_research(context, *, countries=None):
 
         # Order by what each tech is actually worth to THIS nation right now --
         # how much better the unit it unlocks is than what we already field.
-        #
-        # The old sort was (years overdue, is it new, cost). Every already
-        # historical tech ties at zero on the first term, so it came down to
-        # "cheapest brand-new tech", with no notion of whether the thing it
-        # unlocked was any use: an island power researched armour. The historical-pace
-        # term survives, but as a multiplier on value rather than as the key.
+        # How early or overdue it is multiplies that value.
         current_year = world_state.time_manager.year
         available_techs = _rank_for_nation(
             available_techs, ai_name, data, military_factories, dockyards, world,
@@ -233,19 +228,15 @@ class UnitGains:
 def schedule_pressure(current_year, target_year):
     """How much this nation's own calendar wants this tech, 1.0 on schedule.
 
-    Two halves, and only the first existed. Ahead of its time a tech is
-    genuinely several times its sticker price, because research_processor halves
+    Ahead of its time a tech is genuinely several times its sticker price, because research_processor halves
     progress for every year early -- that is get_research_multiplier, and it is
     read straight through so preference and the actual rate agree.
 
-    Behind, it charged nothing and rewarded nothing: every historical tech
-    returned a flat 1.0, whether the world had had it for one year or fifty. So
-    an AI that had fallen behind had no reason to notice, and its research went
-    wherever raw value pointed -- which for repeatable lines is the same place
-    forever. A tech the world has had for a decade should be pulling harder than
-    one that is only just due, which is what the overdue term says.
+    Behind, a tech the world has had for a decade pulls harder than one that is
+    only just due, so an AI that falls behind catches up instead of researching
+    the same repeatable lines forever.
 
-    Note what this does NOT change: the rate research_processor charges. This is
+    This does NOT change the rate research_processor charges: it is
     what the AI wants, not what it gets.
     """
     if target_year > current_year:
@@ -259,15 +250,11 @@ def rank_available(available, research, unit_library, ctx, current_names, curren
 
     `available` is (tech_key, target_year, cost, is_new). Value per point of
     research, weighted by schedule_pressure: discounted for a tech ahead of its
-    historical year, and pulled up for one the world has already had. That term
-    used to be the primary sort key, which is why the AI's research order was
-    essentially "whatever is cheapest and historical".
+    historical year, and pulled up for one the world has already had.
 
     Ties break on schedule. Two techs of equal value are not equally sensible
-    picks, and a valuation of exactly zero -- a tech level that unlocks nothing
-    better than what we already field -- used to hand the slot to whichever
-    worthless tech had the larger epsilon, which in practice meant one fifty
-    years early.
+    picks, and many are worth exactly zero: a tech level that unlocks nothing
+    better than what we already field.
     """
     if not available:
         return available

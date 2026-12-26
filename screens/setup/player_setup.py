@@ -5,7 +5,7 @@ from ui import sound_effects
 
 def select_player_country(map_screen, province):
     owner = province.get("owner", "Unclaimed")
-    if owner in map_screen.world.nation_data and map_screen.world.nation_data[owner].get("is_playable"):
+    if queries.is_playable(owner, map_screen.world.nation_data):
         _stage_player_country(map_screen, owner, province)
         sound_effects.play_ui_sound("click_province")
     else:
@@ -82,7 +82,7 @@ def start_spectator(map_screen):
     # confirmed nation.  Keep its global permissions separate, but restore the
     # normal operational map layer (units on, country names off).
     map_screen.set_play_view_defaults()
-    map_screen.show_feedback("Entered Spectator Mode")
+    map_screen.show_feedback("Entered spectator mode")
 
     from screens.game import map_buttons
     map_buttons.render_buttons(map_screen)

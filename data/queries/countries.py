@@ -187,8 +187,7 @@ def playable_start_countries(map_data, nation_data):
 
     As on the map's country selection, a country must own territory and be playable.
     """
-    return sorted(country for country in get_living_nations(map_data)
-                  if isinstance(nation_data.get(country), dict) and nation_data[country].get("is_playable"))
+    return sorted(country for country in get_living_nations(map_data) if is_playable(country, nation_data))
 
 
 INTERESTING_COUNTRY_RANKS = ("major", "minor")
@@ -258,10 +257,8 @@ def is_occupying_all_cores(nation, target_nation, map_data):
 
 
 def is_playable(nation, nation_data):
-    """Safely checks if a nation exists and is a playable entity."""
-    if nation in c.UNPLAYABLE_NATIONS:
-        return False
-    return nation_data.get(nation, {}).get("is_playable", False)
+    """Whether this is a real country, not unclaimed land, water or a spectator."""
+    return nation in nation_data and nation not in c.UNPLAYABLE_NATIONS
 
 
 def get_national_modifier(country, stat):
@@ -318,8 +315,8 @@ def get_active_ai_nations(context, *, randomize=True):
     # Cross-reference with nations that actually own territory
     living_nations = queries.get_living_nations(world_state.map_data)
 
-    for name, data in world_state.nation_data.items():
-        if name in living_nations and name != human_player and name not in c.UNPLAYABLE_NATIONS and data.get("is_playable"):
+    for name in world_state.nation_data:
+        if name in living_nations and name != human_player and is_playable(name, world_state.nation_data):
             ai_nations.append(name)
             
     # Randomize the order the AI processes countries

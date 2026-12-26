@@ -180,7 +180,7 @@ class LoadGame(ScrollPanes, Screen):
             self.add_browser_action("Export", lambda: self.call_selected(self.export_save_archive), 1, "green")
             self.add_browser_action("Delete…", lambda: self.call_selected(self.start_delete), 2, "red")
         if self.selection_can_open:
-            self.add_primary_action("Load Game")
+            self.add_primary_action("Load game")
 
     def read_directory(self, directory):
         """Read visible folders. Call only at entry or refresh."""
@@ -478,7 +478,7 @@ class LoadGame(ScrollPanes, Screen):
         font = fonts.get("normal")
         surface.blit(fonts.get(self.SEARCH_FONT).render("Search by name", True, c.UI_TEXT_DIM),
                      (self.MARGIN, self.CONTROL_Y - 23))
-        surface.blit(font.render("Name / Last modified", True, c.UI_TEXT_DIM),
+        surface.blit(font.render("Name / last modified", True, c.UI_TEXT_DIM),
                      (self.list_panel.x + 14, self.list_panel.y + 12))
         surface.blit(self.detail_heading, (self.detail_panel.x + self.MARGIN, self.detail_panel.y + 20))
         count = f"{len(self.filtered_entries)} of {len(self.entries)} saves"

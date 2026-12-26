@@ -21,7 +21,7 @@ from ui import dialogs
 
 # The menu's buttons, top to bottom. None starts a new game.
 MENU_STATES = (None, "LOAD_GAME", "SETTINGS", "MUSIC_PLAYER", "CREDITS")
-MENU_BUTTON_TEXT = {None: "New Game", "LOAD_GAME": "Load Game", "SETTINGS": "Settings",
+MENU_BUTTON_TEXT = {None: "New game", "LOAD_GAME": "Load game", "SETTINGS": "Settings",
                     "MUSIC_PLAYER": "Music", "CREDITS": "Credits"}
 MENU_BUTTON_SIZE = (180, 38)
 MENU_BUTTON_GAP = 10

@@ -24,8 +24,6 @@ class RuntimeRules:
 
     def rebuild(self, settings, defaults):
         """Replace derived content in place. Saved settings remain authoritative."""
-        from data import queries
-
         # Each world owns its copy. Pickle copies this JSON data faster than deepcopy.
         active = {name: pickle.loads(pickle.dumps(dict(library), pickle.HIGHEST_PROTOCOL))
                   for name, library in defaults.items()}
@@ -34,14 +32,11 @@ class RuntimeRules:
         disabled = set()
         disabled_units = settings.get('unit_disabled', [])
         for name in list(units):
-            if queries.get_base_item_name(name) in disabled_units:
-                tech = queries.get_unit_research_requirement(name, units)[0]
-                if tech:
-                    disabled.add(tech)
-                del units[name]
+            if units[name]["metadata"]["family"] in disabled_units:
+                disabled.add(units.pop(name)["metadata"]["research"]["tech"])
         if disabled:
             # Several unit families can share the same research track.
-            disabled.difference_update(queries.get_unit_metadata(name, units)["research"]["tech"] for name in units)
+            disabled.difference_update(stats["metadata"]["research"]["tech"] for stats in units.values())
         if "infantry_type" in disabled:
             disabled.update(key for key, tech in tree.items() if "infantry_bonus" in tech)
         for key in disabled:

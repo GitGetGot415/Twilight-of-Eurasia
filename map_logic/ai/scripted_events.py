@@ -49,10 +49,10 @@ def _player_controlled(run, nation, subject=""):
 
 #: Conditions that read the event pass: apply(run, nation, **fields).
 RUN_CONDITIONS = {
-    "random": Rule("Random Chance", ("chance",), "Random chance {chance}", _random_chance),
-    "received_request": Rule("Received Request", ("country", "request"), "Receiving {request} from {country}",
+    "random": Rule("Random chance", ("chance",), "Random chance {chance}", _random_chance),
+    "received_request": Rule("Received request", ("country", "request"), "Receiving {request} from {country}",
                              _received_request),
-    "player_controlled": Rule("Is Player Controlled", ("subject",), "{subject} is player controlled",
+    "player_controlled": Rule("Is player controlled", ("subject",), "{subject} is player controlled",
                               _player_controlled, optional_fields=("subject",)),
 }
 CONDITIONS = {**scenario_options.CONDITIONS, **RUN_CONDITIONS}
@@ -60,7 +60,7 @@ CONDITIONS = {**scenario_options.CONDITIONS, **RUN_CONDITIONS}
 # Nothing happens when the event fires: the answer is read while a request is
 # being answered (scripted_event_response_preview).
 ACTIONS = {**scenario_options.REWARDS,
-           "answer_request": Rule("Answer Requests", ("country", "request", "accept"), "{accept} {request} from {country}",
+           "answer_request": Rule("Answer requests", ("country", "request", "accept"), "{accept} {request} from {country}",
                                   lambda _context, _actor, **_fields: "")}
 
 CHAIN_OPS = ["AND", "OR", "XOR", "NOR", "NAND"]

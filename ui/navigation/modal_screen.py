@@ -1,16 +1,8 @@
 """The shared chrome for a modal tool window: dimmed freeze-frame, bordered
 panel, centred title.
 
-Seven screens repeated the same four-line __init__ and the same four-step draw,
-each with slightly different values -- overlay alpha 190 or 210, panel fill
-(35,35,45) or (40,40,40), title offset +12, +14 or +20. Those are now one look,
-taken from the palette in data/constants.py, with the numbers still overridable
-per screen for anything that genuinely needs to differ.
-
-The class was previously buried in screens/editors/scripted_events_editor.py as _ModalScreen,
-which meant every other screen would have had to import a private name out of an
-unrelated 1200-line editor to reuse it. That module keeps a _ModalScreen subclass
-that sets its own panel style.
+The look comes from the palette in data/constants.py. A screen can override the
+numbers for anything that genuinely needs to differ.
 
 Import-graph note: ui.dialogs builds its dialogs on ModalScreen, so this module
 loads ui.dialogs and its pickers inside the method that needs them.
@@ -20,7 +12,6 @@ import pygame
 
 import data.constants as c
 from ui.navigation.screen import Screen, host_map_screen
-from ui.rendering.font_manager import fonts
 from ui.bars import ui_bars
 from ui.widgets.scrolling import ScrollPanes
 from ui.widgets.ui_elements import Button, checkbox_label, toggle_color
@@ -83,9 +74,6 @@ class ModalScreen(ScrollPanes, Screen):
         return btn
 
     # -- drawing -------------------------------------------------------- #
-
-    def label(self, surface, text, pos, color=c.UI_TEXT_DIM, preset="small"):
-        surface.blit(fonts.get(preset).render(text, True, color), pos)
 
     def draw_body(self, surface):
         """Panel content drawn under the buttons -- labels, dividers, previews."""

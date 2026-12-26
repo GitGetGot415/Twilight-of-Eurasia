@@ -153,8 +153,7 @@ class BattlePanel(ScrollPanes, Screen):
                 unit["type"], zoom=1,
                 color=self.map_screen.nation_colors.get(combat_owner, c.UI_TEXT_LIGHT),
                 fit_size=UNIT_ICON_SIZE)
-            row["name"] = unit.get("custom_name") or queries.get_unit_display_name(
-                unit["type"], context=self.map_screen)
+            row["name"] = unit.get("custom_name") or unit["type"]
             self.combat_row_data[id(unit)] = row
 
     def battle_units(self):
@@ -424,10 +423,6 @@ class BattlePanel(ScrollPanes, Screen):
         font = fonts.get(preset)
         label = font.render(fit_text(text, font, width), True, c.UI_TEXT_BRIGHT)
         surface.blit(label, label.get_rect(midtop=(x, y)))
-
-    @staticmethod
-    def label(surface, text, pos, color=c.UI_TEXT_DIM, preset="small"):
-        surface.blit(fonts.get(preset).render(text, True, color), pos)
 
     def _paint_side_heading(self, surface, rect, side):
         font = fonts.get("tiny")

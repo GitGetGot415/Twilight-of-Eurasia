@@ -10,8 +10,8 @@ from data.game_state import DAYS_PER_MONTH, DAYS_PER_YEAR
 from data.state_access import session_for, world_for
 from map_logic import modifiers
 from map_logic.scenario_options import (
-    CONDITIONS, REWARDS, apply_rewards, effect_source, first_unmet, script_variable, update_script_variable,
-    validate_entries,
+    CONDITIONS, apply_rewards, effect_source, first_unmet, is_definition, script_variable,
+    update_script_variable, validate_entries, validate_rules,
 )
 
 
@@ -411,10 +411,7 @@ def validate_catalog(data, default_categories=()):
         raise ValueError("Decisions catalog must contain categories and decisions.")
 
     for cat_id, cat in categories.items():
-        if (not isinstance(cat_id, str) or not cat_id.strip() or not isinstance(cat, dict)
-                or not isinstance(cat.get("name"), str) or not cat["name"].strip()
-                or type(cat.get("priority", 0)) is not int
-                or not isinstance(cat.get("description", ""), str)):
+        if not is_definition(cat_id, cat):
             raise ValueError(f"Invalid decision category: {cat_id}.")
         meter = cat.get("meter")
         if meter is not None and (
@@ -431,18 +428,11 @@ def validate_catalog(data, default_categories=()):
         validate_entries(cat.get("conditions", []), CONDITIONS, cat["name"])
 
     for dec_id, dec in decisions.items():
-        if (not isinstance(dec_id, str) or not dec_id.strip() or not isinstance(dec, dict)
-                or not isinstance(dec.get("name"), str) or not dec["name"].strip()
-                or not isinstance(dec.get("description", ""), str)
+        if (not is_definition(dec_id, dec, (("cost", 0), ("days", 0), ("cooldown_days", 0)),
+                              ("fire_once", "execute_operation"))
                 or not isinstance(dec.get("category"), str)
                 or (dec["category"] not in categories and dec["category"] not in default_categories)
-                or type(dec.get("cost", 0)) is not int or dec.get("cost", 0) < 0
-                or type(dec.get("days", 0)) is not int or dec.get("days", 0) < 0
-                or type(dec.get("cooldown_days", 0)) is not int or dec.get("cooldown_days", 0) < 0
-                or type(dec.get("fire_once", False)) is not bool
-                or type(dec.get("execute_operation", False)) is not bool
-                or (dec.get("execute_operation") and dec.get("days", 0) != 0)
-                or type(dec.get("priority", 0)) is not int):
+                or (dec.get("execute_operation") and dec.get("days", 0) != 0)):
             raise ValueError(f"Invalid decision definition: {dec_id}.")
         mod = dec.get("modifier", {})
         if not isinstance(mod, dict) or any(
@@ -450,10 +440,7 @@ def validate_catalog(data, default_categories=()):
             for stat, val in mod.items()
         ):
             raise ValueError(f"{dec['name']}: Invalid modifier stats.")
-        validate_entries(dec.get("visible_conditions", []), CONDITIONS, dec["name"])
-        validate_entries(dec.get("conditions", []), CONDITIONS, dec["name"])
-        validate_entries(dec.get("start_effects", []), REWARDS, dec["name"])
-        validate_entries(dec.get("effects", []), REWARDS, dec["name"])
+        validate_rules(dec, "visible_conditions", "conditions")
 
 
 def _valid_operation(operation, bonus_field, maximum):

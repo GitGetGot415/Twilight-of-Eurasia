@@ -8,17 +8,7 @@ from data.queries import equipment
 from data.state_access import world_for, session_for
 
 
-def production_permission(context, country_id, *, authority="player"):
-    if authority in ("ai", "server", "setup"):
-        return True
-    session = session_for(context)
-    return (session.player_country == country_id or
-            session.player_country == "Spectator")
-
-
-def _country(context, country_id, authority):
-    if not production_permission(context, country_id, authority=authority):
-        raise ValueError("Production editing is not permitted.")
+def _country(context, country_id):
     return world_for(context).nation_data[country_id]
 
 
@@ -43,10 +33,10 @@ def _unpinned_entry(queue, group_index):
     return start, end, items
 
 
-def queue_construction(context, country_id, province, building, *, at_front=False, count=1, authority="player"):
+def queue_construction(context, country_id, province, building, *, at_front=False, count=1):
     """Queue projects in the state's city. With count=None, fill the remaining
     factory slots or queue one project. A core is always a single project."""
-    country = _country(context, country_id, authority)
+    country = _country(context, country_id)
     if error := queries.construction_error(context, country_id, province, building):
         raise ValueError(error)
     province = queries.get_factory_site(context, province)
@@ -67,7 +57,7 @@ def queue_construction(context, country_id, province, building, *, at_front=Fals
         _start, end, _grp = groups[match]
         queue[end:end] = items
         if at_front and match > 0:
-            move_construction_group(context, country_id, match, 0, authority=authority)
+            move_construction_group(context, country_id, match, 0)
     elif at_front:
         pinned = _pinned(queue)
         queue[pinned:pinned] = items
@@ -75,9 +65,9 @@ def queue_construction(context, country_id, province, building, *, at_front=Fals
         queue.extend(items)
 
 
-def move_construction_group(context, country_id, group_index, target_index, *, authority="player"):
+def move_construction_group(context, country_id, group_index, target_index):
     """Move a grouped run of identical state projects to `target_index`."""
-    queue = _country(context, country_id, authority).get("construction", [])
+    queue = _country(context, country_id).get("construction", [])
     _unpinned_entry(queue, group_index)
     groups = [items for _start, _end, items in queries.construction_groups(queue)]
     target = max(_pinned(queue), min(target_index, len(groups) - 1))
@@ -85,9 +75,9 @@ def move_construction_group(context, country_id, group_index, target_index, *, a
     queue[:] = [item for items in groups for item in items]
 
 
-def adjust_construction_group(context, country_id, group_index, delta, *, authority="player"):
+def adjust_construction_group(context, country_id, group_index, delta):
     """Add or remove one queued project at the end of a grouped row."""
-    queue = _country(context, country_id, authority).get("construction", [])
+    queue = _country(context, country_id).get("construction", [])
     start, end, items = _unpinned_entry(queue, group_index)
     if delta > 0:
         head = items[0]
@@ -101,16 +91,16 @@ def adjust_construction_group(context, country_id, group_index, delta, *, author
         queue.pop(end - 1)
 
 
-def cancel_construction_group(context, country_id, group_index, *, authority="player"):
+def cancel_construction_group(context, country_id, group_index):
     """Cancel every project in a grouped row."""
-    queue = _country(context, country_id, authority).get("construction", [])
+    queue = _country(context, country_id).get("construction", [])
     start, end, _items = _unpinned_entry(queue, group_index)
     del queue[start:end]
 
 
-def cancel_state_construction(context, country_id, province, building=None, *, remove_all=False, authority="player"):
+def cancel_state_construction(context, country_id, province, building=None, *, remove_all=False):
     """Remove the last queued `building` in `province`'s state, or all queued projects when `remove_all`."""
-    queue = _country(context, country_id, authority).get("construction", [])
+    queue = _country(context, country_id).get("construction", [])
     site = queries.get_factory_site(context, province) or province
     if site is None:
         return False
@@ -167,9 +157,9 @@ def _start_line(context, country_id, country, line):
     country.setdefault("production", []).append(line)
 
 
-def add_production_line(context, country_id, product, *, authority="player"):
+def add_production_line(context, country_id, product):
     """Start a line with one free military factory, or for ships one free dockyard."""
-    country = _country(context, country_id, authority)
+    country = _country(context, country_id)
     if product not in equipment.available_products(
             queries.get_unit_library(context), country.get("research", {}), context=context):
         raise ValueError("Equipment not researched.")
@@ -177,10 +167,10 @@ def add_production_line(context, country_id, product, *, authority="player"):
                 {"product": product, "factories": 0, "efficiency": c.LINE_START_EFFICIENCY, "progress": 0})
 
 
-def add_conversion_line(context, country_id, ship, *, authority="player"):
+def add_conversion_line(context, country_id, ship):
     """Take an older ship out of the stockpile and start a line rebuilding it as
     the newest available version, with one free dockyard."""
-    country = _country(context, country_id, authority)
+    country = _country(context, country_id)
     target = queries.ship_conversions(context, country).get(ship)
     if target is None:
         raise ValueError("No older ship to convert.")
@@ -189,10 +179,10 @@ def add_conversion_line(context, country_id, ship, *, authority="player"):
     country["stockpile"][ship] -= 1
 
 
-def switch_line_product(context, country_id, index, product, *, authority="player"):
+def switch_line_product(context, country_id, index, product):
     """Make another available version of a line's land equipment; the line drops
     to LINE_SWITCH_EFFICIENCY if it was above it. Ship lines make one ship and end."""
-    country = _country(context, country_id, authority)
+    country = _country(context, country_id)
     line = _entry(country.get("production", []), index)
     library = queries.get_unit_library(context)
     available = equipment.available_products(library, country.get("research", {}), context=context)
@@ -203,10 +193,10 @@ def switch_line_product(context, country_id, index, product, *, authority="playe
     line["efficiency"] = min(line["efficiency"], c.LINE_SWITCH_EFFICIENCY)
 
 
-def set_line_factories(context, country_id, index, factories, *, authority="player"):
+def set_line_factories(context, country_id, index, factories):
     """Gives a line this many military factories, or for ships dockyards, as many as
     are free, up to LINE_MAX_FACTORIES. A line given none is deleted."""
-    country = _country(context, country_id, authority)
+    country = _country(context, country_id)
     line = _entry(country.get("production", []), index)
     if type(factories) is not int:
         raise ValueError("Invalid factory count.")
@@ -218,38 +208,38 @@ def set_line_factories(context, country_id, index, factories, *, authority="play
         _drop_line(country, line)
 
 
-def move_production_line(context, country_id, index, target, *, authority="player"):
+def move_production_line(context, country_id, index, target):
     """Moves a line to this place in the list. Lines first in the list keep
     their factories longest when the country loses some."""
-    lines = _country(context, country_id, authority).get("production", [])
+    lines = _country(context, country_id).get("production", [])
     _entry(lines, index)
     lines.insert(max(0, min(target, len(lines) - 1)), lines.pop(index))
 
 
-def remove_production_line(context, country_id, index, *, authority="player"):
+def remove_production_line(context, country_id, index):
     """Remove a line; a conversion line gives its older ship back to the stockpile."""
-    country = _country(context, country_id, authority)
+    country = _country(context, country_id)
     _drop_line(country, _entry(country.get("production", []), index))
 
 
 # --- Deployment ---
 
-def queue_deployment(context, country_id, province, unit_type, *, authority="player"):
+def queue_deployment(context, country_id, province, unit_type):
     """Start training a unit with an optional deployment area."""
-    country = _country(context, country_id, authority)
+    country = _country(context, country_id)
     province_id = None
     if province is not None:
         site, error = queries.deployment_target(context, country_id, province, unit_type)
         if error:
             raise ValueError(error)
         province_id = site["id"]
-    item = _recruit(context, country_id, country, unit_type, province_id)
+    item = _recruit(context, country_id, unit_type, province_id)
     item["group_id"] = uuid4().hex
     country.setdefault("deployments", []).append(item)
     return item["group_id"]
 
 
-def _recruit(context, country_id, country, unit_type, province_id):
+def _recruit(context, country_id, unit_type, province_id):
     if error := queries.recruitment_error(context, country_id, unit_type):
         raise ValueError(error)
     return {"unit": unit_type, "province": province_id, "training": 0, "manpower": 0, "equipment": {}}
@@ -262,13 +252,13 @@ def _deployment_group(country, key):
     return group
 
 
-def extend_deployment_group(context, country_id, key, *, authority="player"):
-    country = _country(context, country_id, authority)
+def extend_deployment_group(context, country_id, key):
+    country = _country(context, country_id)
     group = _deployment_group(country, key)
     last = group[-1]
     queue = country["deployments"]
     index = next(index for index, queued in enumerate(queue) if queued is last)
-    item = _recruit(context, country_id, country, last["unit"], last["province"])
+    item = _recruit(context, country_id, last["unit"], last["province"])
     if group_id := last.get("group_id"):
         item["group_id"] = group_id
     if army_id := queries.deployment_group_army(group):
@@ -276,8 +266,8 @@ def extend_deployment_group(context, country_id, key, *, authority="player"):
     queue.insert(index + 1, item)
 
 
-def move_deployment_group(context, country_id, key, direction, *, authority="player"):
-    country = _country(context, country_id, authority)
+def move_deployment_group(context, country_id, key, direction):
+    country = _country(context, country_id)
     queue = country.get("deployments", [])
     groups = queries.deployment_groups(queue)
     if key not in groups:
@@ -292,9 +282,9 @@ def move_deployment_group(context, country_id, key, direction, *, authority="pla
         queue[:] = [item for group_key in order for item in groups[group_key]]
 
 
-def set_deployment_site(context, country_id, key, province, *, authority="player"):
+def set_deployment_site(context, country_id, key, province):
     """Change the group's deployment area and release any units that are ready."""
-    country = _country(context, country_id, authority)
+    country = _country(context, country_id)
     group = _deployment_group(country, key)
     new_id = None
     if province is not None:
@@ -308,9 +298,9 @@ def set_deployment_site(context, country_id, key, province, *, authority="player
         deploy_ready_units(context, country_id, group, [])
 
 
-def set_deployment_army(context, country_id, key, army_id, *, authority="player"):
+def set_deployment_army(context, country_id, key, army_id):
     """Set or clear the army or fleet for every queued unit in this group."""
-    country = _country(context, country_id, authority)
+    country = _country(context, country_id)
     group = _deployment_group(country, key)
     if army_id is not None:
         armies = queries.get_deployment_armies(context, country_id, group[0]["unit"])
@@ -356,7 +346,7 @@ def deploy_ready_units(context, country_id, items, counters):
         if army_id := item.get("army_id"):
             arrivals.setdefault(army_id, []).append(unit["unit_id"])
         if country_id == session_for(context).player_country:
-            context.show_feedback(f"DEPLOYED: {queries.get_unit_display_name(unit_type, context=context)}")
+            context.show_feedback(f"DEPLOYED: {unit_type}")
 
     if deployed:
         queue = country["deployments"]
@@ -366,8 +356,8 @@ def deploy_ready_units(context, country_id, items, counters):
                                      context=context)
 
 
-def cancel_deployment(context, country_id, index, *, authority="player"):
-    country = _country(context, country_id, authority)
+def cancel_deployment(context, country_id, index):
+    country = _country(context, country_id)
     queue = country.get("deployments", [])
     _entry(queue, index)
     refund_deployment(country, queue.pop(index))

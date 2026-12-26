@@ -119,8 +119,7 @@ class MapCamera:
             left, right, up, down,
             CAMERA_KEYBOARD_PAN_PIXELS_PER_SECOND * elapsed_seconds)
 
-    def handle_input(self, event, self_map, on_ui, allow_right_drag=False,
-                     pan_buttons=None):
+    def handle_input(self, event, self_map, on_ui, pan_buttons=(2,)):
         pan_keys = self._configured_pan_keys()
         if event.type == pygame.KEYDOWN and event.key in pan_keys.values():
             # Move once immediately; update() continues while the key remains
@@ -142,18 +141,11 @@ class MapCamera:
             self.target_zoom = max(self_map.min_zoom, min(self.target_zoom + zoom_change, max_zoom))
 
         # Pygame mouse_buttons indices: 0=Left, 1=Middle, 2=Right.  The
-        # default preserves the original middle-only gesture; map screens may
-        # supply Mouse Settings' enabled buttons.
+        # default is the middle button only; map screens may supply Mouse
+        # Settings' enabled buttons.
         # Use logical cursor positions rather than event.rel: on high-DPI
         # displays rel can be reported in a different scale from the game
         # surface, which makes a pan feel faster or slower than the drag.
-        if pan_buttons is None:
-            pan_buttons = {2}
-            if allow_right_drag:
-                pan_buttons.add(3)
-        else:
-            pan_buttons = set(pan_buttons)
-
         if event.type == pygame.MOUSEBUTTONDOWN and event.button in pan_buttons:
             self.focus_animation = False
             if event.button == 2 and self._ignore_middle_until_release:
@@ -247,7 +239,7 @@ class MapCamera:
 
         max_y = self_map.world.map_h - ((SCREEN_HEIGHT - self_map.total_ui_h) / (self.zoom * self.tilt_factor))
         
-        # --- NEW: Bottom Squish Logic ---
+        # --- Bottom Squish Logic ---
         if max_y < 0:
             # Map is vertically smaller than the viewport. 
             # Lock it to the bottom to reveal the sky above it.

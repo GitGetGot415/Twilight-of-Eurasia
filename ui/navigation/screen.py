@@ -153,6 +153,10 @@ def dispatch_global_keys(state, event):
         if hasattr(state, "handle_speed_key"):
             state.handle_speed_key(-1)
 
+# Pixels a press on a list moves before it is a drag instead of a click.
+CONTENT_DRAG_THRESHOLD = 6
+
+
 class ScreenLayer:
     """A pseudo-element that defers its drawing to one of its screen's methods.
 
@@ -297,9 +301,9 @@ class Screen(ScrollPaneOwner):
         """The screen's standard list pane."""
         return self.scroll_state("list")
 
-    def is_content_dragging(self, scroll=None):
-        """Whether a content drag (see handle_content_drag) is armed on this pane."""
-        return (scroll or self.scroll).content_drag is not None
+    def is_content_dragging(self):
+        """Whether a content drag (see handle_content_drag) is armed on the main pane."""
+        return self.scroll.content_drag is not None
 
     def cancel_active_drags(self):
         """Releases every pane's scrollbar and content drag mid-gesture.
@@ -377,7 +381,7 @@ class Screen(ScrollPaneOwner):
             if getattr(el, "is_pressed", False):
                 el.is_pressed = False
 
-    def handle_content_drag(self, event, scroll=None, lo=None, hi=None, threshold=6, invert=False, refresh=True):
+    def handle_content_drag(self, event, scroll=None, refresh=True):
         """Lets the user grab a pane's own content and drag it, alongside
         whatever wheel/scrollbar-handle scrolling it already has.
 
@@ -387,12 +391,7 @@ class Screen(ScrollPaneOwner):
         button inside the list still registers normally. Dragging down pulls
         content down. Dragging right pulls horizontal content right.
 
-        `lo`/`hi` bound the resulting value; by default `hi` is 0 and `lo` is
-        the pane's own limit (the usual negative-range convention where the
-        offset is added to a row's position). Pass explicit bounds for screens
-        using a 0..max convention instead -- and if that convention *subtracts*
-        the offset from content's position (as the map HUD panels do), pass
-        `invert=True` so dragging down still pulls content down.
+        The value stays between the pane's own limit and 0.
         Pass `refresh=False` for a screen whose `update()` already repositions
         scrolled elements every frame off the offset alone, so a full
         refresh_ui() rebuild isn't needed on every drag pixel.
@@ -415,14 +414,11 @@ class Screen(ScrollPaneOwner):
         if event.type == pygame.MOUSEMOTION and state is not None:
             origin, armed = state
             if not armed:
-                if abs(event.pos[idx] - origin) < threshold:
+                if abs(event.pos[idx] - origin) < CONTENT_DRAG_THRESHOLD:
                     return False
                 armed = state[1] = True
                 self._cancel_pressed_elements()
-            low = scroll.limit if lo is None else lo
-            high = 0 if hi is None else hi
-            delta = -event.rel[idx] if invert else event.rel[idx]
-            scroll.value = max(low, min(high, scroll.value + delta))
+            scroll.value = max(scroll.limit, min(0, scroll.value + event.rel[idx]))
             if refresh:
                 self.refresh_ui()
             return True
@@ -436,7 +432,7 @@ class Screen(ScrollPaneOwner):
     #                     STANDARD VERTICAL LISTS                      #
     # ---------------------------------------------------------------- #
 
-    def layout_list_rows(self, count, row_h, top, view_h=None, pad=0,
+    def layout_list_rows(self, count, row_h, top, view_h=None,
                          cull_top=100, cull_bottom=None, scroll=None):
         """Sets the scroll limit for a list and yields (index, y) for visible rows.
 
@@ -463,7 +459,7 @@ class Screen(ScrollPaneOwner):
             # of stopping short of the boundary it's drawn against.
             view_h = cull_bottom - top
 
-        scroll.limit = min(0, view_h - (count * row_h) - pad)
+        scroll.limit = min(0, view_h - (count * row_h))
         offset = scroll.value
         scroll.guard = lambda: cull_top <= pygame.mouse.get_pos()[1] < cull_bottom
 
@@ -472,7 +468,7 @@ class Screen(ScrollPaneOwner):
             if y + row_h > cull_top and y < cull_bottom:
                 yield i, y
 
-    def add_list_row(self, element, scroll=None):
+    def add_list_row(self, element):
         """Registers an element built inside a layout_list_rows loop.
 
         Call this after layout_list_rows has published the pane's guard. The
@@ -480,7 +476,7 @@ class Screen(ScrollPaneOwner):
         cropped part does not fire.
         """
         element.is_scrollable = True
-        element.click_guard = (scroll or self.scroll).guard
+        element.click_guard = self.scroll.guard
         self.elements.append(element)
         return element
 
@@ -511,6 +507,10 @@ class Screen(ScrollPaneOwner):
         if text:
             ui_bars.draw_centered_title(surface, text, self.title_y,
                                         self.title_preset, shadow=self.title_shadow)
+
+    @staticmethod
+    def label(surface, text, pos, color=c.UI_TEXT_DIM, preset="small"):
+        surface.blit(fonts.get(preset).render(text, True, color), pos)
 
     def draw_background(self, surface):
         """Fills the screen behind everything else. Override for a custom look
@@ -655,9 +655,9 @@ class MapOverlayScreen(Screen):
         if panel_rect is not None and self.CENTER_PANEL:
             self.panel_rect.center = (c.SCREEN_WIDTH // 2, c.SCREEN_HEIGHT // 2)
 
-    def is_over_ui(self, pos=None):
+    def is_over_ui(self):
         """True when the cursor sits on a panel or the top bar rather than the map."""
-        pos = pos or pygame.mouse.get_pos()
+        pos = pygame.mouse.get_pos()
         rects = (self.panel_rect, self.map_screen.top_bar_rect)
         return any(r and r.collidepoint(pos) for r in rects)
 

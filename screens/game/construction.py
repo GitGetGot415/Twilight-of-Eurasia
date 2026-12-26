@@ -52,19 +52,6 @@ PRIORITY_X = CIVS_X + CIVS_W + 6
 PRIORITY_BTN_SIZE = (24, 22)
 PRIORITY_GAP = 2
 
-_ARROWS = {}
-
-
-def _arrow(up):
-    """A small triangle for the move up/down buttons."""
-    if up not in _ARROWS:
-        image = pygame.Surface((11, 6), pygame.SRCALPHA)
-        points = ((0, 5), (5, 0), (10, 5)) if up else ((0, 0), (5, 5), (10, 0))
-        pygame.draw.polygon(image, c.UI_TEXT_BRIGHT, points)
-        _ARROWS[up] = image
-    return _ARROWS[up]
-
-
 def building_icon(building, size):
     name = {c.CIVILIAN_FACTORY: "Civillian Factory", c.INFRASTRUCTURE: "Hammer",
             c.CORE_PROJECT: "Star"}.get(building, building)
@@ -112,9 +99,7 @@ class ConstructionScreen(MapPlacement, DockedPanelScreen):
         self.placement_item = None
         self.placement_press = None
         self.build_buttons.clear()
-        self.scroll.cancel()
-        self.scroll.value = 0
-        self.scroll.track = self.scroll.handle = None
+        self.scroll.reset()
         self.panel_elements = [self.make_close_button()]
         country = self.map_screen.world.nation_data.get(self.country_id)
         if country is not None:
@@ -204,11 +189,11 @@ class ConstructionScreen(MapPlacement, DockedPanelScreen):
             btn_y = y + (self.queue_row_height - PRIORITY_BTN_SIZE[1]) // 2
             up_btn = HudButton(PRIORITY_X, btn_y, PRIORITY_BTN_SIZE, "",
                                lambda gi=group_index, total=len(groups): self.move_group(gi, -1, total),
-                               image=_arrow(True))
+                               image=ui_elements.move_arrow(True))
             up_btn.disabled = group_index <= pinned
             down_btn = HudButton(PRIORITY_X + PRIORITY_BTN_SIZE[0] + PRIORITY_GAP, btn_y, PRIORITY_BTN_SIZE, "",
                                  lambda gi=group_index, total=len(groups): self.move_group(gi, 1, total),
-                                 image=_arrow(False))
+                                 image=ui_elements.move_arrow(False))
             down_btn.disabled = fixed or group_index >= len(groups) - 1
             cancel_btn = HudButton(PRIORITY_X + 2 * (PRIORITY_BTN_SIZE[0] + PRIORITY_GAP), btn_y, PRIORITY_BTN_SIZE,
                                    "X", lambda gi=group_index: self.apply_construction(
@@ -232,7 +217,7 @@ class ConstructionScreen(MapPlacement, DockedPanelScreen):
             target = group_index + direction
         self.apply_construction(production_actions.move_construction_group, group_index, target)
 
-    def apply_construction(self, action, *args, feedback=None):
+    def apply_construction(self, action, *args):
         session = self.map_screen.session
         if session.world_busy or session.is_saving:
             return False
@@ -244,8 +229,6 @@ class ConstructionScreen(MapPlacement, DockedPanelScreen):
         self.map_screen.invalidate_map_presentation_cache()
         if action is production_actions.move_construction_group and args and args[-1] == 0:
             self.scroll.value = 0
-        if feedback:
-            self.map_screen.show_feedback(feedback)
         self.refresh_ui()
         return True if result is None else result
 

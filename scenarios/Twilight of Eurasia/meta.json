@@ -21,7 +21,7 @@
         "value": "2"
       }
     ],
-    "diplomacy_locked_text": "We can't do this until the Soviet Union collapses"
+    "diplomacy_locked_text": "We can't do this until the Soviet Union collapses."
   },
   "scenario_metadata": {
     "author": "",
@@ -96,12 +96,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Nguza Karl-i-Bond",
       "leader_title": "Leader",
-      "adjective": "Katangan",
-      "at_war_with": [],
-      "armies": [],
       "color": [210, 165, 55],
       "capital": "Lubumbashi"
     },
@@ -116,12 +112,8 @@
         "submarine": 0
       },
       "manpower": 0,
-      "is_playable": false,
-      "at_war_with": [],
       "leader_name": "",
       "leader_title": "",
-      "relations": {},
-      "adjective": "Unclaimed",
       "color": [255, 255, 255]
     },
     "Ocean": {
@@ -135,12 +127,8 @@
         "submarine": 0
       },
       "manpower": 0,
-      "is_playable": false,
-      "at_war_with": [],
       "leader_name": "",
       "leader_title": "",
-      "relations": {},
-      "adjective": "",
       "color": [10, 20, 40]
     },
     "Lakes": {
@@ -154,12 +142,8 @@
         "submarine": 0
       },
       "manpower": 0,
-      "is_playable": false,
-      "at_war_with": [],
       "leader_name": "",
       "leader_title": "",
-      "relations": {},
-      "adjective": "Lakean",
       "color": [10, 20, 40]
     },
     "Albania": {
@@ -173,12 +157,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Ramiz Alia",
       "leader_title": "First Secretary",
-      "adjective": "Albanian",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 0, 64],
       "capital": "Tirana"
     },
@@ -193,12 +173,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Chadli Bendjedid",
       "leader_title": "President",
-      "adjective": "Algerian",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 0, 255],
       "capital": "Algiers"
     },
@@ -213,12 +189,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Jos\u00e9 Eduardo dos Santos",
       "leader_title": "President",
-      "adjective": "Angolan",
-      "at_war_with": [],
-      "armies": [],
       "color": [185, 7, 70],
       "capital": "Luanda"
     },
@@ -233,12 +205,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Carlos Menem",
       "leader_title": "President",
-      "adjective": "Argentine",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 255, 255],
       "capital": "Buenos Aires"
     },
@@ -253,12 +221,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Suren Arutyunyan",
       "leader_title": "First Secretary",
-      "adjective": "Armenian",
-      "at_war_with": [],
-      "armies": [],
       "color": [115, 14, 140],
       "capital": "Yerevan"
     },
@@ -273,12 +237,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Bob Hawke",
       "leader_title": "Prime Minister",
-      "adjective": "Australian",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 128, 0],
       "capital": "Canberra"
     },
@@ -293,12 +253,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Franz Muhri",
       "leader_title": "Chair",
-      "adjective": "Austrian",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 180, 255],
       "capital": "Vienna"
     },
@@ -313,12 +269,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Ayaz Mutalibov",
       "leader_title": "President",
-      "adjective": "Azerbaijanian",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 174, 136],
       "capital": "Baku"
     },
@@ -333,12 +285,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Hussain Muhammad Ershad",
       "leader_title": "President",
-      "adjective": "Bangladeshi",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 150, 0],
       "capital": "Dhaka"
     },
@@ -353,12 +301,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Nikolai Dementey",
       "leader_title": "Chair of the Supreme Soviet",
-      "adjective": "Belarusian",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 255, 64],
       "capital": "Minsk"
     },
@@ -373,12 +317,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Louis Van Geyt",
       "leader_title": "Chair",
-      "adjective": "Belgian",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 255, 0],
       "capital": "Brussels"
     },
@@ -393,12 +333,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "George Cadle Price",
       "leader_title": "Prime Minister",
-      "adjective": "Belizian",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 0, 255],
       "capital": "Belmopan"
     },
@@ -413,12 +349,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Mathieu K\u00e9r\u00e9kou",
       "leader_title": "President",
-      "adjective": "Beninean",
-      "at_war_with": [],
-      "armies": [],
       "color": [100, 200, 0],
       "capital": "Cotonou"
     },
@@ -433,12 +365,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Jigme Singye Wangchuck",
       "leader_title": "King",
-      "adjective": "Bhutanese",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 188, 64],
       "capital": "Thimphu"
     },
@@ -453,12 +381,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Jaime Paz Zamora",
       "leader_title": "President",
-      "adjective": "Bolivian",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 128, 255],
       "capital": "La Paz"
     },
@@ -473,12 +397,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Quett Masire",
       "leader_title": "President",
-      "adjective": "Botswanan",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 255, 255],
       "capital": "Gaborone"
     },
@@ -493,12 +413,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Jos\u00e9 Sarney",
       "leader_title": "President",
-      "adjective": "Brazilian",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 128, 0],
       "capital": "Bras\u00edlia"
     },
@@ -513,12 +429,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Hassanal Bolkiah",
       "leader_title": "Sultan",
-      "adjective": "Bruneian",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 255, 0],
       "capital": "Bandar Seri Begawan"
     },
@@ -533,14 +445,9 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Petar Mladenov",
       "leader_title": "Chair of the State Council",
-      "adjective": "Bulgarian",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 128, 0],
-      "military_access": [],
       "capital": "Sofia"
     },
     "Burkina Faso": {
@@ -554,12 +461,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Blaise Compaor\u00e9",
       "leader_title": "President",
-      "adjective": "Burkina Fasoan",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 200, 0],
       "capital": "Ouagadougou"
     },
@@ -574,12 +477,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Pierre Buyoya",
       "leader_title": "President",
-      "adjective": "Burundian",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 128, 255],
       "capital": "Bujumbura"
     },
@@ -594,12 +493,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Hun Sen",
       "leader_title": "Prime Minister",
-      "adjective": "Cambodian",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 0, 255],
       "capital": "Phnom Penh"
     },
@@ -614,12 +509,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Paul Biya",
       "leader_title": "President",
-      "adjective": "Cameroonian",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 200, 0],
       "capital": "Yaound\u00e9"
     },
@@ -634,12 +525,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Andr\u00e9 Kolingba",
       "leader_title": "President",
-      "adjective": "Central African",
-      "at_war_with": [],
-      "armies": [],
       "color": [100, 200, 0],
       "capital": "Bangui"
     },
@@ -654,12 +541,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Hiss\u00e8ne Habr\u00e9",
       "leader_title": "President",
-      "adjective": "Chadean",
-      "at_war_with": [],
-      "armies": [],
       "color": [150, 100, 200],
       "capital": "N'Djamena"
     },
@@ -674,12 +557,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
-      "adjective": "Chechnyan",
       "leader_name": "Doku Zavgayev",
       "leader_title": "Chair of the Supreme Soviet",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 128, 0],
       "capital": "Grozny"
     },
@@ -694,12 +573,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Augusto Pinochet",
       "leader_title": "President",
-      "adjective": "Chilean",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 64, 64],
       "capital": "Santiago (Chile)"
     },
@@ -714,12 +589,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Virgilio Barco Vargas",
       "leader_title": "President",
-      "adjective": "Colombian",
-      "at_war_with": [],
-      "armies": [],
       "color": [217, 217, 0],
       "puppets": ["Panama Canal District"],
       "capital": "Bogota"
@@ -735,13 +606,9 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Jiang Zemin",
       "leader_title": "General Secretary",
       "portrait_data": "Jiang Zemin.png",
-      "adjective": "Chinese",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 0, 0],
       "generals": {
         "Chi Haotian": {
@@ -1089,12 +956,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "\u00d3scar Arias",
       "leader_title": "President",
-      "adjective": "Costa Rican",
-      "at_war_with": [],
-      "armies": [],
       "color": [43, 149, 255],
       "capital": "San Jos\u00e9"
     },
@@ -1109,12 +972,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Fidel Castro",
       "leader_title": "President",
-      "adjective": "Cuban",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 0, 255],
       "capital": "Havana"
     },
@@ -1129,12 +988,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "George Vassiliou",
       "leader_title": "President",
-      "adjective": "Cyprusian",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 200, 0],
       "capital": "Nicosia"
     },
@@ -1149,12 +1004,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Mobutu Sese Seko",
       "leader_title": "President",
-      "adjective": "Congolese",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 128, 0],
       "capital": "Kinshasa"
     },
@@ -1169,12 +1020,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Ole Sohn",
       "leader_title": "Chair",
-      "adjective": "Danish",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 64, 64],
       "capital": "Copenhagen"
     },
@@ -1189,12 +1036,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Hassan Gouled Aptidon",
       "leader_title": "President",
-      "adjective": "Djiboutian",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 128, 192],
       "capital": "Djibouti"
     },
@@ -1209,12 +1052,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Joaqu\u00edn Balaguer",
       "leader_title": "President",
-      "adjective": "Dominican",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 128, 255],
       "capital": "Santo Domingo"
     },
@@ -1229,12 +1068,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
-      "adjective": "East Timorese",
       "leader_name": "Xanana Gusm\u00e3o",
       "leader_title": "Commander",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 0, 0],
       "capital": "Dili"
     },
@@ -1249,12 +1084,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Rodrigo Borja Cevallos",
       "leader_title": "President",
-      "adjective": "Ecuadorian",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 255, 102],
       "capital": "Quito"
     },
@@ -1269,12 +1100,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Hosni Mubarak",
       "leader_title": "President",
-      "adjective": "Egyptian",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 172, 89],
       "capital": "Cairo"
     },
@@ -1289,12 +1116,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Alfredo Cristiani",
       "leader_title": "President",
-      "adjective": "Salvadoran",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 255, 64],
       "capital": "San Salvador"
     },
@@ -1309,12 +1132,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Teodoro Obiang Nguema Mbasogo",
       "leader_title": "President",
-      "adjective": "Equatorial Guinean",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 255, 0],
       "capital": "Malabo"
     },
@@ -1329,12 +1148,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Isaias Afwerki",
       "leader_title": "Secretary-General",
-      "adjective": "Eritrean",
-      "at_war_with": [],
-      "armies": [],
       "color": [155, 155, 255],
       "capital": "Asmara"
     },
@@ -1349,12 +1164,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Arnold R\u00fc\u00fctel",
       "leader_title": "Chair of the Supreme Council",
-      "adjective": "Estonian",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 128, 255],
       "capital": "Tallinn"
     },
@@ -1369,12 +1180,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Mswati III",
       "leader_title": "King",
-      "adjective": "Eswatinian",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 128, 192],
       "capital": "Mbabane"
     },
@@ -1389,12 +1196,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Mengistu Haile Mariam",
       "leader_title": "President",
-      "adjective": "Ethiopian",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 0, 255],
       "capital": "Addis Ababa"
     },
@@ -1409,12 +1212,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Kamisese Mara",
       "leader_title": "Prime Minister",
-      "adjective": "Fijian",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 255, 255],
       "capital": "Suva"
     },
@@ -1429,12 +1228,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Mauno Koivisto",
       "leader_title": "President",
-      "adjective": "Finnish",
-      "at_war_with": [],
-      "armies": [],
       "color": [159, 255, 255],
       "capital": "Helsinki"
     },
@@ -1449,15 +1244,9 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Georges Marchais",
       "leader_title": "General Secretary",
-      "adjective": "French",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 0, 255],
-      "military_access": [],
-      "war_durations": {},
       "capital": "Paris"
     },
     "Gabon": {
@@ -1471,12 +1260,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Omar Bongo",
       "leader_title": "President",
-      "adjective": "Gabonese",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 0, 255],
       "capital": "Libreville"
     },
@@ -1491,12 +1276,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Givi Gumbaridze",
       "leader_title": "Chair of the Supreme Soviet",
-      "adjective": "Georgian",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 97, 193],
       "capital": "Tbilisi"
     },
@@ -1511,15 +1292,9 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Hans Modrow",
       "leader_title": "Chair of the Council of Ministers",
-      "adjective": "German",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 0, 255],
-      "military_access": [],
-      "war_durations": {},
       "capital": "Berlin"
     },
     "Ghana": {
@@ -1533,12 +1308,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Jerry Rawlings",
       "leader_title": "Chair of the PNDC",
-      "adjective": "Ghanan",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 200, 64],
       "capital": "Accra"
     },
@@ -1553,12 +1324,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Harilaos Florakis",
       "leader_title": "President",
-      "adjective": "Greek",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 255, 255],
       "capital": "Athens"
     },
@@ -1573,12 +1340,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Jonathan Motzfeldt",
       "leader_title": "Premier",
-      "adjective": "Green",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 255, 128],
       "master": "United Kingdom",
       "puppet_type": "Autonomous",
@@ -1595,12 +1358,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Vinicio Cerezo",
       "leader_title": "President",
-      "adjective": "Guatemalan",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 128, 255],
       "capital": "Guatemala City"
     },
@@ -1615,12 +1374,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Lansana Cont\u00e9",
       "leader_title": "President",
-      "adjective": "Guinean",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 128, 192],
       "capital": "Conakry"
     },
@@ -1635,12 +1390,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Jo\u00e3o Bernardo Vieira",
       "leader_title": "President",
-      "adjective": "Guinea-Bissauean",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 128, 0],
       "capital": "Bissau"
     },
@@ -1655,12 +1406,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Desmond Hoyte",
       "leader_title": "President",
-      "adjective": "Guyanan",
-      "at_war_with": [],
-      "armies": [],
       "color": [100, 255, 100],
       "capital": "Georgetown"
     },
@@ -1675,12 +1422,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Ertha Pascal-Trouillot",
       "leader_title": "Provisional President",
-      "adjective": "Haitian",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 128, 192],
       "capital": "Port-au-Prince"
     },
@@ -1695,12 +1438,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Rafael Leonardo Callejas",
       "leader_title": "President",
-      "adjective": "Honduran",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 0, 255],
       "capital": "Tegucigalpa"
     },
@@ -1715,14 +1454,9 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Mikl\u00f3s N\u00e9meth",
       "leader_title": "Prime Minister",
-      "adjective": "Hungarian",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 128, 0],
-      "military_access": [],
       "capital": "Budapest"
     },
     "Iceland": {
@@ -1736,12 +1470,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Steingr\u00edmur Hermannsson",
       "leader_title": "Prime Minister",
-      "adjective": "Ice",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 255, 255],
       "capital": "Reykjav\u00edk"
     },
@@ -1756,12 +1486,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Vishwanath Pratap Singh",
       "leader_title": "Prime Minister",
-      "adjective": "Indian",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 128, 64],
       "capital": "New Delhi"
     },
@@ -1776,12 +1502,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Suharto",
       "leader_title": "President",
-      "adjective": "Indonesian",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 0, 255],
       "capital": "Jakarta"
     },
@@ -1796,12 +1518,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Saddam Hussein",
       "leader_title": "President",
-      "adjective": "Iraqi",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 64, 64],
       "capital": "Baghdad"
     },
@@ -1816,12 +1534,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Charles Haughey",
       "leader_title": "Taoiseach",
-      "adjective": "Irish",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 255, 64],
       "capital": "Dublin",
       "scripted_events": [
@@ -1858,12 +1572,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Yitzhak Shamir",
       "leader_title": "Prime Minister",
-      "adjective": "Israeli",
-      "at_war_with": [],
-      "armies": [],
       "color": [51, 153, 255],
       "capital": "Jerusalem"
     },
@@ -1878,14 +1588,9 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Achille Occhetto",
       "leader_title": "General Secretary",
-      "adjective": "Italian",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 255, 0],
-      "military_access": [],
       "capital": "Rome"
     },
     "Ivory Coast": {
@@ -1899,12 +1604,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "F\u00e9lix Houphou\u00ebt-Boigny",
       "leader_title": "President",
-      "adjective": "Ivorian",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 255, 0],
       "capital": "Yamoussoukro"
     },
@@ -1919,12 +1620,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Michael Manley",
       "leader_title": "Prime Minister",
-      "adjective": "Jamaican",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 128, 64],
       "capital": "Kingston"
     },
@@ -1939,12 +1636,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Hussein bin Talal",
       "leader_title": "King",
-      "adjective": "Jordinian",
-      "at_war_with": [],
-      "armies": [],
       "color": [167, 255, 79],
       "capital": "Amman"
     },
@@ -1959,12 +1652,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Nursultan Nazarbayev",
       "leader_title": "President",
-      "adjective": "Kazakhstanian",
-      "at_war_with": [],
-      "armies": [],
       "color": [100, 200, 255],
       "capital": "Alma-Ata"
     },
@@ -1979,12 +1668,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Daniel arap Moi",
       "leader_title": "President",
-      "adjective": "Kenyan",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 200, 100],
       "capital": "Nairobi"
     },
@@ -1999,12 +1684,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Jaber Al-Ahmad Al-Sabah",
       "leader_title": "Emir",
-      "adjective": "Kuwaiti",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 128, 255],
       "capital": "Kuwait City"
     },
@@ -2019,12 +1700,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Absamat Masaliyev",
       "leader_title": "Chair of the Supreme Soviet",
-      "adjective": "Kyrgyzstanian",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 0, 0],
       "capital": "Frunze"
     },
@@ -2039,12 +1716,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Kaysone Phomvihane",
       "leader_title": "General Secretary",
-      "adjective": "Laotian",
-      "at_war_with": [],
-      "armies": [],
       "color": [200, 60, 60],
       "capital": "Vientiane"
     },
@@ -2059,12 +1732,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Anatolijs Gorbunovs",
       "leader_title": "Chair of the Supreme Council",
-      "adjective": "Latvian",
-      "at_war_with": [],
-      "armies": [],
       "color": [185, 7, 70],
       "capital": "Riga"
     },
@@ -2079,12 +1748,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Elias Hrawi",
       "leader_title": "President",
-      "adjective": "Lebanonese",
-      "at_war_with": [],
-      "armies": [],
       "color": [145, 255, 172],
       "capital": "Beirut"
     },
@@ -2099,12 +1764,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Justin Lekhanya",
       "leader_title": "Chair of the Military Council",
-      "adjective": "Lesothoian",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 255, 192],
       "capital": "Maseru"
     },
@@ -2119,12 +1780,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Samuel Doe",
       "leader_title": "President",
-      "adjective": "Liberian",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 211, 168],
       "capital": "Monrovia"
     },
@@ -2139,12 +1796,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Muammar Gaddafi",
       "leader_title": "Leader of the Revolution",
-      "adjective": "Libyan",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 128, 0],
       "capital": "Tripoli"
     },
@@ -2159,12 +1812,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Vytautas Landsbergis",
       "leader_title": "Chair of the Supreme Council",
-      "adjective": "Lithuanian",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 255, 128],
       "capital": "Vilnius"
     },
@@ -2179,12 +1828,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Ren\u00e9 Urbany",
       "leader_title": "Chair",
-      "adjective": "Luxembourgish",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 128, 192],
       "capital": "Luxembourg City"
     },
@@ -2199,12 +1844,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Didier Ratsiraka",
       "leader_title": "President",
-      "adjective": "Madagascarian",
-      "at_war_with": [],
-      "armies": [],
       "color": [200, 150, 100],
       "capital": "Antananarivo"
     },
@@ -2219,12 +1860,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Hastings Banda",
       "leader_title": "President",
-      "adjective": "Malawian",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 128, 0],
       "capital": "Lilongwe"
     },
@@ -2239,12 +1876,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Mahathir Mohamad",
       "leader_title": "Prime Minister",
-      "adjective": "Malaysian",
-      "at_war_with": [],
-      "armies": [],
       "color": [234, 234, 0],
       "capital": "Kuala Lumpur"
     },
@@ -2259,24 +1892,16 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Moussa Traor\u00e9",
       "leader_title": "President",
-      "adjective": "Malian",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 128, 64],
       "capital": "Bamako"
     },
     "Malta": {
       "name": "Malta",
-      "is_playable": true,
-      "adjective": "Malta",
       "leader_name": "Eddie Fenech Adami",
       "leader_title": "Prime Minister",
       "manpower": 0,
-      "at_war_with": [],
-      "armies": [],
       "color": [228, 196, 80],
       "research": {
         "infantry_type": 1,
@@ -2299,12 +1924,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Maaouya Ould Sid'Ahmed Taya",
       "leader_title": "President",
-      "adjective": "Mauritanian",
-      "at_war_with": [],
-      "armies": [],
       "color": [100, 150, 100],
       "capital": "Nouakchott"
     },
@@ -2319,12 +1940,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Anerood Jugnauth",
       "leader_title": "Prime Minister",
-      "adjective": "Mauritian",
-      "at_war_with": [],
-      "armies": [],
       "color": [74, 185, 152],
       "capital": "Port Louis"
     },
@@ -2339,12 +1956,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Mircea Snegur",
       "leader_title": "Chair of the Supreme Soviet",
-      "adjective": "Moldovan",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 128, 0],
       "capital": "Chi\u0219in\u0103u"
     },
@@ -2359,12 +1972,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Punsalmaagiin Ochirbat",
       "leader_title": "President",
-      "adjective": "Mongolian",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 64, 64],
       "capital": "Ulaanbaatar"
     },
@@ -2379,12 +1988,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Hassan II",
       "leader_title": "King",
-      "adjective": "Moroccan",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 64, 64],
       "capital": "Rabat"
     },
@@ -2399,12 +2004,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Joaquim Chissano",
       "leader_title": "President",
-      "adjective": "Mozambiquian",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 160, 160],
       "capital": "Maputo"
     },
@@ -2419,12 +2020,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Saw Maung",
       "leader_title": "Chair of the State Council",
-      "adjective": "Myanmarian",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 128, 192],
       "capital": "Yangon"
     },
@@ -2439,12 +2036,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Sam Nujoma",
       "leader_title": "President",
-      "adjective": "Namibian",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 128, 192],
       "capital": "Windhoek"
     },
@@ -2459,12 +2052,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Birendra Bir Bikram Shah",
       "leader_title": "King",
-      "adjective": "Nepali",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 0, 0],
       "capital": "Kathmandu"
     },
@@ -2479,12 +2068,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Ina Brouwer",
       "leader_title": "Parliamentary Leader",
-      "adjective": "Dutch",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 128, 0],
       "capital": "Amsterdam"
     },
@@ -2499,12 +2084,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Geoffrey Palmer",
       "leader_title": "Prime Minister",
-      "adjective": "New Zealand",
-      "at_war_with": [],
-      "armies": [],
       "color": [189, 15, 146],
       "capital": "Wellington"
     },
@@ -2519,12 +2100,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Daniel Ortega",
       "leader_title": "President",
-      "adjective": "Nicaraguan",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 64, 128],
       "capital": "Managua"
     },
@@ -2539,12 +2116,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Ali Saibou",
       "leader_title": "President",
-      "adjective": "Nigerian",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 255, 128],
       "capital": "Niamey"
     },
@@ -2559,12 +2132,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Ibrahim Babangida",
       "leader_title": "President",
-      "adjective": "Nigerian",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 128, 0],
       "capital": "Lagos"
     },
@@ -2579,12 +2148,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Jan P. Syse",
       "leader_title": "Prime Minister",
-      "adjective": "Norwegian",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 0, 0],
       "capital": "Oslo"
     },
@@ -2599,12 +2164,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Qaboos bin Said Al Said",
       "leader_title": "Sultan",
-      "adjective": "Omani",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 255, 255],
       "capital": "Muscat"
     },
@@ -2619,12 +2180,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Benazir Bhutto",
       "leader_title": "Prime Minister",
-      "adjective": "Pakistani",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 128, 0],
       "capital": "Islamabad"
     },
@@ -2639,12 +2196,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Yasser Arafat",
       "leader_title": "Chair",
-      "adjective": "Palestinian",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 191, 0],
       "capital": "Jericho"
     },
@@ -2659,12 +2212,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Rabbie Namaliu",
       "leader_title": "Prime Minister",
-      "adjective": "Papua New Guinean",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 64, 64],
       "capital": "Port Moresby"
     },
@@ -2679,12 +2228,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Andr\u00e9s Rodr\u00edguez",
       "leader_title": "President",
-      "adjective": "Paraguayan",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 0, 255],
       "capital": "Asunci\u00f3n"
     },
@@ -2699,12 +2244,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Alan Garc\u00eda",
       "leader_title": "President",
-      "adjective": "Peruvian",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 193, 164],
       "capital": "Lima"
     },
@@ -2719,12 +2260,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Corazon Aquino",
       "leader_title": "President",
-      "adjective": "Filipino",
-      "at_war_with": [],
-      "armies": [],
       "color": [105, 0, 210],
       "capital": "Manila"
     },
@@ -2739,14 +2276,9 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Wojciech Jaruzelski",
       "leader_title": "President",
-      "adjective": "Polish",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 128, 192],
-      "military_access": [],
       "capital": "Warsaw"
     },
     "Portugal": {
@@ -2760,12 +2292,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "\u00c1lvaro Cunhal",
       "leader_title": "General Secretary",
-      "adjective": "Portuguese",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 128, 0],
       "capital": "Lisbon"
     },
@@ -2780,12 +2308,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Rafael Hern\u00e1ndez Col\u00f3n",
       "leader_title": "Governor",
-      "adjective": "Puerto Rican",
-      "at_war_with": [],
-      "armies": [],
       "color": [200, 0, 200],
       "capital": "San Juan (Puerto Rico)"
     },
@@ -2800,12 +2324,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Khalifa bin Hamad Al Thani",
       "leader_title": "Emir",
-      "adjective": "Qatari",
-      "at_war_with": [],
-      "armies": [],
       "color": [183, 0, 91],
       "capital": "Doha"
     },
@@ -2820,12 +2340,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "F. W. de Klerk",
       "leader_title": "State President",
-      "adjective": "South African",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 128, 0],
       "capital": "Pretoria"
     },
@@ -2840,12 +2356,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Denis Sassou Nguesso",
       "leader_title": "President",
-      "adjective": "Congolese",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 255, 128],
       "capital": "Brazzaville"
     },
@@ -2860,14 +2372,9 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Ion Iliescu",
       "leader_title": "President",
-      "adjective": "Romanian",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 255, 0],
-      "military_access": [],
       "capital": "Bucharest"
     },
     "Rwanda": {
@@ -2881,24 +2388,16 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Juv\u00e9nal Habyarimana",
       "leader_title": "President",
-      "adjective": "Rwandan",
-      "at_war_with": [],
-      "armies": [],
       "color": [217, 217, 0],
       "capital": "Kigali"
     },
     "Samoa": {
       "name": "Samoa",
-      "is_playable": true,
-      "adjective": "Samoa",
       "leader_name": "Tofilau Eti Alesana",
       "leader_title": "Prime Minister",
       "manpower": 0,
-      "at_war_with": [],
-      "armies": [],
       "color": [180, 91, 212],
       "research": {
         "infantry_type": 1,
@@ -2912,13 +2411,9 @@
     },
     "Sao Tome and Principe": {
       "name": "Sao Tome and Principe",
-      "is_playable": true,
-      "adjective": "Sao Tome and Principe",
       "leader_name": "Manuel Pinto da Costa",
       "leader_title": "President",
       "manpower": 0,
-      "at_war_with": [],
-      "armies": [],
       "color": [118, 200, 79],
       "research": {
         "infantry_type": 1,
@@ -2941,12 +2436,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Fahd bin Abdulaziz Al Saud",
       "leader_title": "King",
-      "adjective": "Saudi Arabian",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 128, 0],
       "capital": "Riyadh"
     },
@@ -2961,12 +2452,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Abdou Diouf",
       "leader_title": "President",
-      "adjective": "Senegalese",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 191, 0],
       "capital": "Dakar"
     },
@@ -2981,12 +2468,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Joseph Saidu Momoh",
       "leader_title": "President",
-      "adjective": "Sierra Leonean",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 255, 64],
       "capital": "Freetown"
     },
@@ -3001,12 +2484,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Lee Kuan Yew",
       "leader_title": "Prime Minister",
-      "adjective": "Singaporian",
-      "at_war_with": [],
-      "armies": [],
       "color": [246, 91, 148],
       "capital": "Singapore"
     },
@@ -3021,12 +2500,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Solomon Mamaloni",
       "leader_title": "Prime Minister",
-      "adjective": "Solomonian",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 150, 150],
       "capital": "Honiara"
     },
@@ -3041,12 +2516,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Siad Barre",
       "leader_title": "President",
-      "adjective": "Somalian",
-      "at_war_with": [],
-      "armies": [],
       "color": [170, 255, 255],
       "capital": "Mogadishu"
     },
@@ -3061,12 +2532,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
-      "adjective": "Somalilanders",
       "leader_name": "Abdirahman Ahmed Ali Tur",
       "leader_title": "Chair",
-      "at_war_with": [],
-      "armies": [],
       "color": [219, 115, 74],
       "capital": "Hargeisa"
     },
@@ -3081,12 +2548,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Julio Anguita",
       "leader_title": "General Secretary",
-      "adjective": "Spanish",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 255, 0],
       "capital": "Madrid"
     },
@@ -3101,12 +2564,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Ranasinghe Premadasa",
       "leader_title": "President",
-      "adjective": "Sri Lankan",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 64, 64],
       "capital": "Colombo"
     },
@@ -3121,12 +2580,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Omar al-Bashir",
       "leader_title": "Chair of the RCC",
-      "adjective": "Sudanese",
-      "at_war_with": [],
-      "armies": [],
       "color": [247, 199, 9],
       "capital": "Khartoum"
     },
@@ -3141,12 +2596,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "John Garang",
       "leader_title": "Commander-in-Chief",
-      "adjective": "South Sudanese",
-      "at_war_with": [],
-      "armies": [],
       "color": [67, 173, 190],
       "capital": "Juba"
     },
@@ -3161,12 +2612,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Ramsewak Shankar",
       "leader_title": "President",
-      "adjective": "Surinamean",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 200, 0],
       "capital": "Paramaribo"
     },
@@ -3181,12 +2628,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Ingvar Carlsson",
       "leader_title": "Prime Minister",
-      "adjective": "Swedish",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 128, 255],
       "capital": "Stockholm"
     },
@@ -3201,12 +2644,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Arnold Koller",
       "leader_title": "President",
-      "adjective": "Swiss",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 0, 0],
       "capital": "Bern"
     },
@@ -3221,12 +2660,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Hafez al-Assad",
       "leader_title": "President",
-      "adjective": "Syrian",
-      "at_war_with": [],
-      "armies": [],
       "color": [138, 197, 255],
       "capital": "Damascus"
     },
@@ -3241,12 +2676,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Kakhar Mahkamov",
       "leader_title": "President",
-      "adjective": "Tajikistanian",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 128, 64],
       "capital": "Dushanbe"
     },
@@ -3261,12 +2692,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Ali Hassan Mwinyi",
       "leader_title": "President",
-      "adjective": "Tanzanian",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 200, 200],
       "capital": "Dodoma"
     },
@@ -3281,12 +2708,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Chatichai Choonhavan",
       "leader_title": "Prime Minister",
-      "adjective": "Thai",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 206, 183],
       "capital": "Bangkok"
     },
@@ -3301,12 +2724,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Lynden Pindling",
       "leader_title": "Prime Minister",
-      "adjective": "The Bahaman",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 255, 255],
       "capital": "San Andros"
     },
@@ -3321,12 +2740,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Dawda Jawara",
       "leader_title": "President",
-      "adjective": "The Gambian",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 255, 0],
       "capital": "Banjul"
     },
@@ -3341,12 +2756,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Gnassingb\u00e9 Eyad\u00e9ma",
       "leader_title": "President",
-      "adjective": "Togan",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 128, 128],
       "capital": "Lom\u00e9"
     },
@@ -3361,12 +2772,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
-      "adjective": "Trinidad and Tobagoan",
       "leader_name": "A. N. R. Robinson",
       "leader_title": "Prime Minister",
-      "at_war_with": [],
-      "armies": [],
       "color": [175, 8, 80],
       "capital": "Port-of-Spain"
     },
@@ -3381,12 +2788,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Zine El Abidine Ben Ali",
       "leader_title": "President",
-      "adjective": "Tunisian",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 255, 255],
       "capital": "Tunis"
     },
@@ -3401,12 +2804,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Turgut \u00d6zal",
       "leader_title": "President",
-      "adjective": "Turkish",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 128, 0],
       "capital": "Ankara"
     },
@@ -3421,12 +2820,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Saparmurat Niyazov",
       "leader_title": "President",
-      "adjective": "Turkmenistanian",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 128, 64],
       "capital": "Ashgabat"
     },
@@ -3441,12 +2836,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Yoweri Museveni",
       "leader_title": "President",
-      "adjective": "Ugandan",
-      "at_war_with": [],
-      "armies": [],
       "color": [200, 128, 64],
       "capital": "Kampala"
     },
@@ -3461,12 +2852,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Leonid Kravchuk",
       "leader_title": "Chair of the Supreme Soviet",
-      "adjective": "Ukrainian",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 128, 255],
       "capital": "Kyiv"
     },
@@ -3481,12 +2868,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Zayed bin Sultan Al Nahyan",
       "leader_title": "President",
-      "adjective": "Arabic",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 128, 255],
       "capital": "Abu Dhabi"
     },
@@ -3501,15 +2884,10 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "John Major",
       "leader_title": "Prime Minister",
       "portrait_data": "John Major.png",
-      "adjective": "British",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 0, 128],
-      "guarantees": [],
       "puppets": ["Newfoundland", "Greenland"],
       "generals": {
         "John Chapple": {
@@ -3837,12 +3215,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Julio Mar\u00eda Sanguinetti",
       "leader_title": "President",
-      "adjective": "Uruguayan",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 191, 191],
       "capital": "Montevideo"
     },
@@ -3857,12 +3231,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Islam Karimov",
       "leader_title": "President",
-      "adjective": "Uzbekistanian",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 255, 255],
       "capital": "Tashkent"
     },
@@ -3877,12 +3247,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Walter Lini",
       "leader_title": "Prime Minister",
-      "adjective": "Vanuatuan",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 255, 64],
       "capital": "Port Vila"
     },
@@ -3897,12 +3263,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Carlos Andr\u00e9s P\u00e9rez",
       "leader_title": "President",
-      "adjective": "Venezuelan",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 64, 64],
       "capital": "Caracas"
     },
@@ -3917,12 +3279,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Nguy\u1ec5n V\u0103n Linh",
       "leader_title": "General Secretary",
-      "adjective": "Vietnamese",
-      "at_war_with": [],
-      "armies": [],
       "color": [191, 0, 0],
       "capital": "Hanoi"
     },
@@ -3937,12 +3295,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Mohamed Abdelaziz",
       "leader_title": "President",
-      "adjective": "Western Saharan",
-      "at_war_with": [],
-      "armies": [],
       "color": [200, 255, 0],
       "capital": "Ad Dakhla"
     },
@@ -3957,12 +3311,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Ali Abdullah Saleh",
       "leader_title": "President",
-      "adjective": "Yemeni",
-      "at_war_with": [],
-      "armies": [],
       "color": [255, 173, 91],
       "capital": "Sanaa"
     },
@@ -3977,12 +3327,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Janez Drnov\u0161ek",
       "leader_title": "Chair of the Presidency",
-      "adjective": "Yugoslav",
-      "at_war_with": [],
-      "armies": [],
       "color": [128, 128, 255],
       "capital": "Belgrade"
     },
@@ -3997,12 +3343,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Kenneth Kaunda",
       "leader_title": "President",
-      "adjective": "Zambian",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 180, 0],
       "capital": "Lusaka"
     },
@@ -4017,12 +3359,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Robert Mugabe",
       "leader_title": "President",
-      "adjective": "Rhodesian",
-      "at_war_with": [],
-      "armies": [],
       "color": [0, 180, 0],
       "capital": "Harare"
     },
@@ -4037,13 +3375,9 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
-      "at_war_with": [],
       "leader_name": "Mikhail Gorbachev",
       "leader_title": "Chair of the Union Council",
       "portrait_data": "Mikhail Gorbachev.png",
-      "adjective": "Soviet",
-      "armies": [],
       "color": [128, 0, 0],
       "decisions": {
         "categories": {
@@ -4698,7 +4032,7 @@
           "days_remaining": null
         }
       },
-      "diplomacy_locked_text": "We can't do this while our bureaucracy is collapsing",
+      "diplomacy_locked_text": "We can't do this while our bureaucracy is collapsing.",
       "capital": "Moscow"
     },
     "Czechoslovakia": {
@@ -4712,14 +4046,9 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
-      "at_war_with": [],
       "leader_name": "V\u00e1clav Havel",
       "leader_title": "President",
-      "adjective": "Czechoslovak",
-      "armies": [],
       "color": [0, 128, 192],
-      "military_access": [],
       "capital": "Prague"
     },
     "Afghanistan": {
@@ -4733,12 +4062,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
-      "at_war_with": [],
       "leader_name": "Mohammad Najibullah",
       "leader_title": "President",
-      "adjective": "Afghan",
-      "armies": [],
       "color": [128, 128, 192],
       "capital": "Kabul"
     },
@@ -4754,13 +4079,9 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
-      "at_war_with": [],
       "leader_name": "Shigeto Nagano",
       "leader_title": "Chair of the Military Council",
       "portrait_data": "Shigeto Nagano.png",
-      "adjective": "Japanese",
-      "armies": [],
       "decisions": {
         "categories": {
           "op_korea": {
@@ -5314,14 +4635,10 @@
     },
     "Hawaii": {
       "name": "Hawaii",
-      "adjective": "Hawaiian",
       "color": [204, 106, 145],
-      "is_playable": true,
       "manpower": 0,
       "leader_name": "John Waihee III",
       "leader_title": "Governor",
-      "at_war_with": [],
-      "armies": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5334,14 +4651,10 @@
     },
     "Alaska": {
       "name": "Alaska",
-      "adjective": "Alaskan",
       "color": [129, 147, 172],
-      "is_playable": true,
       "manpower": 0,
       "leader_name": "Steve Cowper",
       "leader_title": "Governor",
-      "at_war_with": [],
-      "armies": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5350,7 +4663,6 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "military_access": [],
       "capital": "Juneau"
     },
     "Marshall Islands": {
@@ -5365,12 +4677,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
-      "at_war_with": [],
       "leader_name": "Amata Kabua",
       "leader_title": "President",
-      "adjective": "Marshallian",
-      "armies": [],
       "capital": "Majuro"
     },
     "Korea": {
@@ -5386,12 +4694,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
-      "at_war_with": [],
       "leader_name": "Kim Il Sung",
       "leader_title": "Chair of the State Council",
-      "adjective": "Korean",
-      "armies": [],
       "capital": "Seoul"
     },
     "Bahrain": {
@@ -5406,23 +4710,16 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
-      "at_war_with": [],
-      "adjective": "Bahrainian",
       "leader_name": "Isa bin Salman Al Khalifa",
       "leader_title": "Emir",
-      "armies": [],
       "capital": "Manama"
     },
     "Cabo Verde": {
       "name": "Cabo Verde",
-      "adjective": "Cabo Verdean",
       "color": [40, 104, 202],
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Aristides Pereira",
       "leader_title": "President",
-      "at_war_with": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5431,18 +4728,14 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "armies": [],
       "capital": "Praia"
     },
     "Comoros": {
       "name": "Comoros",
-      "adjective": "Comorian",
       "color": [56, 140, 75],
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Said Mohamed Djohar",
       "leader_title": "President",
-      "at_war_with": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5451,18 +4744,14 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "armies": [],
       "capital": "Moroni"
     },
     "Federated States of Micronesia": {
       "name": "Federated States of Micronesia",
-      "adjective": "Micronesian",
       "color": [117, 178, 230],
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "John R. Haglelgam",
       "leader_title": "President",
-      "at_war_with": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5471,18 +4760,14 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "armies": [],
       "capital": "Palikir"
     },
     "Kiribati": {
       "name": "Kiribati",
-      "adjective": "I-Kiribati",
       "color": [185, 67, 89],
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Ieremia Tabai",
       "leader_title": "President",
-      "at_war_with": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5491,18 +4776,14 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "armies": [],
       "capital": "Eita Village"
     },
     "Nauru": {
       "name": "Nauru",
-      "adjective": "Nauruan",
       "color": [56, 79, 146],
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Bernard Dowiyogo",
       "leader_title": "President",
-      "at_war_with": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5511,7 +4792,6 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "armies": [],
       "capital": "Yaren"
     },
     "Antigua and Barbuda": {
@@ -5526,12 +4806,8 @@
       "name": "Antigua and Barbuda",
       "color": [192, 56, 74],
       "manpower": 0,
-      "is_playable": true,
-      "at_war_with": [],
-      "adjective": "Antiguan and Barbudan",
       "leader_name": "Vere Bird",
       "leader_title": "Prime Minister",
-      "armies": [],
       "capital": "Saint John\u2019s"
     },
     "Grenada": {
@@ -5546,12 +4822,8 @@
       "name": "Grenada",
       "color": [216, 146, 44],
       "manpower": 0,
-      "is_playable": true,
-      "at_war_with": [],
-      "adjective": "Grenadian",
       "leader_name": "Ben Jones",
       "leader_title": "Prime Minister",
-      "armies": [],
       "capital": "Saint George's"
     },
     "Saint Vincent and the Grenadines": {
@@ -5566,24 +4838,16 @@
       "name": "Saint Vincent and the Grenadines",
       "color": [89, 181, 95],
       "manpower": 0,
-      "is_playable": true,
-      "at_war_with": [],
-      "adjective": "Vincentian",
       "leader_name": "James Fitz-Allen Mitchell",
       "leader_title": "Prime Minister",
-      "armies": [],
       "capital": "Kingstown"
     },
     "Hudson Republic": {
       "name": "Hudson Republic",
-      "adjective": "Hudson",
       "color": [24, 107, 170],
-      "is_playable": true,
       "manpower": 0,
       "leader_name": "Mario Cuomo",
       "leader_title": "Governor",
-      "at_war_with": [],
-      "armies": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5592,21 +4856,16 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "military_access": [],
       "flag_data": "Philadelphia.png",
       "capital": "New York"
     },
     "Carolina Federation": {
       "name": "Carolina Federation",
-      "adjective": "Carolinian",
       "color": [62, 128, 200],
-      "is_playable": true,
       "manpower": 0,
       "leader_name": "James G. Martin",
       "leader_title": "Governor",
       "flag_data": "South Carolina.png",
-      "at_war_with": [],
-      "armies": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5619,14 +4878,10 @@
     },
     "Georgia Republic": {
       "name": "Georgia Republic",
-      "adjective": "Georgian",
       "color": [143, 169, 47],
-      "is_playable": true,
       "manpower": 0,
       "leader_name": "Joe Frank Harris",
       "leader_title": "Governor",
-      "at_war_with": [],
-      "armies": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5639,15 +4894,11 @@
     },
     "Haudenosaunee Republic": {
       "name": "Haudenosaunee Republic",
-      "adjective": "Haudenosaunee",
       "color": [181, 82, 153],
-      "is_playable": true,
       "manpower": 0,
       "leader_name": "Leon Shenandoah",
       "leader_title": "Tadodaho",
       "flag_data": "Iroquois Confederacy.png",
-      "at_war_with": [],
-      "armies": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5660,14 +4911,10 @@
     },
     "Sovereign League of Cahokia": {
       "name": "Sovereign League of Cahokia",
-      "adjective": "Cahokian",
       "color": [57, 133, 48],
-      "is_playable": true,
       "manpower": 0,
       "leader_name": "Floyd Leonard",
       "leader_title": "Chief",
-      "at_war_with": [],
-      "armies": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5680,14 +4927,10 @@
     },
     "Iron Confederacy": {
       "name": "Iron Confederacy",
-      "adjective": "Iron Confederacy",
       "color": [172, 111, 66],
-      "is_playable": true,
       "manpower": 0,
       "leader_name": "Roland Crowe",
       "leader_title": "Chief",
-      "at_war_with": [],
-      "armies": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5700,15 +4943,11 @@
     },
     "Pacific Republic": {
       "name": "Pacific Republic",
-      "adjective": "Pacific",
       "color": [24, 123, 123],
-      "is_playable": true,
       "manpower": 0,
       "leader_name": "Booth Gardner",
       "leader_title": "Governor",
       "flag_data": "Pacific States of America.png",
-      "at_war_with": [],
-      "armies": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5717,19 +4956,14 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "military_access": [],
       "capital": "Vancouver"
     },
     "Mexica Federation": {
       "name": "Mexica Federation",
-      "adjective": "Mexica",
       "color": [174, 50, 72],
-      "is_playable": true,
       "manpower": 0,
       "leader_name": "Manuel Camacho Sol\u00eds",
       "leader_title": "Head of Government",
-      "at_war_with": [],
-      "armies": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5743,14 +4977,10 @@
     },
     "Purepecha Republic": {
       "name": "Pur\u00e9pecha Republic",
-      "adjective": "Pur\u00e9pecha",
       "color": [117, 67, 167],
-      "is_playable": true,
       "manpower": 0,
       "leader_name": "Genovevo Figueroa Alcocer",
       "leader_title": "Governor",
-      "at_war_with": [],
-      "armies": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5763,14 +4993,10 @@
     },
     "Oaxaca Confederation": {
       "name": "Oaxaca Confederation",
-      "adjective": "Oaxacan",
       "color": [184, 137, 44],
-      "is_playable": true,
       "manpower": 0,
       "leader_name": "Heladio Ram\u00edrez L\u00f3pez",
       "leader_title": "Governor",
-      "at_war_with": [],
-      "armies": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5783,14 +5009,10 @@
     },
     "Maya Federation": {
       "name": "Maya Federation",
-      "adjective": "Maya",
       "color": [42, 130, 116],
-      "is_playable": true,
       "manpower": 0,
       "leader_name": "Patrocinio Gonz\u00e1lez Garrido",
       "leader_title": "Governor",
-      "at_war_with": [],
-      "armies": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5803,14 +5025,10 @@
     },
     "Midway": {
       "name": "Midway",
-      "adjective": "Midway",
       "color": [75, 151, 170],
-      "is_playable": true,
       "manpower": 0,
       "leader_name": "Daniel Kealoha",
       "leader_title": "Council Chair",
-      "at_war_with": [],
-      "armies": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5824,14 +5042,10 @@
     },
     "Wake Island": {
       "name": "Wake Island",
-      "adjective": "Wake Island",
       "color": [161, 148, 80],
-      "is_playable": true,
       "manpower": 0,
       "leader_name": "Thomas Mercer",
       "leader_title": "Island Administrator",
-      "at_war_with": [],
-      "armies": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5844,14 +5058,10 @@
     },
     "Panama Canal District": {
       "name": "Panama Canal District",
-      "adjective": "Canal District",
       "color": [198, 146, 59],
-      "is_playable": true,
       "manpower": 0,
       "leader_name": "Gilberto Guardia F\u00e1brega",
       "leader_title": "Administrator",
-      "at_war_with": [],
-      "armies": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5862,7 +5072,6 @@
       },
       "master": "Colombia",
       "puppet_type": "Autonomous",
-      "military_access": [],
       "flag_data": "Panama.png",
       "capital": "El Porvenir"
     },
@@ -5877,12 +5086,8 @@
         "submarine": 0
       },
       "manpower": 0,
-      "is_playable": true,
-      "at_war_with": [],
       "leader_name": "\u00c9lie Castor",
       "leader_title": "President of the General Council",
-      "relations": {},
-      "adjective": "Guyane",
       "color": [228, 199, 182],
       "capital": "Cayenne"
     },
@@ -5897,25 +5102,17 @@
         "submarine": 0
       },
       "manpower": 0,
-      "is_playable": true,
-      "at_war_with": [],
       "leader_name": "Bernard Grasset",
       "leader_title": "High Commissioner",
-      "relations": {},
-      "adjective": "New Caledonia",
       "color": [214, 92, 74],
       "capital": "Noum\u00e9a"
     },
     "Persia": {
       "name": "Persia",
-      "adjective": "Persian",
       "color": [43, 157, 97],
-      "is_playable": true,
       "manpower": 0,
       "leader_name": "Dariush Forouhar",
       "leader_title": "Chair of the Independence Council",
-      "at_war_with": [],
-      "armies": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -5937,12 +5134,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Gaiashkibos",
       "leader_title": "Council Chair",
-      "adjective": "Anishinaabe",
-      "at_war_with": [],
-      "armies": [],
       "color": [67, 157, 174],
       "capital": "Sault Ste. Marie"
     },
@@ -5957,12 +5150,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Kenneth Saupitty",
       "leader_title": "Chair",
-      "adjective": "Comanche",
-      "at_war_with": [],
-      "armies": [],
       "color": [176, 70, 48],
       "flag_data": "New Mexico.png",
       "capital": "Lubbock"
@@ -5978,13 +5167,9 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Bill Clements",
       "leader_title": "Governor",
       "flag_data": "Texas.png",
-      "adjective": "Tejano",
-      "at_war_with": [],
-      "armies": [],
       "color": [188, 146, 54],
       "capital": "Houston"
     },
@@ -5999,25 +5184,17 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Jorge Trevi\u00f1o Mart\u00ednez",
       "leader_title": "Governor",
-      "adjective": "R\u00edo Bravan",
-      "at_war_with": [],
-      "armies": [],
       "color": [74, 145, 165],
       "capital": "Monterrey"
     },
     "Quebec": {
       "name": "Quebec",
-      "adjective": "Quebecoise",
       "color": [0, 255, 255],
-      "is_playable": true,
       "manpower": 0,
       "leader_name": "Robert Bourassa",
       "leader_title": "Premier",
-      "at_war_with": [],
-      "armies": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -6026,7 +5203,6 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "military_access": [],
       "capital": "Qu\u00e9bec",
       "scripted_events": [
         {
@@ -6062,14 +5238,9 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Claude Wathey",
       "leader_title": "Island Council Leader",
-      "adjective": "Sint Maarten",
-      "at_war_with": [],
-      "armies": [],
       "color": [182, 184, 123],
-      "guarantees": [],
       "puppets": [],
       "capital": "Sint Maarten"
     },
@@ -6084,12 +5255,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Valentin Fyodorov",
       "leader_title": "Chair of the Executive Committee",
-      "adjective": "Sakhalin",
-      "at_war_with": [],
-      "armies": [],
       "color": [133, 130, 205],
       "capital": "Yuzhno-Sakhalinsk"
     },
@@ -6104,12 +5271,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Vladimir Biryukov",
       "leader_title": "Chair of the Executive Committee",
-      "adjective": "Kamchatka",
-      "at_war_with": [],
-      "armies": [],
       "color": [194, 118, 58],
       "capital": "Petropavlovsk-Kamchatsky"
     },
@@ -6124,12 +5287,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Vladimir Kuznetsov",
       "leader_title": "Chair of the Executive Committee",
-      "adjective": "Zakytaishchyna",
-      "at_war_with": [],
-      "armies": [],
       "color": [193, 52, 56],
       "capital": "Vladivostok"
     },
@@ -6144,12 +5303,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Alexander Bogdanov",
       "leader_title": "First Secretary",
-      "adjective": "Magadan",
-      "at_war_with": [],
-      "armies": [],
       "color": [152, 51, 96],
       "capital": "Magadan"
     },
@@ -6164,12 +5319,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Grigoriy Shirshin",
       "leader_title": "First Secretary",
-      "adjective": "Tannu Tuva",
-      "at_war_with": [],
-      "armies": [],
       "color": [141, 173, 123],
       "capital": "Kyzyl"
     },
@@ -6184,12 +5335,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Leonid Potapov",
       "leader_title": "First Secretary",
-      "adjective": "Buryatia",
-      "at_war_with": [],
-      "armies": [],
       "color": [171, 139, 229],
       "capital": "Ulan-Ude"
     },
@@ -6204,12 +5351,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Yuri Nozhikov",
       "leader_title": "Chair of the Executive Committee",
-      "adjective": "Irkutsk",
-      "at_war_with": [],
-      "armies": [],
       "color": [153, 83, 64],
       "capital": "Irkutsk"
     },
@@ -6224,12 +5367,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Magomedali Magomedov",
       "leader_title": "Chair of the Supreme Soviet",
-      "adjective": "Dagestan",
-      "at_war_with": [],
-      "armies": [],
       "color": [103, 156, 147],
       "capital": "Makhachkala"
     },
@@ -6244,13 +5383,9 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Viktor Yermakov",
       "leader_title": "District Commander",
       "flag_data": "Arkhangelsk.png",
-      "adjective": "Leningrad",
-      "at_war_with": [],
-      "armies": [],
       "color": [70, 110, 160],
       "generals": {
         "Viktor Yermakov": {
@@ -6345,13 +5480,9 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Valentin Varennikov",
       "leader_title": "District Commander",
       "flag_data": "Caucasus.png",
-      "adjective": "North Caucasian",
-      "at_war_with": [],
-      "armies": [],
       "color": [200, 150, 40],
       "generals": {
         "Valentin Varennikov": {
@@ -6446,13 +5577,9 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Boris Gromov",
       "leader_title": "District Commander",
       "flag_data": "Volgograd.png",
-      "adjective": "Volga",
-      "at_war_with": [],
-      "armies": [],
       "color": [120, 90, 170],
       "generals": {
         "Boris Gromov": {
@@ -6547,12 +5674,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Mintimer Shaimiev",
       "leader_title": "Chair of the Supreme Soviet",
-      "adjective": "Idel-Ural",
-      "at_war_with": [],
-      "armies": [],
       "color": [40, 150, 120],
       "scripted_events": [
         {
@@ -6625,12 +5748,8 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Eduard Rossel",
       "leader_title": "Chair of the Executive Committee",
-      "adjective": "Ural",
-      "at_war_with": [],
-      "armies": [],
       "color": [90, 90, 90],
       "scripted_events": [
         {
@@ -6703,13 +5822,9 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Alexander Lebed",
       "leader_title": "District Commander",
       "flag_data": "Siberia.png",
-      "adjective": "Siberian",
-      "at_war_with": [],
-      "armies": [],
       "color": [220, 220, 220],
       "generals": {
         "Alexander Lebed": {
@@ -6795,14 +5910,10 @@
     },
     "Virginia": {
       "name": "Commonwealth of Virginia",
-      "adjective": "Virginian",
       "color": [125, 78, 149],
-      "is_playable": true,
       "manpower": 0,
       "leader_name": "Douglas Wilder",
       "leader_title": "Governor",
-      "at_war_with": [],
-      "armies": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -6815,14 +5926,10 @@
     },
     "Florida": {
       "name": "Florida Republic",
-      "adjective": "Floridian",
       "color": [219, 128, 54],
-      "is_playable": true,
       "manpower": 0,
       "leader_name": "Bob Martinez",
       "leader_title": "Governor",
-      "at_war_with": [],
-      "armies": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -6831,19 +5938,14 @@
         "destroyer": 1,
         "submarine": 1
       },
-      "military_access": [],
       "capital": "Tallahassee"
     },
     "California": {
       "name": "California Republic",
-      "adjective": "Californian",
       "color": [210, 156, 58],
-      "is_playable": true,
       "manpower": 0,
       "leader_name": "George Deukmejian",
       "leader_title": "Governor",
-      "at_war_with": [],
-      "armies": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -6865,25 +5967,17 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Buddy Roemer",
       "leader_title": "Governor",
-      "adjective": "Louisianan",
-      "at_war_with": [],
-      "armies": [],
       "color": [58, 118, 182],
       "capital": "New Orleans"
     },
     "New England": {
       "name": "Republic of New England",
-      "adjective": "New English",
       "color": [43, 148, 95],
-      "is_playable": true,
       "manpower": 0,
       "leader_name": "Michael Dukakis",
       "leader_title": "Governor",
-      "at_war_with": [],
-      "armies": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -6905,25 +5999,17 @@
         "submarine": 1
       },
       "manpower": 0,
-      "is_playable": true,
       "leader_name": "Rodolfo F\u00e9lix Vald\u00e9s",
       "leader_title": "Governor",
-      "adjective": "Sonoran",
-      "at_war_with": [],
-      "armies": [],
       "color": [109, 164, 131],
       "capital": "Hermosillo"
     },
     "Newfoundland": {
       "name": "Newfoundland",
-      "adjective": "Newfoundland",
       "color": [24, 150, 149],
-      "is_playable": true,
       "manpower": 0,
       "leader_name": "John Buchanan",
       "leader_title": "Premier",
-      "at_war_with": [],
-      "armies": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,
@@ -6938,14 +6024,10 @@
     },
     "Yucatan": {
       "name": "Yucatan League",
-      "adjective": "Yucatecan",
       "color": [57, 142, 86],
-      "is_playable": true,
       "manpower": 0,
       "leader_name": "V\u00edctor Manzanilla Schaffer",
       "leader_title": "Governor",
-      "at_war_with": [],
-      "armies": [],
       "research": {
         "infantry_type": 1,
         "armored_car": 1,

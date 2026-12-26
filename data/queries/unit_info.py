@@ -1,8 +1,6 @@
 """What a unit type is: names, groups, research requirements, and tiers."""
 
 from bisect import bisect_left
-import data.constants as c
-import re
 import sys
 from data.state_access import world_for
 from data.runtime_rules import ActiveLibrary, for_world
@@ -18,73 +16,19 @@ def invalidate_unit_metadata():
         symbols.clear_caches()
 
 
-def get_unit_research_year(tech_key, player_research, tech_tree):
-    """Return the highest equipment year unlocked on a research track."""
-    lvl = player_research.get(tech_key, 0)
-    if lvl <= 0:
-        return None
-    years = tech_tree.get(tech_key, {}).get("years", [c.START_YEAR])
-    return years[max(0, min(lvl - 1, len(years) - 1))]
-
-
 def is_warship(unit_type, *, context=None):
     """Returns True if the unit is a combat naval vessel."""
     return is_naval_unit(unit_type, context=context) and not unit_type.startswith("Convoy")
 
 
-# Metadata objects that passed validation, by id. Holding each object keeps its id
-# from being reused. Clearing at the limit releases the copies of rebuilt worlds.
-_VALIDATED_METADATA = {}
-_VALIDATED_METADATA_LIMIT = 20_000
-
-
 def get_unit_metadata(unit_name, unit_library=None, *, context=None):
-    """Read a unit's validated identity metadata. A convoy has fixed metadata.
-
-    Each metadata object is validated once. This function has very many callers per day.
-    """
+    """Read a unit's identity metadata. A convoy has fixed metadata."""
     library = queries.get_unit_library(context) if unit_library is None else unit_library
-    stats = library.get(unit_name, {})
-    metadata = stats.get("metadata")
-    if metadata is not None and _VALIDATED_METADATA.get(id(metadata)) is metadata:
-        return metadata
-    if "metadata" not in stats:
-        if unit_name.startswith("Convoy"):
-            return {
-                "family": unit_name,
-                "tier_order": 0,
-                "research": {"tech": "infantry_type", "level": 0},
-                "requirements": [],
-                "recruitment": {"coastal": True},
-            }
-        raise ValueError(f"Unit {unit_name}: missing metadata.")
-    if not isinstance(metadata, dict):
-        raise ValueError(f"Unit {unit_name}: metadata must be an object.")
-    if not isinstance(metadata.get("family"), str) or not metadata["family"]:
-        raise ValueError(f"Unit {unit_name}: metadata.family must be a nonempty string.")
-    tier = metadata.get("tier_order")
-    if isinstance(tier, bool) or not isinstance(tier, int) or tier < 0:
-        raise ValueError(f"Unit {unit_name}: metadata.tier_order must be a nonnegative integer.")
-    research = metadata.get("research")
-    requirements = metadata.get("requirements")
-    recruitment = metadata.get("recruitment")
-    if not isinstance(research, dict) or not isinstance(requirements, list):
-        raise ValueError(f"Unit {unit_name}: define metadata.research and metadata.requirements.")
-    for requirement in [research] + requirements:
-        if not isinstance(requirement, dict) or not isinstance(requirement.get("tech"), str):
-            raise ValueError(f"Unit {unit_name}: each research requirement needs a tech key.")
-        keys = set(requirement) & {"level", "year", "minimum_year"}
-        if len(keys) != 1:
-            raise ValueError(f"Unit {unit_name}: each requirement needs one level, year, or minimum_year.")
-        value = requirement[next(iter(keys))]
-        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-            raise ValueError(f"Unit {unit_name}: requirement values must be nonnegative integers.")
-    if not isinstance(recruitment, dict) or not isinstance(recruitment.get("coastal"), bool):
-        raise ValueError(f"Unit {unit_name}: metadata.recruitment.coastal must be boolean.")
-    if len(_VALIDATED_METADATA) >= _VALIDATED_METADATA_LIMIT:
-        _VALIDATED_METADATA.clear()
-    _VALIDATED_METADATA[id(metadata)] = metadata
-    return metadata
+    if unit_name in library:
+        return library[unit_name]["metadata"]
+    if unit_name.startswith("Convoy"):
+        return {"family": unit_name, "tier_order": 0, "research": {"tech": "infantry_type", "level": 0}}
+    raise ValueError(f"Unknown unit type: {unit_name}.")
 
 
 def get_base_unit_name(unit_name, unit_library=None, *, context=None):
@@ -92,136 +36,39 @@ def get_base_unit_name(unit_name, unit_library=None, *, context=None):
     return queries.get_unit_metadata(unit_name, unit_library, context=context)["family"]
 
 
-# Word-for-word shorthand used by get_condensed_unit_name for tightly spaced
-# displays such as the deployment queue and garrison rosters.
-# "Type" is dropped outright since it's a redundant
-# connector word before the year/tier (e.g. "Infantry Type 1940" -> "Inf 1940").
+# Shorthand used by get_condensed_unit_name for tightly spaced displays such as the
+# deployment queue and garrison rosters. "Type" is dropped outright since it's a redundant
+# connector word before the year (e.g. "Infantry Type 1990" -> "Inf 1990").
 CONDENSED_UNIT_NAME_WORDS = {
     "Type": "",
     "Motorized": "Mot",
     "Infantry": "Inf",
-    "Breech-Loading": "Breech",
-    "Metallic-Cartridge": "Cartridge",
-    "Magazine-Rifle": "Mag-Rifle",
-    "Smokeless-Rifle": "Smokeless",
-    "Supported": "Supp",
-    "Squad-Automatic": "Squad-Auto",
-    "Semi-Automatic": "Semi-Auto",
-    "Battle-Rifle": "Battle",
-    "Assault-Rifle": "Assault",
-    "Drone-Integrated": "Drone",
-    "Sensor-Integrated": "Sensor",
-    "Support-Weapon": "Support",
-    "Self-Loading": "Self-Load",
-    "Radio-Equipped": "Radio",
-    "Drone-Supported": "Drone",
-    "Indirect-Fire": "Indirect",
-    "Radio-Coordinated": "Radio",
-    "Advanced-Ammunition": "Adv Ammo",
-    "Computer-Assisted": "Computer",
-    "Fire-Control": "FC",
-    "Precision-Guided": "Guided",
-    "Sensor-Linked": "Sensor",
-    "Automated": "Auto",
-    "Mounted": "Mtd",
     "Armored": "Armd",
-    "Artillery": "Arty",
-    "Cavalry": "Cav",
-    "Medium": "Med",
-    "Heavy": "Hvy",
     "Light": "Lt",
     "Tank": "Tnk",
-    "Super": "Sup",
-    "Aircraft": "Acft",
-    "Carrier": "Carr",
     "Destroyer": "Dstr",
     "Submarine": "Sub",
-    "Pre-Dreadnought": "Pre-Dread",
-    "Dreadnought": "Dread",
-    "Railroad": "RR",
-    "Landkreuzer": "LK",
-    "P.1000": "",
-    "P.1500": "",
 }
 
 
-# Multi-word unit-class names collapsed to a single acronym, checked before the
-# per-word substitution above. A per-word map can't express these cleanly:
-# "Infantry"/"Tank" already have their own one-word shorthand used by several
-# *other* families (Infantry Type, Medium/Heavy/Light Tank, ...), so remapping
-# either word on its own would wrongly shorten those too. Keyed by the exact
-# leading class name (i.e. get_base_unit_name's output), matched as a whole.
+# Families shortened to an acronym, before the per-word substitution above.
 CONDENSED_UNIT_NAME_PHRASES = {
     "Infantry Fighting Vehicle": "IFV",
     "Main Battle Tank": "MBT",
 }
 
 
-def _condense_words(name, word_map):
-    """Word-for-word substitution behind get_condensed_unit_name: splits on spaces,
-    swaps any word found in word_map, and drops words mapped to "" (connector words like "Type")."""
-    words = [word_map.get(w, w) for w in name.split(" ")]
-    return " ".join(w for w in words if w)
-
-
-def get_unit_display_name(unit_name, unit_library=None, *, context=None):
-    """Read the cached unit label while retaining its canonical identifier for actions."""
-    library = queries.get_unit_library(context) if unit_library is None else unit_library
-    if unit_name in library:
-        return queries.get_unit_metadata(unit_name, library, context=context).get("display_name", unit_name)
-    prefix = "Convoy ("
-    if unit_name.startswith(prefix) and unit_name.endswith(")"):
-        return prefix + get_unit_display_name(unit_name[len(prefix):-1], library, context=context) + ")"
-    return unit_name
-
-
-def get_condensed_unit_name(unit_name, unit_library=None, *, context=None):
-    """Shortens a unit name via CONDENSED_UNIT_NAME_WORDS for space-constrained
-    displays (deployment queue, production unit list, garrison rosters). e.g. 'Motorized
-    Infantry Type 1990' -> 'Mot Inf 1990', 'Medium Tank III' -> 'Med Tank III'.
+def get_condensed_unit_name(unit_name):
+    """Shortens a unit name for space-constrained displays (deployment queue, production
+    unit list, garrison rosters), e.g. 'Motorized Infantry Type 1990' -> 'Mot Inf 1990'.
     Everywhere else should keep showing the full name."""
-    # Convoys wrap the carried unit's name in parens (e.g.
-    # "Convoy (Infantry Type 1940)"); condense the inner name and keep the
-    # wrapper, rather than leaving it untouched because the parens break the
-    # plain word-for-word lookup below.
-    unit_name = get_unit_display_name(unit_name, unit_library, context=context)
-    convoy_match = re.match(r'^Convoy \((.+)\)$', unit_name)
-    if convoy_match:
-        return f"Convoy ({get_condensed_unit_name(convoy_match.group(1), unit_library, context=context)})"
-
+    # A convoy wraps the carried unit's name in parens: "Convoy (Infantry Type 1990)".
+    if unit_name.startswith("Convoy (") and unit_name.endswith(")"):
+        return f"Convoy ({get_condensed_unit_name(unit_name[len('Convoy ('):-1])})"
     for phrase, short in CONDENSED_UNIT_NAME_PHRASES.items():
-        if unit_name == phrase or unit_name.startswith(phrase + " "):
-            unit_name = short + unit_name[len(phrase):]
-            break
-
-    return _condense_words(unit_name, CONDENSED_UNIT_NAME_WORDS)
-
-
-def get_base_item_name(name, *, context=None):
-    """Collapses a unit OR building name down to the family the scenario settings key off
-    (for example the disabled-content lists).
-
-    Unlike get_base_unit_name this also folds the tier separators away, so
-    "Infantry Type 1936" and "Artillery II" both come back as "Infantry" and
-    "Artillery". The trailing-numeral test runs through roman_to_int rather than a
-    hardcoded numeral list, so it keeps working past whatever tier someone adds.
-    """
-    library = queries.get_unit_library(context)
-    if name in library:
-        metadata = queries.get_unit_metadata(name, library, context=context)
-        return metadata.get("settings_family", metadata["family"])
-    return base_item_name_from_text(name)
-
-
-def base_item_name_from_text(name):
-    """Read the settings family from the name alone, as games before unit metadata did."""
-    if " Type " in name: return name.split(" Type ")[0]
-    if " Lvl " in name: return name.split(" Lvl ")[0]
-
-    parts = name.split(" ")
-    if len(parts) > 1 and re.fullmatch(r'[IVXLCDM]+', parts[-1]) and roman_to_int(parts[-1]) > 0:
-        return " ".join(parts[:-1])
-    return name
+        unit_name = unit_name.replace(phrase, short)
+    words = [CONDENSED_UNIT_NAME_WORDS.get(word, word) for word in unit_name.split(" ")]
+    return " ".join(word for word in words if word)
 
 
 # Production/research columns a unit family belongs to, in the order the UI shows them.
@@ -240,64 +87,20 @@ UNIT_GROUP_NAVY = "Navy"
 UNIT_GROUPS = (UNIT_GROUP_INFANTRY, UNIT_GROUP_ARMORED, UNIT_GROUP_TANKS, UNIT_GROUP_NAVY)
 
 
-def classify_unit_group(base_name, stats):
-    """Sorts a unit family into its production category.
-
-    One rule for the production list, the custom-production picker and anything
-    added later, so a unit can never land in different columns in two screens.
-    """
-    metadata = stats.get("metadata")
-    if isinstance(metadata, dict):
-        return stats.get("production_group") or metadata.get("production_group", UNIT_GROUP_INFANTRY)
-    return UNIT_GROUP_INFANTRY
-
-
 def get_formatted_division_name(unit_type, *, context=None):
-    """Standardizes parsing unit names into division categories while preserving case."""
-    # Use regex to strip out " type" case-insensitively, without lowercasing the entire string
-    base_name = re.sub(r'(?i)\s+type', '', get_base_unit_name(unit_type, context=context))
-    
-    # Use a lowercase check for the logic, but append to the preserved case string
-    check_name = base_name.lower()
-    if "division" not in check_name and not is_naval_unit(unit_type, context=context) and "convoy" not in check_name:
-        base_name += " Division"
-        
-    return base_name
-
-
-def roman_to_int(s):
-    """Converts a roman numeral string to an integer.
-
-    Reads its symbol table from constants, so it understands exactly the
-    numerals _gen_roman can produce. It used to carry its own {I, V, X} and
-    score everything else as zero, which disagreed with both the generator and
-    with get_base_item_name's [IVXLCDM]+ regex above.
-    """
-    if not s: return 0
-    rom_val = c.ROMAN_LETTER_VALUES
-    res, i = 0, 0
-    while i < len(s):
-        s1 = rom_val.get(s[i], 0)
-        if i + 1 < len(s):
-            s2 = rom_val.get(s[i+1], 0)
-            if s1 >= s2: res += s1; i += 1
-            else: res += s2 - s1; i += 2
-        else: res += s1; i += 1
-    return res
-
-
-def _unit_research_pair(requirement, *, context=None):
-    tech = requirement["tech"]
-    if "year" in requirement:
-        years = queries.get_tech_tree(context).get(tech, {}).get("years", [])
-        year = requirement["year"]
-        return tech, bisect_left(years, year) + 1
-    return tech, requirement.get("level", 1)
+    """A unit's name without its year, plus "Division" for land units."""
+    base_name = get_base_unit_name(unit_type, context=context).replace(" Type", "")
+    return base_name if is_naval_unit(unit_type, context=context) else f"{base_name} Division"
 
 
 def get_unit_research_requirement(unit_name, unit_library=None, *, context=None):
-    """Return the unit's primary research pair."""
-    return _unit_research_pair(queries.get_unit_metadata(unit_name, unit_library, context=context)["research"], context=context)
+    """The (tech, level) that unlocks a unit."""
+    research = queries.get_unit_metadata(unit_name, unit_library, context=context)["research"]
+    tech = research["tech"]
+    if "level" in research:
+        return tech, research["level"]
+    years = queries.get_tech_tree(context).get(tech, {}).get("years", [])
+    return tech, bisect_left(years, research["year"]) + 1
 
 
 def get_unit_icon_name(unit_name, unit_library=None, *, context=None):
@@ -309,30 +112,9 @@ def get_unit_icon_name(unit_name, unit_library=None, *, context=None):
     tech, level = get_unit_research_requirement(unit_name, unit_library, context=context)
     info = queries.get_tech_tree(context).get(tech, {})
     name = info.get("display_name") or tech.replace("_", " ").title()
-    if get_base_unit_name(unit_name, unit_library, context=context) not in (name, f"{name} Type"):
+    if get_base_unit_name(unit_name, unit_library, context=context) != name:
         return unit_name
     return info.get("level_icons", {}).get(str(level), unit_name)
-
-
-def get_unit_requirements(unit_name, unit_library=None, *, context=None):
-    """Return explicit compound requirements for one unit."""
-    return {"all": queries.get_unit_metadata(unit_name, unit_library, context=context)["requirements"]}
-
-
-def unit_requirement_is_met(requirement, player_research, *, context=None):
-    """Evaluate a parsed rule; shared by exact-tier UI checks and AI indexes."""
-    for item in requirement["all"]:
-        tech = item["tech"]
-        if "minimum_year" in item:
-            year = get_unit_research_year(tech, player_research, queries.get_tech_tree(context))
-            minimum = item["minimum_year"]
-            if minimum is None or year is None or year < minimum:
-                return False
-        else:
-            tech, level = _unit_research_pair(item, context=context)
-            if player_research.get(tech, 0) < level:
-                return False
-    return True
 
 
 def is_unit_unlocked(unit_name, player_research, unit_library=None, *, context=None):
@@ -340,7 +122,8 @@ def is_unit_unlocked(unit_name, player_research, unit_library=None, *, context=N
     independent of whether it's the group's currently-highest tier (see Custom production)."""
     if context is None and isinstance(unit_library, ActiveLibrary):
         context = unit_library
-    return unit_requirement_is_met(queries.get_unit_requirements(unit_name, unit_library, context=context), player_research, context=context)
+    tech, level = get_unit_research_requirement(unit_name, unit_library, context=context)
+    return player_research.get(tech, 0) >= level
 
 
 def get_unit_tier(unit_name, unit_library=None, *, context=None):
@@ -351,8 +134,8 @@ def get_unit_tier(unit_name, unit_library=None, *, context=None):
 _UNIT_RESEARCH_INDEX_CACHE = None
 
 
-def get_unit_research_index(unit_library, *, context=None):
-    """Families with tiers and canonical unlock rules, parsed once per schema.
+def get_unit_research_index(unit_library):
+    """Families with their tiers and each tier's (tech, level) requirement, built once per schema.
 
     The library's names and the rules' contents detect in-place
     changes, not just replacement dictionaries. Retain the library itself to
@@ -361,8 +144,7 @@ def get_unit_research_index(unit_library, *, context=None):
     This is transient derived state and never enters a save or snapshot.
     """
     global _UNIT_RESEARCH_INDEX_CACHE
-    if context is None and isinstance(unit_library, ActiveLibrary):
-        context = unit_library
+    context = unit_library if isinstance(unit_library, ActiveLibrary) else None
     schema = (
         tuple((name, repr(stats.get("metadata"))) for name, stats in unit_library.items()),
         tuple((key, tuple(info.get("years", ()))) for key, info in queries.get_tech_tree(context).items()),
@@ -375,7 +157,8 @@ def get_unit_research_index(unit_library, *, context=None):
     families = {}
     for name in unit_library:
         families.setdefault(get_base_unit_name(name, unit_library, context=context), []).append(
-            (name, get_unit_tier(name, unit_library, context=context), queries.get_unit_requirements(name, unit_library, context=context)))
+            (name, get_unit_tier(name, unit_library, context=context),
+             get_unit_research_requirement(name, unit_library, context=context)))
     index = tuple(
         (base, tuple(sorted(tiers, key=lambda tier: tier[1], reverse=True)))
         for base, tiers in families.items()
@@ -408,7 +191,7 @@ def unit_display_domain(unit, *, context=None):
 
 
 def get_grouped_units(unit_library, by_family=True, unit_filter=None, *, context=None):
-    """Buckets a unit library into production categories via classify_unit_group.
+    """Buckets a unit library into its production groups.
 
     `by_family=True` lists each base class once (the production columns);
     False lists every individual tier (the custom-production picker).
@@ -420,7 +203,7 @@ def get_grouped_units(unit_library, by_family=True, unit_filter=None, *, context
             continue
         base = get_base_unit_name(name, unit_library, context=context)
         entry = base if by_family else name
-        bucket = groups[classify_unit_group(base, stats)]
+        bucket = groups[stats["metadata"]["production_group"]]
         if entry not in bucket:
             bucket.append(entry)
     return groups

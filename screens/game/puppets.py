@@ -36,7 +36,7 @@ class PuppetsScreen(DockedPanelScreen):
     SLIDER_WIDTH = 280
     RESOURCE_TOTAL_GAP = 16
 
-    def __init__(self, map_screen=None):
+    def __init__(self):
         super().__init__()
         self.player = None
         self._layout(self.MASTER_LABEL_HEIGHT, self.ROW_HEIGHT)
@@ -45,8 +45,6 @@ class PuppetsScreen(DockedPanelScreen):
         self.scroll.value = 0
         self._projection = None
         self.resource_totals = []
-        if map_screen is not None:
-            self.start_puppets(map_screen)
 
     def _layout(self, master_height, row_height):
         """The list under the master label, its move buttons, then the details. A wrapped master
@@ -84,8 +82,9 @@ class PuppetsScreen(DockedPanelScreen):
     def can_edit(self):
         return self.player == self.map_screen.session.player_country
 
-    def can_edit_subject(self, subject, integrated=False):
-        return self.can_edit() and self.owns_subject(subject, integrated)
+    def can_edit_subject(self, subject):
+        """Only an integrated subject can be edited."""
+        return self.can_edit() and self.owns_subject(subject, integrated=True)
 
     def select_subject(self, subject):
         if subject not in self.subjects() or subject == self.selected_subject:
@@ -99,7 +98,7 @@ class PuppetsScreen(DockedPanelScreen):
         close = self.make_close_button()
         title_width = fonts.get("heading2").size(self.PANEL_TITLE)[0]
         release = Button(p.left + self.PADDING + title_width + self.CONTROL_GAP, close.rect.top,
-                         (136, close.rect.height), "blue", "Release Puppet",
+                         (136, close.rect.height), "blue", "Release",
                          lambda: self.go_to("PUPPET_RELEASE"), font_preset="normal")
         self.elements = [close, release]
         editable = self.player == self.map_screen.session.player_country
@@ -108,7 +107,7 @@ class PuppetsScreen(DockedPanelScreen):
         master = player_data.get("master", "")
         if master:
             name = queries.get_country_display_name(master, self.map_screen.world.nation_data)
-            text = f"{player_data.get('puppet_type', c.PUPPET_TYPE_AUTONOMOUS)} subject of: {name}"
+            text = f"{player_data.get('puppet_type', c.PUPPET_TYPE_AUTONOMOUS)} puppet of: {name}"
             self.master_label = render_wrapped_lines(text, fonts.get("normal"), p.width - 2 * self.PADDING,
                                                      c.UI_TEXT_MUTED)
 
@@ -147,7 +146,7 @@ class PuppetsScreen(DockedPanelScreen):
             self.elements.append(button)
 
         width = (self.list_rect.width - self.CONTROL_GAP) // 2
-        for column, (label, direction) in enumerate((("Move Up", -1), ("Move Down", 1))):
+        for column, (label, direction) in enumerate((("Move up", -1), ("Move down", 1))):
             button = Button(self.list_rect.left + column * (width + self.CONTROL_GAP),
                             self.move_buttons_y, (width, self.CONTROL_HEIGHT),
                             "blue", label, lambda step=direction: self.move_selected(step), font_preset="normal")
@@ -167,7 +166,7 @@ class PuppetsScreen(DockedPanelScreen):
         subject = self.selected_subject
         font = fonts.get("normal")
         if subject is None:
-            text = font.render("You currently control no subjects.", True, c.UI_TEXT_MUTED)
+            text = font.render("You currently control no puppets.", True, c.UI_TEXT_MUTED)
             self.detail_surface.blit(text, (0, 0))
             return
 
@@ -187,7 +186,7 @@ class PuppetsScreen(DockedPanelScreen):
         self.resource_top = self.RESOURCE_TOP + name_height - self.NAME_HEIGHT
 
         subject_count = len(data.get("puppets", []))
-        info = f"{data.get('puppet_type', c.PUPPET_TYPE_AUTONOMOUS)} | Subjects: {subject_count}"
+        info = f"{data.get('puppet_type', c.PUPPET_TYPE_AUTONOMOUS)} · Puppets: {subject_count}"
         self.detail_surface.blit(font.render(info, True, c.COLOR_GOLD_HIGHLIGHT if integrated else c.UI_TEXT_LIGHT),
                                  (0, name_height))
 
@@ -212,7 +211,7 @@ class PuppetsScreen(DockedPanelScreen):
 
     def annex_subject(self, subject):
         game_map = self.map_screen
-        if self.live_content_busy or game_map.session.is_saving or not self.can_edit_subject(subject, integrated=True):
+        if self.live_content_busy or game_map.session.is_saving or not self.can_edit_subject(subject):
             return
         done, message = actions.take(game_map, self.player, subject, "ANNEX_PUPPET")
         game_map.show_feedback(message)
@@ -234,7 +233,7 @@ class PuppetsScreen(DockedPanelScreen):
             c.UI_TEXT_LIGHT) for resource in c.ECON_RESOURCE_KEYS]
 
     def set_siphon(self, puppet, res, slider_val):
-        if (not self.can_edit_subject(puppet, integrated=True)
+        if (not self.can_edit_subject(puppet)
                 or res not in c.ECON_RESOURCE_KEYS or not 0 <= slider_val <= c.MAX_PUPPET_SIPHON):
             return
         queries.get_siphon_rates(self.map_screen.world.nation_data[puppet])[res] = slider_val

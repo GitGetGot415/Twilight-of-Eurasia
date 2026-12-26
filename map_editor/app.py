@@ -54,7 +54,7 @@ COUNTRY_TOOLS = ("owner", "core_add", "core_remove")
 # Terrain and State can affect one province, connected matching provinces, or the whole state.
 FILL_MODES = ("Off", "Connected", "State")
 PROVINCE_OWNER = "Province owner"
-UNIT_ACTIONS = ("Add", "Remove", "Remove All")
+UNIT_ACTIONS = ("Add", "Remove", "Remove all")
 HELP = ("Left: use tool, drag to paint   Right click: pick country and state   "
         "Ctrl+Left: pick the brush (Draw: the province to draw)   Right/Middle drag: pan   Wheel: zoom")
 PAN_STEP = 120
@@ -133,7 +133,7 @@ class EditorApp:
         edit_menu.add_command(label="Construction costs", command=self.edit_construction_costs)
         edit_menu.add_command(label="Infantry research", command=self.edit_infantry_research)
         edit_menu.add_command(label="Checkerboard defaults", command=self.edit_checkerboard_defaults)
-        edit_menu.add_command(label="Focus Tree background", command=self.edit_focus_tree_background)
+        edit_menu.add_command(label="Focus tree background", command=self.edit_focus_tree_background)
         menu.add_cascade(label="File", menu=file_menu)
         menu.add_cascade(label="Edit", menu=edit_menu)
         self.root.configure(menu=menu)
@@ -215,7 +215,7 @@ class EditorApp:
             "Checkerboard defaults", lambda current: windows.CheckerboardDefaultsDialog(self.root, self, current).run())
 
     def edit_focus_tree_background(self):
-        title = "Focus Tree background"
+        title = "Focus tree background"
 
         def choose_color(current):
             color, _ = colorchooser.askcolor(tuple(current["focus_tree_board_color"]), title=title, parent=self.root)
@@ -479,7 +479,7 @@ class EditorApp:
 
     def _update_title(self):
         name = os.path.basename(self.world.path)
-        self.root.title(f"{name}{'*' if self.world.dirty else ''} - {TITLE}")
+        self.root.title(f"{name}{'*' if self.world.dirty else ''} · {TITLE}")
 
     def _brush_country_changed(self):
         if self.body is not None:
@@ -491,7 +491,7 @@ class EditorApp:
 
     def _update_unit_brush_fields(self):
         if self.body is not None and "unit" in self._brush_boxes:
-            state = "disabled" if self.brush_unit_action.get() == "Remove All" else "normal"
+            state = "disabled" if self.brush_unit_action.get() == "Remove all" else "normal"
             self._brush_boxes["unit"].configure(state=state)
             self._brush_boxes["unit_owner"].configure(state=state)
 

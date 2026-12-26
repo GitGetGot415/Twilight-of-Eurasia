@@ -113,12 +113,9 @@ def check_for_post_combat_captures(context, provinces=None):
         # You can't steal land from someone you are at peace with! A tile that
         # changed hands THIS HOUR is judged against both the owner it started
         # the hour with and the owner it has now, so neither claim is lost to
-        # order-of-execution in movement processing. Reading only the hour-start
-        # owner -- which is what this used to do -- threw away the second half:
-        # in saves/GERMAN TANK IN YUGOSLAVIA BUT NOT TAKEN, Yugoslavia retook
-        # province 818 from Italy during movement, so the German tank that then
-        # killed the garrison was judged against Italy, an ally, and could not
-        # take a tile it had just cleared of every defender.
+        # order-of-execution in movement processing. With the hour-start owner
+        # alone, a unit could not take a tile that an enemy had just retaken
+        # from the unit's own ally.
         claim_owners = {current_owner, hour_start_owner}
         valid_capturer_units = [
             u for u in units

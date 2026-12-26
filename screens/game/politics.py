@@ -154,8 +154,8 @@ class FactionDialog(DialogScreen):
         from screens.game.diplomacy import ACTION_GAP, ACTION_HEIGHT, ActionButton
 
         world = map_screen.world
-        leader = queries.is_faction_leader(country, world.nation_data)
-        rows = [("RENAME", "Rename Faction", 0, not leader, "" if leader else "only a faction leader may rename it")]
+        rename_reason = actions.leader_reason(world.nation_data, country, "rename it")
+        rows = [("RENAME", "Rename faction", 0, bool(rename_reason), rename_reason)]
         for action in ("LEAVE_FACTION", "DISBAND_FACTION"):
             definition = actions.ACTIONS[action]
             blocked = actions.locked_reason(world, country) or actions.check(map_screen, country, country, action)
@@ -171,7 +171,7 @@ class FactionDialog(DialogScreen):
             button.disabled = bool(reason)
             self.elements.append(button)
             if reason:
-                self.reasons.append((button.rect, reason[0].upper() + reason[1:]))
+                self.reasons.append((button.rect, reason))
             y = button.rect.bottom + ACTION_GAP
         self.add_button(pygame.Rect(self.panel_rect.centerx - 60, self.panel_rect.bottom - 55, 120, 40), "Back",
                         (0, 100, 150), (0, 140, 190), self.cancel, sound_kind="back")
@@ -226,8 +226,7 @@ class PoliticsScreen(DockedPanelScreen):
         return self.map_screen.session.player_country
 
     def get_panel_title(self):
-        """Politics names its country in the title; Diplomacy shows it in its header."""
-        if not self.OWN or self.country_id is None:
+        if self.country_id is None:
             return self.PANEL_TITLE
         name = queries.get_country_display_name(self.country_id, self.map_screen.world.nation_data)
         return f"{self.PANEL_TITLE} · {name}"
@@ -236,29 +235,93 @@ class PoliticsScreen(DockedPanelScreen):
         """A country's flag opens the Diplomacy panel on it."""
         self.map_screen.open_country(country_id, screen=self)
 
-    def refresh_ui(self):
+    # ------------------------------------------------------------------ #
+    #              SHARED WITH THE DIPLOMACY PANEL                       #
+    # ------------------------------------------------------------------ #
+
+    def _begin(self):
+        """Clear the panel for a new layout. Returns the record of the country shown, or None."""
         self.elements = [self.make_close_button()]
         self.static, self.fixed_hovers, self.boxes = [], [], []
-        world = self.map_screen.world
-        nation_data = world.nation_data
-        nation = nation_data.get(self.country_id)
+        nation = self.map_screen.world.nation_data.get(self.country_id)
         if not nation:
             self.body = None
+        return nation
+
+    def _load_portrait(self, nation, x, y):
+        self.portrait_rect = pygame.Rect(x, y, self.PORTRAIT_SIZE, self.PORTRAIT_SIZE)
+        portrait = queries.load_country_image(nation.get("portrait_data"), c.PORTRAIT_SIZE,
+                                              is_portrait=True, country_name=self.country_id)
+        self.portrait = pygame.transform.scale(portrait, self.portrait_rect.size)
+
+    def _place_body(self, rect, tab=None):
+        """Show the scrolling body in rect; it is built again only when something changed."""
+        self.scroll.content_rect = rect
+        world, time_manager = self.map_screen.world, self.map_screen.world.time_manager
+        stamp = (self.country_id, tab, self.map_screen._economy_revision, world.diplomacy_revision,
+                 time_manager.year, time_manager.month_index, time_manager.day)
+        if self.body_stamp != stamp:
+            self.width = rect.width
+            self.ops, self.hovers, self.flags = [], [], []
+            height = self._build_body()
+            self.body = pygame.Surface((rect.width, max(1, height)), pygame.SRCALPHA)
+            for op in self.ops:
+                op(self.body)
+            self.ops = []
+            self.body_stamp = stamp
+        self.scroll.limit = min(0, rect.height - self.body.get_height())
+        self.scroll.value = max(self.scroll.limit, min(0, self.scroll.value))
+
+    def _draw_leader_parts(self, surface, boxes):
+        """The portrait, the panels of these boxes, and the national spirits."""
+        surface.blit(self.portrait, self.portrait_rect)
+        pygame.draw.rect(surface, c.HUD_PANEL_BORDER, self.portrait_rect, 1)
+        for rect in boxes:
+            draw_pixel_panel(surface, rect, c.HUD_PANEL_BG, c.HUD_PANEL_BORDER, border_width=1)
+        for hit, icon in self.spirit_tiles:
+            self._draw_spirit(surface, hit, icon)
+
+    def _draw_body(self, surface, scrollbar_gap):
+        surface.blits(self.static, doreturn=False)
+        rect = self.scroll.content_rect
+        with scrolling.clip_scroll_region(surface, rect):
+            surface.blit(self.body, (rect.x, rect.y + self.scroll.value))
+            self._draw_flags(surface, rect)
+        self.draw_list_scrollbar(surface, rect.right + scrollbar_gap, rect.top, rect.height,
+                                 width=self.SCROLLBAR_WIDTH)
+
+    def take(self, action, target=None):
+        """Take a diplomatic action as the player: towards target, or the country's own."""
+        session = self.map_screen.session
+        if session.world_busy or session.is_saving:
             return
+        _done, message = actions.take(self.map_screen, session.player_country, target or session.player_country, action)
+        self.map_screen.show_feedback(message)
+        self.map_screen.invalidate_map_presentation_cache()
+        self.map_screen.refresh_diplomacy_maps()
+        self.refresh_menu_row()
+        self.body_stamp = None
+        self.refresh_ui()
+
+    # ------------------------------------------------------------------ #
+    #                         THE LAYOUT                                 #
+    # ------------------------------------------------------------------ #
+
+    def refresh_ui(self):
+        nation = self._begin()
+        if not nation:
+            return
+        nation_data = self.map_screen.world.nation_data
         # A long title takes more lines, and the content starts under them.
         pad, top = self.PAD, self.CONTENT_TOP + self.title_extra_height()
 
         # The portrait, with the leader's name and title on a banner under it.
-        self.portrait_rect = pygame.Rect(pad, top, self.PORTRAIT_SIZE, self.PORTRAIT_SIZE)
-        portrait = queries.load_country_image(nation.get("portrait_data"), c.PORTRAIT_SIZE,
-                                              is_portrait=True, country_name=self.country_id)
-        self.portrait = pygame.transform.scale(portrait, self.portrait_rect.size)
-        if self.OWN:
-            brush = symbol_loader.get_symbol("Brush", 1, fit_size=(LEADER_EDIT_ICON, LEADER_EDIT_ICON))
-            self.elements.append(Button(self.portrait_rect.x + LEADER_EDIT_INSET,
-                                        self.portrait_rect.y + LEADER_EDIT_INSET,
-                                        (LEADER_EDIT_BUTTON, LEADER_EDIT_BUTTON), "blue", "", self.edit_leader,
-                                        image=brush, show_text=False))
+        self._load_portrait(nation, pad, top)
+        brush = symbol_loader.get_symbol("Brush", 1, fit_size=(LEADER_EDIT_ICON, LEADER_EDIT_ICON))
+        self.elements.append(Button(self.portrait_rect.x + LEADER_EDIT_INSET,
+                                    self.portrait_rect.y + LEADER_EDIT_INSET,
+                                    (LEADER_EDIT_BUTTON, LEADER_EDIT_BUTTON), "blue", "", self.edit_leader,
+                                    image=brush, show_text=False))
         # The name and title wrap onto as many lines as they need; the banner grows to fit them.
         lines = []
         for text, preset, color in ((nation.get("leader_name", ""), "normal", c.UI_TEXT_BRIGHT),
@@ -274,7 +337,7 @@ class PoliticsScreen(DockedPanelScreen):
         focus = self.focus_button(x, top, width)
         self.elements.append(focus)
         self.spirit_rect = pygame.Rect(x, focus.rect.bottom + ITEM_GAP, width, SPIRIT_BOX_HEIGHT)
-        label = fonts.get("small").render("National Spirit", True, c.UI_TEXT_MUTED)
+        label = fonts.get("small").render("National spirit", True, c.UI_TEXT_MUTED)
         self.static.append((label, (x + 8, self.spirit_rect.y + 4)))
         self.spirit_tiles = self.spirit_row_tiles(nation, x + 8, self.spirit_rect.right - 8,
                                                   self.spirit_rect.y + SPIRIT_LABEL_HEIGHT)
@@ -282,11 +345,10 @@ class PoliticsScreen(DockedPanelScreen):
         faction = queries.get_country_faction(self.country_id, nation_data)
         icon = symbol_loader.get_symbol("Faction", 1, fit_size=(BOX_ICON, BOX_ICON))
         text_x = x + 8 + (BOX_ICON + 8 if icon is not None else 0)
-        # Outside a faction, the player's own country has Create Faction in place of the name.
+        # Outside a faction, the country has Create faction in place of the name.
         create = None
-        if faction or not self.OWN:
-            text = render_wrapped_lines(faction or "No faction", fonts.get("normal"), x + width - 8 - text_x,
-                                        c.UI_TEXT_BRIGHT if faction else c.UI_TEXT_MUTED)
+        if faction:
+            text = render_wrapped_lines(faction, fonts.get("normal"), x + width - 8 - text_x, c.UI_TEXT_BRIGHT)
             text_height = text.get_height()
         else:
             create = self.create_faction_button(nation, text_x, faction_y + 4, x + width - 8 - text_x)
@@ -314,7 +376,7 @@ class PoliticsScreen(DockedPanelScreen):
         # Subject management is also available before the country has any subjects.
         y = self.banner_rect.bottom + pad
         buttons = (("Territories", lambda: self.go_to("FACTION_TERRITORIES"), bool(faction), "click"),
-                   ("Manage subjects", lambda: self.go_to("PUPPETS"), True, "puppets"),
+                   ("Manage puppets", lambda: self.go_to("PUPPETS"), True, "puppets"),
                    ("Manage faction", self.manage_faction, bool(faction), "click"))
         button_width = (self.panel_rect.width - 2 * pad - (len(buttons) - 1) * ITEM_GAP) // len(buttons)
         for index, (label, action, enabled, sound_kind) in enumerate(buttons):
@@ -324,17 +386,8 @@ class PoliticsScreen(DockedPanelScreen):
             self.elements.append(button)
 
         body_top = y + BUTTON_ROW_HEIGHT + pad
-        rect = pygame.Rect(pad, body_top, self.panel_rect.width - 3 * pad - self.SCROLLBAR_WIDTH,
-                           self.panel_rect.bottom - pad - body_top)
-        self.scroll.content_rect = rect
-        time_manager = world.time_manager
-        stamp = (self.country_id, self.map_screen._economy_revision, world.diplomacy_revision,
-                 time_manager.year, time_manager.month_index, time_manager.day)
-        if self.body_stamp != stamp:
-            self.body = self._build_body(rect.width)
-            self.body_stamp = stamp
-        self.scroll.limit = min(0, rect.height - self.body.get_height())
-        self.scroll.value = max(self.scroll.limit, min(0, self.scroll.value))
+        self._place_body(pygame.Rect(pad, body_top, self.panel_rect.width - 3 * pad - self.SCROLLBAR_WIDTH,
+                                     self.panel_rect.bottom - pad - body_top))
 
     def focus_button(self, x, y, width):
         world = self.map_screen.world
@@ -348,11 +401,11 @@ class PoliticsScreen(DockedPanelScreen):
         elif queued:
             name, ratio = queued["name"], 0.0
         elif not tree:
-            name = "No National Focus Tree"
+            name = "No national focus tree"
         elif self.OWN and not set(tree).issubset(progress.get("completed", [])):
-            name = "Select a National Focus"
+            name = "Select a national focus"
         else:
-            name = "View National Focus Tree"
+            name = "View national focus tree"
         box = FocusBox(pygame.Rect(x, y, width, self.FOCUS_HEIGHT), name, ratio, days_left,
                        lambda: self.go_to("FOCUS_TREE"))
         box.disabled = not tree
@@ -370,7 +423,7 @@ class PoliticsScreen(DockedPanelScreen):
             cost = queries.get_project_cost(project, self.map_screen)
             ratio = min(1.0, project["progress"] / cost) if cost else 1.0
             days_left = ceil((cost - project["progress"]) / daily) if daily > 0 else None
-        box = FocusBox(pygame.Rect(x, y, width, BOX_ICON + 16), "Create Faction", ratio, days_left,
+        box = FocusBox(pygame.Rect(x, y, width, BOX_ICON + 16), "Create faction", ratio, days_left,
                        self.create_faction)
         box.disabled = bool(actions.create_faction_reason(self.map_screen, self.country_id, self.civilian))
         return box
@@ -381,11 +434,11 @@ class PoliticsScreen(DockedPanelScreen):
         settings = self.map_screen.world.scenario_settings
         rule = lambda name: queries.scenario_rule(settings, name)
         lines = [((f"{rule('faction_cost')} Political Power", c.COLOR_RESOURCE_POLITICAL_POWER),),
-                 ((f"{rule('faction_factories')} Civilian Factories · {rule('faction_days')}d",
+                 ((f"{rule('faction_factories')} civilian factories · {rule('faction_days')}d",
                    c.COLOR_RESOURCE_CIVILIAN),)]
         reason = actions.create_faction_reason(self.map_screen, self.country_id, self.civilian)
         if reason:
-            lines.append(((reason[0].upper() + reason[1:], c.UI_TEXT_LIGHT),))
+            lines.append(((reason, c.UI_TEXT_LIGHT),))
         return lines
 
     def create_faction(self):
@@ -419,26 +472,18 @@ class PoliticsScreen(DockedPanelScreen):
     # The body is drawn once into a surface while nothing changes. Its hover
     # areas are kept in body coordinates.
 
-    def _build_body(self, width):
-        self.width = width
-        self.ops, self.hovers, self.flags = [], [], []
+    def _build_body(self):
+        """Add the body's drawing steps, hovers and flags; returns its height."""
         y = 0
-        rows = [row for row in self._rows() if row[3]]
+        rows = self._rows()
         if rows:
-            y = self._section("Relations", "Faction", y)
-            for icon, arrow, caption, countries, notes in rows:
-                y = self._icon_row(icon, arrow, caption, countries, y, notes)
-            y += SECTION_GAP - ITEM_GAP
-        summary = CountrySummary(self.map_screen, self.country_id, width, titled=False)
+            y = self._icon_rows(rows, self._section("Relations", "Faction", y)) + SECTION_GAP - ITEM_GAP
+        summary = CountrySummary(self.map_screen, self.country_id, self.width, titled=False)
         for (title, icon), card in zip(SUMMARY_SECTIONS, summary.cards):
             y = self._section(title, icon, y)
             self.ops.append(lambda surface, card=card, y=y: surface.blit(card, (0, y)))
             y += card.get_height() + SECTION_GAP
-        body = pygame.Surface((width, max(1, y)), pygame.SRCALPHA)
-        for op in self.ops:
-            op(body)
-        self.ops = []
-        return body
+        return y
 
     def _section(self, title, icon_name, y):
         """A section's header bar: its icon and title. Returns the y under it."""
@@ -457,7 +502,7 @@ class PoliticsScreen(DockedPanelScreen):
         return rect.bottom + ITEM_GAP
 
     def _rows(self):
-        """(icon, arrow, caption, countries, notes) for each relation row. The
+        """(icon, arrow, caption, countries, notes) for each relation row with countries. The
         arrow points away from the country for what it gives, towards it for what it gets."""
         world = self.map_screen.world
         nation_data = world.nation_data
@@ -471,27 +516,31 @@ class PoliticsScreen(DockedPanelScreen):
             rows.append((self.OVERLORD_ICON, None, "Overlord", [master],
                          {master: [country.get("puppet_type", c.PUPPET_TYPE_AUTONOMOUS)]}))
         puppets = list(country.get("puppets", []))
-        rows.append(("Pawn", None, "Subjects", puppets,
+        rows.append(("Pawn", None, "Puppets", puppets,
                      {puppet: [nation_data.get(puppet, {}).get("puppet_type", c.PUPPET_TYPE_AUTONOMOUS)]
                       for puppet in puppets}))
         enemies = queries.get_enemies(self.country_id, nation_data)
         war = "War"
         if enemies:
-            war += f" - VP {peace.surrender_progress(world, self.country_id):.0%} / {peace.CAPITULATE_AT:.0%}"
+            war += f" · VP {peace.surrender_progress(world, self.country_id):.0%} / {peace.CAPITULATE_AT:.0%}"
         rows.append(("Attack", None, war, enemies, None))
         icons = {"Truce": ("Clock", None), "Guaranteeing": ("Shield", "right"), "Guaranteed by": ("Shield", "left"),
                  "Grants access": ("Key", "right"), "Has access": ("Key", "left")}
         for caption, countries, notes in self.relation_rows():
             rows.append((*icons[caption], caption, countries, notes))
-        return rows
+        return [row for row in rows if row[3]]
 
-    def _icon_row(self, icon_name, arrow, caption, countries, y, notes):
-        icon = symbol_loader.get_symbol(icon_name, 1, fit_size=(ROW_ICON, ROW_ICON))
-        hit = pygame.Rect(0, y, ROW_FLAGS_X - 4, FLAG_SIZE[1])
-        self.ops.append(lambda surface: self._draw_row_icon(surface, hit, icon, arrow))
-        self.hovers.append((hit, [((caption, c.UI_TEXT_BRIGHT),)]))
-        self.add_flags(countries, ROW_FLAGS_X, y, self.width - ROW_FLAGS_X, notes)
-        return y + FLAG_SIZE[1] + ITEM_GAP
+    def _icon_rows(self, rows, y):
+        """Adds the relation rows from y; returns the y under them."""
+        for icon_name, arrow, caption, countries, notes in rows:
+            icon = symbol_loader.get_symbol(icon_name, 1, fit_size=(ROW_ICON, ROW_ICON))
+            hit = pygame.Rect(0, y, ROW_FLAGS_X - 4, FLAG_SIZE[1])
+            self.ops.append(lambda surface, hit=hit, icon=icon, arrow=arrow:
+                            self._draw_row_icon(surface, hit, icon, arrow))
+            self.hovers.append((hit, [((caption, c.UI_TEXT_BRIGHT),)]))
+            self.add_flags(countries, ROW_FLAGS_X, y, self.width - ROW_FLAGS_X, notes)
+            y += FLAG_SIZE[1] + ITEM_GAP
+        return y
 
     @staticmethod
     def _draw_row_icon(surface, hit, icon, arrow):
@@ -510,7 +559,7 @@ class PoliticsScreen(DockedPanelScreen):
                          key=lambda member: (queries.get_country_display_name(member, nation_data).casefold(),
                                              member))
         members = ([leader] if leader else []) + members
-        notes = {member: ["Government in Exile"] for member in members
+        notes = {member: ["Government in exile"] for member in members
                  if queries.is_government_in_exile(member, world.map_data, nation_data)}
         return members, notes
 
@@ -586,17 +635,8 @@ class PoliticsScreen(DockedPanelScreen):
         if choice == "RENAME":
             self.start_rename()
             return
-        if choice is None:
-            return
-        session = self.map_screen.session
-        if session.world_busy or session.is_saving:
-            return
-        _done, message = actions.take(self.map_screen, self.country_id, self.country_id, choice)
-        self.map_screen.show_feedback(message)
-        self.map_screen.invalidate_map_presentation_cache()
-        self.map_screen.refresh_diplomacy_maps()
-        self.body_stamp = None
-        self.refresh_ui()
+        if choice is not None:
+            self.take(choice)
 
     def start_rename(self):
         """Opens the popup that asks for a new faction name."""
@@ -642,7 +682,7 @@ class PoliticsScreen(DockedPanelScreen):
             self.pressed_flag = self._flag_at(event.pos)
         elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
             flag, self.pressed_flag = self.pressed_flag, None
-            if flag is not None and flag is self._flag_at(event.pos)                     and flag[1] in self.map_screen.world.nation_data:
+            if flag is not None and flag is self._flag_at(event.pos) and flag[1] in self.map_screen.world.nation_data:
                 sound_effects.play_ui_sound("click")
                 self.show_country(flag[1])
 
@@ -675,19 +715,8 @@ class PoliticsScreen(DockedPanelScreen):
     def additional_draw(self, surface):
         if self.body is None:
             return
-        surface.blit(self.portrait, self.portrait_rect)
-        pygame.draw.rect(surface, c.HUD_PANEL_BORDER, self.portrait_rect, 1)
-        for rect in (self.banner_rect, self.spirit_rect, self.faction_rect):
-            draw_pixel_panel(surface, rect, c.HUD_PANEL_BG, c.HUD_PANEL_BORDER, border_width=1)
-        for hit, icon in self.spirit_tiles:
-            self._draw_spirit(surface, hit, icon)
-        surface.blits(self.static, doreturn=False)
-
-        rect = self.scroll.content_rect
-        with scrolling.clip_scroll_region(surface, rect):
-            surface.blit(self.body, (rect.x, rect.y + self.scroll.value))
-            self._draw_flags(surface, rect)
-        self.draw_list_scrollbar(surface, rect.right + self.PAD, rect.top, rect.height, width=self.SCROLLBAR_WIDTH)
+        self._draw_leader_parts(surface, (self.banner_rect, self.spirit_rect, self.faction_rect))
+        self._draw_body(surface, self.PAD)
 
     def draw(self, surface):
         """The panel, then the tooltip of what the pointer is over: a flag or hover

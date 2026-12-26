@@ -108,8 +108,8 @@ def process_ai_unit_orders(context, *, countries=None):
 def _assign_generals(world_state, country):
     """Recruit generals while armies outnumber the free ones and the country can pay,
     then give the largest armies without a general the free active generals, best first."""
-    nation_data, map_data = world_state.nation_data, world_state.map_data
-    armies = queries.get_armies(country, nation_data, map_data)
+    nation_data = world_state.nation_data
+    armies = queries.get_armies(country, nation_data)
     taken = {army.get("general_id") for army in armies}
     generals = queries.get_generals(country, nation_data)
     waiting = sum(1 for army in armies if not army.get("general_id"))
@@ -144,7 +144,7 @@ def _enemies(context, country):
 def _apply(context, country, province, unit, order):
     """Give an order through the shared order owner; False when the rules refuse it."""
     try:
-        unit_actions.apply_action(context, country, province, unit, order, authority="simulation")
+        unit_actions.apply_action(context, country, province, unit, order)
     except ValueError:
         return False
     return True

@@ -1,6 +1,5 @@
 import pygame
 from ui.rendering import map_renderer, overlay_renderer, refresh_map
-from map_logic.actions import unit_actions
 import data.constants as c
 from screens.setup import player_setup
 from data import queries
@@ -104,6 +103,18 @@ def resolve_map_mouse_gesture_conflict(map_screen, event):
         map_screen._ignore_right_until_release = True
 
 
+def finish_unit_drag(map_screen, event):
+    """The unit selection drag this mouse release ends and the box it drew, or None."""
+    drag = map_screen.unit_selection_drag
+    if event.type != pygame.MOUSEBUTTONUP or not drag or event.button != drag.get("button"):
+        return None
+    map_screen.unit_selection_drag = None
+    start = drag["start"]
+    rect = pygame.Rect(start, (event.pos[0] - start[0], event.pos[1] - start[1]))
+    rect.normalize()
+    return drag, rect
+
+
 def _handle_map_unit_selection(map_screen, event, on_ui):
     """Consume configurable unit selection and selected-unit order gestures."""
     if map_screen._ignore_left_until_release:
@@ -145,16 +156,8 @@ def _handle_map_unit_selection(map_screen, event, on_ui):
         map_screen.unit_selection_drag["current"] = event.pos
         return True
 
-    if (event.type == pygame.MOUSEBUTTONUP and map_screen.unit_selection_drag
-            and event.button == map_screen.unit_selection_drag.get("button")):
-        drag = map_screen.unit_selection_drag
-        map_screen.unit_selection_drag = None
-        if not drag:
-            return False
-        rect = pygame.Rect(drag["start"],
-                           (event.pos[0] - drag["start"][0],
-                            event.pos[1] - drag["start"][1]))
-        rect.normalize()
+    if finished := finish_unit_drag(map_screen, event):
+        drag, rect = finished
         # A short left-click retains the existing Orders entry point. A real
         # drag mirrors HOI4's box selection gesture.
         if rect.width < 4 and rect.height < 4:
@@ -350,7 +353,7 @@ def open_battle(map_screen, province, origin=None):
     # Troops on the tile need not participate in the fight to be selected.
     # The bubble owns this activation's sound; selection remains silent.
     units = [unit for unit in province.get("units", [])
-             if unit_actions.unit_permission(map_screen, map_screen.session.player_country, unit)]
+             if unit.get("owner") == map_screen.session.player_country]
     if units and map_screen.can_select_map_units():
         map_screen.select_map_units(units, sound_kind=None)
     if origin is None:

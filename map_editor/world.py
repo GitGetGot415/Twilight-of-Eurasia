@@ -420,20 +420,17 @@ class MapFolder:
             is_sea_province(self.by_id[n]) for n in province["neighbors"] if n in self.by_id)
 
     def new_unit(self, unit_type, owner):
-        stats = self.unit_library[unit_type]
-        return {"unit_id": uuid.uuid4().hex, "type": unit_type, "owner": owner,
-                "health": stats["health"], "max_health": stats["health"], "speed": stats["speed"],
-                "attack": stats["attack"], "defense": stats["defense"], "level": 0,
-                "order": {"type": "MOVE", "path": []}, "naval_unit": stats.get("naval_unit", False)}
+        """A unit as the map stores it. The game sets its stats on load (queries.refresh_unit_stats)."""
+        return {"unit_id": uuid.uuid4().hex, "type": unit_type, "owner": owner}
 
     def unit_changes(self, provinces, unit_type, owner=None, *, action="Add"):
-        """Apply `action` ('Add', 'Remove', or 'Remove All') to units on `provinces`.
+        """Apply `action` ('Add', 'Remove', or 'Remove all') to units on `provinces`.
 
         When `owner` is None, Add uses each land province's own owner and Remove
         drops the last unit of `unit_type` regardless of owner. Naval units are
         only allowed on sea or coastal land; land units only on land.
         """
-        if action == "Remove All":
+        if action == "Remove all":
             return [(province, "units", []) for province in provinces if province["units"]], ""
         if unit_type not in self.unit_library:
             return [], "Choose a unit type first."
@@ -688,7 +685,7 @@ class MapFolder:
         key = str(color)
         record = {"id": province_id, "terrain": like["terrain"], "is_coastal": False, "center": like["center"],
                   "neighbors": [], "owner": like["owner"], "units": [],
-                  "orders": [], "buildings": [], "cores": list(like["cores"]),
+                  "buildings": [], "cores": list(like["cores"]),
                   "map_color": color}
         if like.get("state"):
             record["state"] = like["state"]
@@ -1129,8 +1126,8 @@ class MapFolder:
             record = self.nations[old]
             changes = []
             # Without a file the image is the one named after the country, so name that file.
-            for field in IMAGE_KINDS:
-                own = os.path.join(IMAGE_KINDS[field][0], f"{old}.png")
+            for field, folder in (("flag_data", c.FLAGS_DIR), ("portrait_data", c.PORTRAITS_DIR)):
+                own = os.path.join(folder, f"{old}.png")
                 if not record.get(field) and os.path.isfile(own):
                     changes.append((record, field, f"{old}.png"))
             self.apply(changes)

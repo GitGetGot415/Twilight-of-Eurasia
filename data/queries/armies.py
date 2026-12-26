@@ -31,7 +31,6 @@ def create_unit_dict(unit_type, owner, unit_library, *, infantry_bonuses=None):
         "attack": combat["attack"],
         "defense": combat["defense"],
         "naval_unit": bool(stats.get("naval_unit")),
-        "level": 0,
         "order": {"type": "MOVE", "path": []}
     }
     equipment.fit_unit(unit, unit_type, unit_library)
@@ -310,7 +309,7 @@ def normalize_armies(nation_data, map_data):
     refresh_general_units(nation_data)
 
 
-def get_armies(country_id, nation_data, map_data):
+def get_armies(country_id, nation_data):
     """Return a country's current army records without doing frame-time scans."""
     country = (nation_data or {}).get(country_id, {})
     return country.get("armies", []) if isinstance(country, dict) else []
@@ -459,7 +458,7 @@ def get_unassigned_army(country_id, nation_data, map_data, *, domain=None, conte
     This entry never changes map stack identity, saved rosters, or unit orders.
     """
     ensure_unit_ids(map_data)
-    assigned = {unit_id for army in get_armies(country_id, nation_data, map_data)
+    assigned = {unit_id for army in get_armies(country_id, nation_data)
                 if army.get("id") != c.UNASSIGNED_ARMY_ID
                 for unit_id in army.get("unit_ids", [])}
     unit_ids = [unit["unit_id"] for province in (map_data or {}).values()
@@ -489,7 +488,7 @@ def create_army(country_id, unit_ids, nation_data, map_data, *, context=None):
     or ``None`` when no live owned unit was supplied.
     """
     normalize_armies(nation_data, map_data)
-    armies = get_armies(country_id, nation_data, map_data)
+    armies = get_armies(country_id, nation_data)
     domains = army_unit_domains(country_id, map_data, context=context)
     members = []
     for unit_id in unit_ids if isinstance(unit_ids, (list, tuple, set)) else ():
@@ -527,7 +526,7 @@ def assign_units_to_army(country_id, army_id, unit_ids, nation_data, map_data, *
     if army_id == c.UNASSIGNED_ARMY_ID:
         return False
     normalize_armies(nation_data, map_data)
-    armies = get_armies(country_id, nation_data, map_data)
+    armies = get_armies(country_id, nation_data)
     target = next((army for army in armies if army.get("id") == army_id), None)
     if target is None:
         return False
@@ -550,7 +549,7 @@ def assign_units_to_army(country_id, army_id, unit_ids, nation_data, map_data, *
 def ungroup_units(country_id, unit_ids, nation_data, map_data):
     """Remove selected owned units from every army without deleting units."""
     normalize_armies(nation_data, map_data)
-    armies = get_armies(country_id, nation_data, map_data)
+    armies = get_armies(country_id, nation_data)
     live = _army_unit_ids_by_owner(map_data).get(country_id, set())
     members = {unit_id for unit_id in unit_ids if isinstance(unit_id, str) and unit_id in live}
     changed = False
@@ -567,7 +566,7 @@ def disband_army(country_id, army_id, nation_data, map_data):
     if army_id == c.UNASSIGNED_ARMY_ID:
         return False
     normalize_armies(nation_data, map_data)
-    armies = get_armies(country_id, nation_data, map_data)
+    armies = get_armies(country_id, nation_data)
     original_len = len(armies)
     armies[:] = [army for army in armies if army.get("id") != army_id]
     return len(armies) != original_len
@@ -578,7 +577,7 @@ def move_army_to(country_id, army_id, target_army_id, nation_data, map_data):
     if army_id == c.UNASSIGNED_ARMY_ID or target_army_id == c.UNASSIGNED_ARMY_ID or army_id == target_army_id:
         return False
     normalize_armies(nation_data, map_data)
-    armies = get_armies(country_id, nation_data, map_data)
+    armies = get_armies(country_id, nation_data)
     source = next((i for i, army in enumerate(armies) if army.get("id") == army_id), None)
     target = next((i for i, army in enumerate(armies) if army.get("id") == target_army_id), None)
     if source is None or target is None or source == target:
@@ -598,7 +597,7 @@ def update_army_presentation(country_id, army_id, name, symbol, symbol_color, sy
     if army_id == c.UNASSIGNED_ARMY_ID:
         return None
     normalize_armies(nation_data, map_data)
-    army = next((item for item in get_armies(country_id, nation_data, map_data)
+    army = next((item for item in get_armies(country_id, nation_data)
                  if item.get("id") == army_id), None)
     if army is None or not isinstance(name, str) or not name.strip():
         return None
@@ -617,7 +616,7 @@ def _editable_army(country_id, army_id, nation_data, map_data):
     if army_id == c.UNASSIGNED_ARMY_ID:
         return None
     normalize_armies(nation_data, map_data)
-    return next((item for item in get_armies(country_id, nation_data, map_data)
+    return next((item for item in get_armies(country_id, nation_data)
                  if item.get("id") == army_id), None)
 
 
@@ -640,7 +639,7 @@ def set_army_general(country_id, army, general_id, nation_data):
         return True
     if active_general(country_id, general_id, nation_data) is None:
         return False
-    for other in get_armies(country_id, nation_data, None):
+    for other in get_armies(country_id, nation_data):
         if other.get("general_id") == general_id:
             other.pop("general_id")
     army["general_id"] = general_id
@@ -748,7 +747,7 @@ def _queue_army_balanced_area_orders(context, country_id, army, destination_ids,
                         and order.get("type") == "MOVE"):
                     # A member already within the new area should remain a
                     # defender rather than continue along an old route.
-                    unit_actions.cancel_action(context, country_id, province, unit, authority="simulation")
+                    unit_actions.cancel_action(context, country_id, province, unit)
                 continue
             if (id(unit) in excluded
                     or (only_idle and unit_has_active_order(unit))):
@@ -782,7 +781,7 @@ def _queue_army_balanced_area_orders(context, country_id, army, destination_ids,
 def _army_record(context, country_id, army_id):
     world_state = world_for(context)
     return next((item for item in get_armies(
-        country_id, world_state.nation_data, world_state.map_data)
+        country_id, world_state.nation_data)
                  if item.get("id") == army_id), None)
 
 
@@ -833,7 +832,7 @@ def army_for_unit(unit, nation_data):
     owner, unit_id = unit.get("owner"), unit.get("unit_id")
     if not isinstance(owner, str) or not isinstance(unit_id, str):
         return None
-    for army in get_armies(owner, nation_data, None):
+    for army in get_armies(owner, nation_data):
         if unit_id in army.get("unit_ids", []):
             return army
     return None
@@ -855,7 +854,7 @@ def group_units_by_army(units, nation_data):
     owner = units[0].get("owner") if isinstance(units[0], dict) else None
     armies_by_unit_id = {}
     if isinstance(owner, str):
-        for army in get_armies(owner, nation_data, None):
+        for army in get_armies(owner, nation_data):
             if not isinstance(army, dict):
                 continue
             for unit_id in army.get("unit_ids", []):

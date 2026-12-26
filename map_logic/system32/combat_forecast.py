@@ -9,7 +9,11 @@ from data import queries
 from map_logic.system32 import combat_processor, combat_rules
 
 
-def simulate_battle(battle, nation_data, max_days=100):
+#: A forecast stops after this many days.
+MAX_DAYS = 100
+
+
+def simulate_battle(battle, nation_data):
     """Fight copies of a battle's units a whole day at a time, and say how it ends.
 
     A unit leaves the fight when it dies or its organization breaks, as it would
@@ -19,12 +23,12 @@ def simulate_battle(battle, nation_data, max_days=100):
     Returns the winning side and nation, the days until then, and the fraction
     of the winning side's starting organization still left. The winner and its
     organization fraction are None when neither side is left. All fields are
-    None when the fight stalls or outlasts max_days.
+    None when the fight stalls or outlasts MAX_DAYS.
     """
     sides = [[dict(unit) for unit in side.front + side.reserve] for side in battle.sides]
     province = battle.province
 
-    for day in range(max_days + 1):
+    for day in range(MAX_DAYS + 1):
         sides = [[unit for unit in side if unit.get("health", 0) > 0 and queries.unit_org(unit) > 0]
                  for side in sides]
         live = [index for index, side in enumerate(sides) if side]

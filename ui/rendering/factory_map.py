@@ -116,8 +116,8 @@ class FactoryMap:
         camera = map_screen.camera
         return camera.pos.x, camera.pos.y, camera.zoom, camera.tilt_factor, map_screen.top_ui_height, left
 
-    def _pack_rgba(self, rgb, alpha=255):
-        return self.outlines.map_rgb((*rgb, alpha)) & 0xFFFFFFFF
+    def _pack_rgba(self, rgb):
+        return self.outlines.map_rgb((*rgb, 255)) & 0xFFFFFFFF
 
     def _set_state_lut(self, state_id, visual):
         base = state_id * 4

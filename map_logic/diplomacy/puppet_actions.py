@@ -62,7 +62,7 @@ def would_create_puppet_cycle(master, puppet, nation_data):
         pending.extend(nation_data.get(country, {}).get("puppets", []))
     return False
 
-def pull_master_into_war(puppet, target, map_data, nation_data):
+def pull_master_into_war(puppet, target, nation_data):
     master = nation_data.get(puppet, {}).get("master", "")
     if master and master != target:
         if queries.are_in_same_faction(master, target, nation_data):
@@ -71,7 +71,7 @@ def pull_master_into_war(puppet, target, map_data, nation_data):
         link_war(nation_data, master, target)
 
         # Recursively pull the master's OTHER puppets into the war too!
-        pull_puppets_into_war(master, target, map_data, nation_data)
+        pull_puppets_into_war(master, target, nation_data)
 
 
 def assign_puppet(map_data, nation_data, master, puppet, puppet_type=c.PUPPET_TYPE_AUTONOMOUS):
@@ -116,11 +116,11 @@ def assign_puppet(map_data, nation_data, master, puppet, puppet_type=c.PUPPET_TY
     # Auto-pull puppet into master's faction
     master_fac = queries.get_country_faction(master, nation_data)
     if master_fac:
-        pull_puppets_into_faction(master, master_fac, map_data, nation_data)
+        pull_puppets_into_faction(master, master_fac, nation_data)
 
     # Auto-pull puppet into master's wars
     for enemy in m_data.get("at_war_with", []):
-        pull_puppets_into_war(master, enemy, map_data, nation_data)
+        pull_puppets_into_war(master, enemy, nation_data)
 
     # Force peace between them if they were at war
     if queries.are_at_war(master, puppet, nation_data) or queries.are_at_war(puppet, master, nation_data):
@@ -130,7 +130,7 @@ def assign_puppet(map_data, nation_data, master, puppet, puppet_type=c.PUPPET_TY
     sever_military_access(nation_data, master, puppet)
     return True
 
-def pull_puppets_into_war(master, target, map_data, nation_data):
+def pull_puppets_into_war(master, target, nation_data):
     def _add_war(p):
         if queries.are_in_same_faction(p, target, nation_data):
             return
@@ -142,7 +142,7 @@ def pull_puppets_into_peace(master, target, nation_data):
     apply_to_puppets_recursively(master, nation_data,
                                  lambda puppet: settle_war_pair(nation_data, puppet, target))
 
-def pull_puppets_into_faction(master, fac, map_data, nation_data):
+def pull_puppets_into_faction(master, fac, nation_data):
     from map_logic.diplomacy.faction_actions import settle_with_faction
 
     def _set_fac(p):
@@ -188,7 +188,7 @@ def finalize_annexation(map_data, nation_data, master, puppet, context, *, force
 
 
 def _references_country(value, country):
-    """Check structured orders and diplomacy for a country ID."""
+    """Check a diplomacy record for a country ID."""
     if isinstance(value, dict):
         return country in value or any(_references_country(item, country) for item in value.values())
     if isinstance(value, (list, tuple)):
@@ -199,7 +199,7 @@ def _references_country(value, country):
 def _clear_country_relationships(nation_data, country):
     """Remove live relations and requests. Preserve historical world events."""
     list_fields = ("at_war_with", "puppets", "guarantees", "military_access")
-    table_fields = ("relations", "temp_modifiers", "truces", "war_durations")
+    table_fields = ("temp_modifiers", "truces", "war_durations")
     queue_fields = ("inbox", "requests")
     for record in nation_data.values():
         if record.get("master") == country:
@@ -251,7 +251,6 @@ def remove_country(context, country, annexer=None):
                 ownership.conquer_province(
                     context, province, "Unclaimed", refresh_visuals=False,
                     check_landless=False, apply_capture_rules=False)
-                province["orders"] = []
             province["cores"] = [core for core in province.get("cores", []) if core != country]
         faction = faction_actions.leave_faction(nation_data, country)
         del nation_data[country]
@@ -267,9 +266,6 @@ def remove_country(context, country, annexer=None):
                 queries.set_unit_owner(unit, annexer, context=context)
             survivors.append(unit)
         province["units"] = survivors
-        if "orders" in province:
-            province["orders"] = [entry for entry in province["orders"]
-                                  if not _references_country(entry, country)]
     _clear_country_relationships(nation_data, country)
     if country in nation_data:
         data = nation_data[country]
@@ -279,10 +275,6 @@ def remove_country(context, country, annexer=None):
     queries.normalize_armies(nation_data, map_data)
     context.centers_need_update = True
     return True
-
-def finalize_release(map_data, nation_data, master, puppet, context):
-    break_puppet_link(nation_data, master, puppet)
-
 
 def finalize_take_puppets(map_data, nation_data, master, target_puppet):
     puppets_to_take = nation_data.get(target_puppet, {}).get("puppets", []).copy()

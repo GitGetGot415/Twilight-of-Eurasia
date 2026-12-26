@@ -27,13 +27,12 @@ class ListSelectScreen(ModalScreen):
     SEARCH_BOX_HEIGHT = 34
     SEARCH_MAX_CHARS = 40
 
-    def __init__(self, game_state, title, prompt, items, on_confirm, *, is_enabled=None,
+    def __init__(self, game_state, title, prompt, items, on_confirm, *,
                  close_on_select=True, background_draw=None, selected_value=None):
         super().__init__(game_state, title)
         self.prompt = prompt
         self.items = list(items)
         self.on_confirm = on_confirm
-        self.is_enabled = is_enabled
         self.close_on_select = close_on_select
         self.background_draw = background_draw
         self.selected_value = selected_value
@@ -64,7 +63,7 @@ class ListSelectScreen(ModalScreen):
             self.background_draw(self.background)
 
     def _item_enabled(self, item):
-        return text_utils.picker_item_label(item) != self.SEPARATOR and (self.is_enabled is None or self.is_enabled(item))
+        return text_utils.picker_item_label(item) != self.SEPARATOR
 
     @staticmethod
     def _item_value(item):

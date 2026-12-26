@@ -34,7 +34,7 @@ def political_power_tooltip_lines(map_screen, font):
         (("Base: ", c.UI_TEXT_LIGHT), (f"{pp_income['base']:+g}", pp_gain_color(pp_income["base"]))),
     ]
     if pp_income["focus"]:
-        rows.append((("National Focus: ", c.UI_TEXT_LIGHT),
+        rows.append((("National focus: ", c.UI_TEXT_LIGHT),
                      (f"{pp_income['focus']:+g}", pp_gain_color(pp_income["focus"]))))
     if pp_income["modifiers"]:
         rows.append((("Modifiers: ", c.UI_TEXT_LIGHT),

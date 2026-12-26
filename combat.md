@@ -66,12 +66,12 @@ Base organization by unit type:
 |---|---|
 | Infantry | 100 |
 | Motorized infantry | 100 |
-| IFV | 80 |
+| IFV | 100 |
 | Destroyer | 80 |
-| Armored car | 70 |
-| Light tank | 60 |
+| Armored car | 80 |
+| Light tank | 70 |
 | Submarine | 60 |
-| Main battle tank | 50 |
+| Main battle tank | 60 |
 
 Infantry research adds +5 per level to infantry, motorized infantry and IFVs. A convoy keeps the organization of the unit it carries.
 

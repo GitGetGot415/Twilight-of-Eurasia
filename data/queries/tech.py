@@ -40,36 +40,18 @@ def get_tech_display_name(tech_key, *, context=None):
     return queries.get_tech_tree(context).get(tech_key, {}).get("display_name", tech_key.replace("_", " ").title())
 
 
-def get_unit_unlock_index(context=None):
-    """Map (tech, level) to the unit names that level unlocks.
-
-    One pass over the unit library. A caller that lists many techs, such as the
-    research screen, builds this once and passes it to get_tech_unlocks instead
-    of making that function scan every unit for every tech.
-    """
-    library = queries.get_unit_library(context)
-    index = {}
-    for name in library:
-        requirement = get_unit_research_requirement(name, library, context=context)
-        if requirement[0] in c.DATED_UNIT_RESEARCH_TRACKS:
-            index.setdefault(requirement, []).append(name)
-    return index
-
-
-def get_tech_unlocks(tech_key, level, *, context=None, unit_unlocks=None):
-    """Returns a list of strings detailing what this tech unlocks.
-
-    `unit_unlocks` is an optional get_unit_unlock_index result for the same context.
-    """
-    if unit_unlocks is None:
-        unit_unlocks = get_unit_unlock_index(context)
+def get_tech_unlocks(tech_key, level, *, context=None):
+    """Returns a list of strings detailing what this tech unlocks."""
     unlocks = []
     if tech_key == "submarine":
-        unlocks.append("Invisible to neutral/enemy nations unless engaged in active combat")
+        unlocks.append("Invisible to neutral/enemy countries unless engaged in active combat")
     effects = queries.get_tech_tree(context).get(tech_key, {}).get("infantry_bonus", {})
     unlocks.extend(_INFANTRY_EFFECT_LABELS[key].format(amount) for key, amount in effects.items())
 
-    unlocks.extend(unit_unlocks.get((tech_key, level), ()))
+    if tech_key in c.DATED_UNIT_RESEARCH_TRACKS:
+        library = queries.get_unit_library(context)
+        unlocks.extend(name for name in library
+                       if get_unit_research_requirement(name, library, context=context) == (tech_key, level))
 
     return unlocks
 
@@ -121,14 +103,13 @@ def research_start_error(tech_name, tech_tree, research):
     return ""
 
 
-def canonical_research_selection(country_data, requested, tech_tree=None, *, context=None):
+def canonical_research_selection(country_data, requested, tech_tree):
     """Preview an ordered selection using the country's progress."""
     if (not isinstance(requested, list) or len(requested) > c.RESEARCH_SLOTS or
             any(not isinstance(tech, str) for tech in requested) or len(set(requested)) != len(requested)):
         raise ValueError("Invalid research selection.")
     if not isinstance(country_data, dict):
         raise ValueError("Unknown country research selection.")
-    tech_tree = queries.get_tech_tree(context) if tech_tree is None else tech_tree
     research = country_data.get("research", {})
     if not isinstance(research, dict):
         raise ValueError("Invalid authoritative research data.")

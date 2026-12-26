@@ -55,7 +55,7 @@ def read_saved_content_summary(directory):
     return result
 
 
-def validated_scenario_name(name, label="Scenario Name"):
+def validated_scenario_name(name, label="Scenario name"):
     """Accept a single portable folder name, or empty text for automatic naming."""
     if not isinstance(name, str):
         raise ValueError(f"{label} must be text.")
@@ -96,7 +96,7 @@ def create_album(name):
 
     Raises ValueError with a player-readable message when the name cannot be used.
     """
-    name = validated_scenario_name(name, label="Album Name")
+    name = validated_scenario_name(name, label="Album name")
     if not name:
         raise ValueError("Enter a name for the album.")
     existing = {folder.casefold() for folder in os.listdir(c.MUSIC_DIR)} if os.path.isdir(c.MUSIC_DIR) else set()
@@ -156,6 +156,13 @@ def delete_album(album):
         raise ValueError(f"Could not delete the album: {error}") from error
 
 
+def _move_up(folder, target):
+    """Move everything in a folder to target, and delete the empty folder."""
+    for item in os.listdir(folder):
+        shutil.move(os.path.join(folder, item), target)
+    shutil.rmtree(folder)
+
+
 def extract_and_flatten_zip(zip_path, extract_target_dir):
     """
     Extracts a zip file and flattens it if the archiver created a redundant root directory.
@@ -180,29 +187,14 @@ def extract_and_flatten_zip(zip_path, extract_target_dir):
         single_folder_path = os.path.join(extract_target_dir, valid_items[0])
         
         if os.path.isdir(single_folder_path):
-            # Move all internal contents up one level into the target directory
-            for item in os.listdir(single_folder_path):
-                shutil.move(os.path.join(single_folder_path, item), extract_target_dir)
-            
-            # Clean up the now-empty redundant folder
-            try:
-                os.rmdir(single_folder_path)
-            except OSError:
-                shutil.rmtree(single_folder_path)
+            _move_up(single_folder_path, extract_target_dir)
     else:
         # Fallback: If there are multiple items but map_data.json is hiding inside a subdirectory
         if not os.path.exists(os.path.join(extract_target_dir, "map_data.json")):
             for item in valid_items:
                 potential_path = os.path.join(extract_target_dir, item)
                 if os.path.isdir(potential_path) and os.path.exists(os.path.join(potential_path, "map_data.json")):
-                    # Found the true map folder, flatten it!
-                    for sub_item in os.listdir(potential_path):
-                        shutil.move(os.path.join(potential_path, sub_item), extract_target_dir)
-                    
-                    try:
-                        os.rmdir(potential_path)
-                    except OSError:
-                        shutil.rmtree(potential_path) # Fallback if hidden files got left behind
+                    _move_up(potential_path, extract_target_dir)
                     break
 
 

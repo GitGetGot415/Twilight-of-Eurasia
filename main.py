@@ -350,7 +350,7 @@ class Controller:
                         next_state.on_enter(self, previous_state)
                         self.active_state = next_state
 
-                screen_runner.run_loading(steps, "Loading Map...", on_done=loaded)
+                screen_runner.run_loading(steps, "Loading map...", on_done=loaded)
                 return
         if next_state_name == "MAP" and not previous_state.prepare_map(self):
             return
@@ -733,16 +733,14 @@ def _start_game():
         if requested_scenario is not None:
             menu.start_scenario(requested_scenario)
 
-    screen_runner.run_loading(map_launch.prepare_scenario_steps(c.SCENARIO_PATH), on_done=open_menu)
+    screen_runner.run_loading(map_launch.prepare_scenario_steps(c.SCENARIO_PATH), "Loading...", open_menu)
     return game
 
 
-def _write_crash_log(crash_log_path=None):
+def _write_crash_log():
     """Writes a crash report and tells the player where it is.
 
-    Reports normally go to ``~/Twilight_of_Eurasia_crash.log``.  ``crash_log_path`` is an
-    internal test hook that lets callers choose a writable location without
-    changing the player's crash-report location.
+    Reports go to ``~/Twilight_of_Eurasia_crash.log``.
 
     Deliberately self-contained (own imports, no reliance on project
     modules) since this runs from the top-level except block, which can be
@@ -771,8 +769,7 @@ def _write_crash_log(crash_log_path=None):
             text,
         )
 
-    if crash_log_path is None:
-        crash_log_path = os.path.expanduser("~/Twilight_of_Eurasia_crash.log")
+    crash_log_path = os.path.expanduser("~/Twilight_of_Eurasia_crash.log")
 
     header_lines = [
         "Twilight of Eurasia crash report",

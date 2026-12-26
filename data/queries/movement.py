@@ -117,8 +117,11 @@ def unit_travel_speeds(context, unit):
     if factor <= 0:
         return 0.0, 0.0
     unit_type = unit.get("type", "")
-    speed = queries.unit_movement_speed(
-        unit, disembarked=unit_type.startswith("Convoy") and "original_speed" in unit)
+    land_speed = None
+    if queries.is_in_transport(unit):
+        carried = queries.get_unit_library(context).get(unit["original_type"], {})
+        land_speed = carried.get("speed", c.DEFAULT_UNIT_SPD)
+    speed = queries.unit_movement_speed(unit, land_speed=land_speed)
     speed *= 1.0 + queries.unit_general_bonus(unit, nation_data, "speed")
     return speed * factor, (speed if is_warship(unit_type, context=context) else c.CONVOY_SPEED) * factor
 
@@ -365,10 +368,11 @@ def _resolve_owned_tile_entry(moving_nation, target_owner, nation_data):
 def _can_enter_owned_tile(moving_nation, target_owner, nation_data):
     """The shared tail of the naval and land movement rules."""
     store = getattr(_DIPLO_LOCAL, "store", None)
-    entry = store["entry"] if store is not None else None
-    if entry is None:
+    if store is None:
         return _resolve_owned_tile_entry(moving_nation, target_owner, nation_data)
 
+    entry = store["entry"]
+    entry = store["entry"]
     # The answer turns on who owns the tile, not which tile it is, so a snapshot
     # only has to settle it once per nation pairing instead of once per tile.
     key = (id(nation_data), moving_nation, target_owner)

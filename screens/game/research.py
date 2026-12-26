@@ -36,7 +36,7 @@ SLOTS_Y = DockedPanelScreen.CONTENT_TOP
 SLOTS_HEIGHT = 40
 SLOT_GAP = 6
 SLOT_TEXT_PAD = 6
-SPECTATOR_HELP_LINES = ("EDIT COUNTRY RESEARCH:", "Click a tech to add it and its prerequisites.",
+SPECTATOR_HELP_LINES = ("Edit country research:", "Click a tech to add it and its prerequisites.",
                         "Click researched tech to remove it and dependents.",
                         "Exit opens Save, Don't save, or Go back.")
 
@@ -114,7 +114,7 @@ class ResearchCountrySelectScreen(ListSelectScreen):
         self.mode = "VIEW"
         items = queries.country_picker_items(queries.get_living_nations(map_screen.world.map_data),
                                              map_screen.world.nation_data, sort_by_name=True)
-        super().__init__(map_screen, "Select Nation's Research", "Select Nation to View or Edit Research:",
+        super().__init__(map_screen, "Country Research", "Select a country",
                          items, self.open_country)
 
     def edit_allowed(self):
@@ -230,12 +230,12 @@ class ResearchDetailsScreen(ModalScreen):
         if pts_per_day <= 0:
             warning = "Normal research is halted at full Authoritarian."
         elif pts_accumulated < cost:
-            warning = f"Estimated Actual Time: >{MAX_RESEARCH_SIMULATION_DAYS}d"
+            warning = f"Estimated actual time: >{MAX_RESEARCH_SIMULATION_DAYS}d"
         elif actual_days > base_days:
             if time_manager is not None:
-                warning = f"Ahead of Time Penalty! Est. {actual_days}d ({time_manager.date_string_in_days(actual_days)})"
+                warning = f"Ahead of time penalty! Est. {actual_days}d ({time_manager.date_string_in_days(actual_days)})"
             else:
-                warning = f"Ahead of Time Penalty! Estimated Actual Time: ~{actual_days}d"
+                warning = f"Ahead of time penalty! Estimated actual time: ~{actual_days}d"
         self.warning_icon_size = max(16, fonts.get("normal").get_height())
         self.warning_icon = ui_elements.scale_icon(ICON_WARNING, self.warning_icon_size) if warning else None
         # The warning wraps beside its icon; its extra lines push the body down.
@@ -267,7 +267,7 @@ class ResearchDetailsScreen(ModalScreen):
         width = MODAL_WIDTH - MODAL_TEXT_X - MODAL_TEXT_RIGHT_MARGIN
         self.modal_unlock_surfaces = [font.render(line, True, (150, 255, 150))
             for unlock in self.modal_unlocks
-            for line in wrap_text(f"- {queries.get_unit_display_name(unlock, self.unit_library)}", font, width)]
+            for line in wrap_text(f"- {unlock}", font, width)]
         self.modal_unlock_line_step = self.modal_body_line_step
 
     def _action(self):
@@ -277,16 +277,16 @@ class ResearchDetailsScreen(ModalScreen):
             # The one slot the action button lives in, so an onlooker has no
             # route to start or pause research at all rather than a
             # disabled-looking button that still fires.
-            return "Spectator: Read Only", "grey", lambda: None
+            return "Spectator: read only", "grey", lambda: None
         status = self.node["status"]
         if status == "AVAILABLE":
             if len(research.subject_data.get("research_queue", [])) >= c.RESEARCH_SLOTS:
-                return "Slots Full", "grey", lambda: None
-            return "Start Research", "blue", self.start_research
+                return "Slots full", "grey", lambda: None
+            return "Start research", "blue", self.start_research
         if status == "RESEARCHING":
             return "Pause", "orange", self.pause_research
         if status == "LOCKED":
-            return "Missing Reqs", "red", lambda: None
+            return "Missing reqs", "red", lambda: None
         if status == "COMPLETED":
             return "Researched", "green", lambda: None
         return None
@@ -355,16 +355,15 @@ class ResearchDetailsScreen(ModalScreen):
         for entity in entities_to_show:
             # Draw a sub-header if the tech unlocks multiple things or if the unlocked item has a different name than the tech
             if entity != self.entity_name or len(entities_to_show) > 1:
-                label = queries.get_unit_display_name(entity, self.unit_library)
+                label = entity
                 surface.blit(font_small.render(f"Stats for {label}:", True, c.COLOR_GOLD_HIGHLIGHT), (text_x, y_off))
                 y_off += self.modal_subhead_step
 
             if entity in self.unit_library:
                 s = self.unit_library[entity]
 
-                # --- MODIFIED COMBAT STATS STRING ---
                 draw_combat_stats(
-                    surface, font_small, "Combat Stats:   ",
+                    surface, font_small, "Combat stats:   ",
                     s.get('attack', 0), s.get('defense', 0), s.get('health', 0), s.get('speed', 0),
                     text_x, y_off, (200, 200, 200)
                 )
@@ -379,7 +378,7 @@ class ResearchDetailsScreen(ModalScreen):
                 )
                 y_off += self.modal_body_line_step
 
-                txt1 = f"Training Time: {max(1, s.get('training_days', 1))}d"
+                txt1 = f"Training time: {max(1, s.get('training_days', 1))}d"
                 surface.blit(font_small.render(txt1, True, c.UI_TEXT_LIGHT), (text_x, y_off))
                 y_off += self.modal_body_line_step
 
@@ -531,20 +530,12 @@ class ResearchScreen(DockedPanelScreen):
         years = self.tech_tree.get(tech_key, {}).get("years", [c.START_YEAR])
         return years[min(max(lvl, 1) - 1, len(years) - 1)]
 
-    def get_display_name(self, tech_key, lvl):
-        """Show the research name or the unlocked unit's label."""
-        return queries.get_unit_display_name(self.get_entity_name(tech_key, lvl), self.unit_library)
-
     def get_entity_name(self, tech_key, lvl):
         """The content identifier of a technology level or its unlocked unit.
 
-        Explicit level names take precedence. Dated tracks use their equipment
-        year, and other multi-level tracks use Roman numerals.
+        Dated tracks use their equipment year, and other multi-level tracks use Roman numerals.
         """
         tech = self.tech_tree.get(tech_key, {})
-        level_name = tech.get("level_names", {}).get(str(lvl))
-        if level_name:
-            return level_name
         content_name = tech.get("display_name")
         base_name = tech_key.replace('_', ' ').title()
         if tech_key in c.DATED_UNIT_RESEARCH_TRACKS:
@@ -552,10 +543,10 @@ class ResearchScreen(DockedPanelScreen):
 
         if content_name:
             if self.tech_tree[tech_key]["max_lvl"] > 1:
-                return f"{content_name} {c.ROMAN_NUMERALS.get(lvl, str(lvl))}"
+                return f"{content_name} {c.roman_numeral(lvl)}"
             return content_name
 
-        return f"{base_name} {c.ROMAN_NUMERALS.get(lvl, str(lvl))}"
+        return f"{base_name} {c.roman_numeral(lvl)}"
 
     def year_to_x(self, year, include_scroll=True):
         """Screen x of a year on the timeline. The node buttons position
@@ -597,14 +588,10 @@ class ResearchScreen(DockedPanelScreen):
         self.center_timeline_on_current_year()
         self.refresh_ui()
 
-    def _mark_draft_changed(self):
-        self.map_screen.invalidate_map_presentation_cache()
-
     def refresh_ui(self):
         self.elements = []
         # "is the subject a real nation" rather than "is the player not None":
-        # the literal "Spectator" is not a key in nation_data, which is what
-        # used to make this screen unreachable for them at all.
+        # the literal "Spectator" is not a key in nation_data.
         if not self.map_screen or self.subject not in self.map_screen.world.nation_data:
             return
         player_data = self.subject_data
@@ -648,13 +635,12 @@ class ResearchScreen(DockedPanelScreen):
             year = node["year"]
             base_y = node["base_y"]
             
-            display_name = self.get_display_name(tech_key, lvl)
-            entity_name = self.get_entity_name(tech_key, lvl)
+            display_name = self.get_entity_name(tech_key, lvl)
             tech = self.tech_tree[tech_key]
             presentation = {**NODE_DEFAULTS, **CATEGORY_NODE_SETTINGS.get(tech["category"], {}),
                             **TECH_NODE_SETTINGS.get(tech_key, {})}
             raw_btn_w, raw_btn_h = c.SIZES[presentation["button_size"]]
-            icon_name = tech.get("level_icons", {}).get(str(lvl), entity_name)
+            icon_name = tech.get("level_icons", {}).get(str(lvl), display_name)
 
             btn_w = max(1, int(tech.get("button_width", raw_btn_w)))
             btn_h = max(1, int(raw_btn_h))
@@ -775,7 +761,7 @@ class ResearchScreen(DockedPanelScreen):
         except ValueError as error:
             self.map_screen.show_feedback(str(error))
             return
-        self._mark_draft_changed()
+        self.map_screen.invalidate_map_presentation_cache()
         self._close_research_screen()
 
     def exit_screen(self):
@@ -825,7 +811,7 @@ class ResearchScreen(DockedPanelScreen):
                 self.map_screen.show_feedback(reason)
                 return
             name = queries.get_tech_display_name(tech_name, context=self.map_screen)
-            self.map_screen.show_feedback(f"TECH FINISHED: {name}")
+            self.map_screen.show_feedback(f"Tech finished: {name}")
         else:
             requested = [project["tech_name"] for project in player_data.get("research_queue", [])]
             try:
@@ -833,7 +819,7 @@ class ResearchScreen(DockedPanelScreen):
             except ValueError as error:
                 self.map_screen.show_feedback(str(error))
                 return
-        self._mark_draft_changed()
+        self.map_screen.invalidate_map_presentation_cache()
         self.refresh_ui()
 
     def pause_research(self, tech_name):
@@ -847,7 +833,7 @@ class ResearchScreen(DockedPanelScreen):
         except ValueError as error:
             self.map_screen.show_feedback(str(error))
             return
-        self._mark_draft_changed()
+        self.map_screen.invalidate_map_presentation_cache()
         self.refresh_ui()
 
     def draw_timeline_axis(self, surface):

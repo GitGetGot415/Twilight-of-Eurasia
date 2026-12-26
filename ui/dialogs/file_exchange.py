@@ -30,27 +30,13 @@ def export_with_overwrite_confirmation(file_path, export):
 
 
 def choose_save_destination(default_path, on_ready, *, game_state=None,
-                            title="Save As", directory=False, allow_copy=False):
+                            title="Save As", directory=False):
     """Choose a destination before writing. on_ready receives (path, overwrite)."""
     def picked(path):
         if not path:
             return
         if directory and os.path.lexists(path) and not os.path.isdir(path):
             dialogs.show_error(title, "A file already uses this folder name.")
-            return
-        if directory and allow_copy and os.path.isdir(path):
-            def chosen(answer):
-                if answer is True:
-                    on_ready(path, True)
-                elif answer is False:
-                    number = 1
-                    while os.path.lexists(f"{path}-{number}"):
-                        number += 1
-                    on_ready(f"{path}-{number}", False)
-            dialogs.ask_yes_no(
-                "Scenario Already Exists", f'"{os.path.basename(path)}" already exists in:\n'
-                f"{os.path.dirname(path)}\n\nOverwrite it, save a numbered copy, or cancel?",
-                chosen, yes_label="Overwrite", no_label="Save Copy", back_label="Cancel")
             return
         exists = os.path.lexists(path)
         return export_with_overwrite_confirmation(path, lambda: on_ready(path, exists))
@@ -123,8 +109,7 @@ def open_saved_content_folder(game_state, title, start_dir, on_selected):
 def import_archive_to_dir(game_state, target_parent_dir, on_success=None):
     """Prompts for an archive and unpacks it into a folder named after the archive.
 
-    Shared by the save and scenario import buttons; both used to open their own
-    transient Tk root and duplicate the "_imported" collision suffix logic.
+    Shared by the save and scenario import buttons.
     """
     def _after_pick(file_path):
         if not file_path:
