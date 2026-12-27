@@ -76031,26 +76031,7 @@
     "center": [1973, 1066],
     "neighbors": [5428],
     "owner": "United Kingdom",
-    "units": [
-      {
-        "unit_id": "6c3dcd74ea6c462cb1b0964c7dd561a6",
-        "type": "Infantry Type 1990",
-        "owner": "Soviet Union",
-        "custom_name": "46th Infantry Division (1990)"
-      },
-      {
-        "unit_id": "389316fd5bc5406f80078b5175a95bb3",
-        "type": "Destroyer Type 1990",
-        "owner": "Soviet Union",
-        "custom_name": "10th Destroyer (1990)"
-      },
-      {
-        "unit_id": "cb17c9da6fe74404a100b51dd03fbfc7",
-        "type": "Submarine Type 1990",
-        "owner": "Soviet Union",
-        "custom_name": "3rd Submarine (1990)"
-      }
-    ],
+    "units": [],
     "buildings": ["Civilian Factory"],
     "cores": ["France"],
     "state": "Fort-de-France",
