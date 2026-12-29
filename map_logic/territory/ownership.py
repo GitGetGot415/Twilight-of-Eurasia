@@ -135,7 +135,8 @@ def retire_landless_nation(context, nation, *, force=False, annexer=None):
 
     force=True permits annexation to end a faction-backed exile.
     annexer, the country that took its last land, is announced as annexing it
-    (actions.announce_annexation).
+    (actions.announce_annexation). In a war the victors capture part of its
+    equipment (peace.capture_equipment).
 
     A faction member is an exception: it remains as a government in exile.
     Faction membership is the canonical backing for that status, so it retains
@@ -160,9 +161,12 @@ def retire_landless_nation(context, nation, *, force=False, annexer=None):
         # remains a valid government in exile.
         return
 
+    from map_logic.diplomacy import peace, war_actions
+    if annexer is not None:
+        peace.capture_equipment(context, nation, annexer)
+
     # Nobody is still allied with, at war with, or in a bloc with a nation
     # that no longer holds any ground.
-    from map_logic.diplomacy import war_actions
     from map_logic.diplomacy.faction_actions import leave_faction, promote_new_leader
     fac = queries.get_country_faction(nation, world_state.nation_data)
     was_leader = queries.is_faction_leader(nation, world_state.nation_data)

@@ -77,4 +77,6 @@ Infantry research adds +5 per level to infantry, motorized infantry and IFVs. A 
 
 Divisions also swap old equipment for better models from the stockpile (up to 10% a day), when no unit is short of that equipment.
 
-**Code:** organization in [hour_processor.py](map_logic/system32/hour_processor.py) (`ORG_REGEN_PER_HOUR`, end of `process_battles`); health, equipment and ships in [industry_processor.py](map_logic/system32/industry_processor.py) (`_reinforce`, `REINFORCE_PER_DAY` in [constants.py](data/constants.py)); refilling and upgrading in [equipment.py](data/queries/equipment.py) (`supply`, `improve`).
+When a country is beaten and annexed in a war, the victors capture 50% of its equipment (`capitulation_equipment_share` rule): its stockpile, its divisions' equipment and that of its units in training. They divide it by the victory points each holds. Stored ships are captured in whole numbers, rounded down; ships at sea are not captured. The rest is lost.
+
+**Code:** organization in [hour_processor.py](map_logic/system32/hour_processor.py) (`ORG_REGEN_PER_HOUR`, end of `process_battles`); health, equipment and ships in [industry_processor.py](map_logic/system32/industry_processor.py) (`_reinforce`, `REINFORCE_PER_DAY` in [constants.py](data/constants.py)); refilling and upgrading in [equipment.py](data/queries/equipment.py) (`supply`, `improve`); captured equipment in [peace.py](map_logic/diplomacy/peace.py) (`capture_equipment`).

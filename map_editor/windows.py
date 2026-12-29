@@ -1934,6 +1934,7 @@ RULE_SETTINGS = (
     ("ai_disabled", "AI disabled", bool),
     ("force_time_appropriate_research", "Research set by the start year", bool),
     ("truce_days", f"Truce days after peace ({c.MIN_TRUCE_DAYS}-{c.MAX_TRUCE_DAYS})", int),
+    ("capitulation_equipment_share", "Equipment captured at capitulation (0-1)", float),
     ("damage_at_zero_health", "Damage at 0 health (0-1)", float),
     ("defense_at_zero_health", "Defense at 0 health (0-1)", float),
     ("ai_war_chance", "AI war chance (0 = off)", float),
@@ -1958,6 +1959,7 @@ RULE_SETTINGS = (
 # Each must lie in its range.
 RULE_RANGES = {
     "truce_days": (c.MIN_TRUCE_DAYS, c.MAX_TRUCE_DAYS),
+    "capitulation_equipment_share": (0, 1),
     "damage_at_zero_health": (0, 1),
     "defense_at_zero_health": (0, 1),
     "ai_war_chance": (0, 1),

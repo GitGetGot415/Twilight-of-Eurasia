@@ -16,6 +16,7 @@ IFVS = "IFVs"
 ARMORED_CARS = "Armored cars"
 LIGHT_TANKS = "Light tanks"
 MBTS = "MBTs"
+SLOTS = (RIFLES, TRUCKS, IFVS, ARMORED_CARS, LIGHT_TANKS, MBTS)
 
 # Unit families that supply rifle tiers or are excluded from division templates.
 RIFLE_SOURCE_FAMILY = "Infantry"

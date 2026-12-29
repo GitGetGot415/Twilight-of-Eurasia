@@ -6,6 +6,7 @@
         "damage_at_zero_health": 0.0,
         "fog_of_war_strength": "normal",
         "truce_days": 180,
+        "capitulation_equipment_share": 0.5,
         "defense_at_zero_health": 0.0,
         "ai_war_chance": 0.25,
         "ai_war_ratio": 1.5,

@@ -159,7 +159,7 @@ def pull_puppets_out_of_faction(master, nation_data):
     apply_to_puppets_recursively(master, nation_data, _clear_fac)
 
 def finalize_annexation(map_data, nation_data, master, puppet, context, *, force=False):
-    """Transfer the puppet's land, units and subjects to its new owner.
+    """Transfer the puppet's land, units, stockpile and subjects to its new owner.
 
     The console's forced annexation handles its own map refresh.
     """
@@ -179,6 +179,10 @@ def finalize_annexation(map_data, nation_data, master, puppet, context, *, force
         for unit in prov.get("units", []):
             if unit.get("owner") == puppet:
                 queries.set_unit_owner(unit, master, context=context)
+
+    # peace imports modules that import this one.
+    from map_logic.diplomacy import peace
+    peace.take_stockpile(context, puppet, master)
 
     # Annexation ends the puppet's faction membership and any government in exile.
     retire_landless_nation(context, puppet, force=True, annexer=master)

@@ -42,7 +42,7 @@ Combat uses the core of the unit's own country on the province being fought over
 
 ## Other uses
 
-- **Capitulation:** a country gives up when enemies hold 80% of its pre-war land's victory points. With no pre-war record, its cores count as that land.
+- **Capitulation:** a country gives up when enemies hold 80% of its pre-war land's victory points. With no pre-war record, its cores count as that land. The same victory points decide how the victors divide its captured equipment ([combat.md](combat.md)).
 - **Event conditions:** "Occupying Core Of" and "Occupying All Cores Of".
 - **Removed countries:** when a country is deleted, its cores are wiped from every province. Note that deletion and annexation are two seperate things.
 

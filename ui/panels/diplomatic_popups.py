@@ -276,13 +276,13 @@ def _notice_hours(map_screen):
 def _concerns_player(map_screen, message, about, nation_data):
     """Whether a notice is about the player's country: it joined an ally's war,
     or is a side of the declared war, the annexation or the new faction, itself
-    or by faction. actions.announce already sent the countries in any other
+    or by faction, or it received the annexed country's equipment. actions.announce already sent the countries in any other
     event their own message, so its notices never are."""
     player = map_screen.session.human_country
     kind = message.get("type")
     if not player or kind == actions.DIPLOMATIC_EVENT:
         return False
-    if kind not in (actions.WAR_DECLARED, actions.ANNEXED, actions.FACTION_CREATED):
+    if message.get("personal") or kind not in (actions.WAR_DECLARED, actions.ANNEXED, actions.FACTION_CREATED):
         return True
     return any(nation == player or queries.are_in_same_faction(player, nation, nation_data)
                for nation in (message.get("sender"), about) if nation)

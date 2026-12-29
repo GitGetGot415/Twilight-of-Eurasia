@@ -91,12 +91,13 @@ def _queue_alert(context, inbox, sender, text, about, kind, **fields):
     del inbox[INBOX_LIMIT:]
 
 
-def notify(context, country, sender, text, about=None, kind="DIPLOMACY"):
-    """Send a country-specific popup (kind: a war notice type) to the player controlling that country."""
+def notify(context, country, sender, text, about=None, kind="DIPLOMACY", **fields):
+    """Send a country-specific popup (kind: a war notice type) to the player controlling that country.
+    With personal=True a notice is a popup even when the country is no side of the event."""
     if not is_human(context, country):
         return
     inbox = world_for(context).nation_data[country].setdefault("inbox", [])
-    _queue_alert(context, inbox, sender, text, None if about == country else about, kind)
+    _queue_alert(context, inbox, sender, text, None if about == country else about, kind, **fields)
 
 
 def notify_spectator(context, sender, text, about=None, kind="DIPLOMACY"):
@@ -189,9 +190,15 @@ def declare_war(context, country, target):
 
 # --- Factions ---
 
+def annexation_text(nation_data, country, annexer):
+    return (f"{queries.get_country_display_name(country, nation_data)} has been annexed by "
+            f"{queries.get_country_display_name(annexer, nation_data)}.")
+
+
 def announce_annexation(context, country, annexer):
     """Every annexation is announced to every player, as a declaration of war is.
-    Several steps of one annexation can report it on the same day: it is announced once."""
+    Several steps of one annexation can report it on the same day: it is announced once.
+    A player that received equipment already has it, with the amounts (peace.py)."""
     world = world_for(context)
     nation_data = world.nation_data
     if country not in nation_data or annexer not in nation_data or annexer == country:
@@ -204,8 +211,7 @@ def announce_annexation(context, country, annexer):
     if any(message.get("type") == ANNEXED and message.get("date") == date
            and message.get("about", player) == country for message in inbox):
         return
-    announce(context, annexer, f"{_name(world, country)} has been annexed by {_name(world, annexer)}.", country,
-             kind=ANNEXED)
+    announce(context, annexer, annexation_text(nation_data, country, annexer), country, kind=ANNEXED)
 
 
 def announce_faction(context, country):
