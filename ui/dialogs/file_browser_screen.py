@@ -68,6 +68,11 @@ GAME_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__
 # .py	        # Python.png
 # .svg	        # SVG.png
 # .txt	        # Text.png
+# .md	        # Markdown.png
+# .pdf	        # PDF.png
+# .js	        # JavaScript.png
+# .java	        # Java.png
+# .eurasia	    # eurasia.png
 
 # Files in FILE_SYSTEM_ICONS_DIR.
 FOLDER_ICON = "Folder.png"
@@ -78,12 +83,16 @@ FILE_ICON = "Generic File.png"
 EXTENSION_ICONS = {
     **dict.fromkeys(IMAGE_EXTENSIONS, "Image.png"),
     **dict.fromkeys(c.MUSIC_AUDIO_EXTENSIONS, "Audio.png"),
-    c.ARCHIVE_EXTENSION.lower(): "Zip.png",
+    c.ARCHIVE_EXTENSION.lower(): "eurasia.png",
     ".zip": "Zip.png",
     ".json": "JSON.png",
     ".py": "Python.png",
     ".svg": "SVG.png",
     ".txt": "Text.png",
+    ".md": "Markdown.png",
+    ".pdf": "PDF.png",
+    ".js": "JavaScript.png",
+    ".java": "Java.png",
 }
 
 ROW_SELECTED_STYLE = {"color": c.UI_COLORS["blue"][0], "gradient_strength": 1.0}
