@@ -51,43 +51,16 @@ def move_item(items, index, offset):
     return items, target
 
 
-def describe_rule(rule, parameters):
-    """One line for a stored rule, in the game's own wording."""
-    values = {}
-    for field in rule.fields:
-        value = (parameters or {}).get(field)
-        if field == "states":
-            value = ", ".join("Capital" if state == scenario_options.CAPITAL_STATE else state for state in value or [])
-        elif field in scenario_options.TOGGLE_FIELDS:
-            value = scenario_options.toggle_text(field, value)
-        elif value is None and field in ("country", "source_country", "unit_type", "request"):
-            value = "Any"
-        elif field == "request":
-            value = scenario_options.DIPLOMATIC_ACTIONS.get(value, value)
-        elif field == "subject":
-            value = value or "This country"
-        elif field == "quantity" and value is None and field in rule.optional_fields:
-            value = NUMBER_FIELDS[field]
-        elif field == "equipment":
-            value = scenario_options.equipment_label(value)
-        values[field] = value
+def describe_entry(world, rules, entry):
+    """One line for a stored rule entry, in the game's own wording. An entry the game would
+    not load shows as it is stored."""
     try:
-        if "operation" in values:
-            values["change"] = scenario_options.variable_change(values)
-        text = rule.description.format(**values)
-    except (KeyError, IndexError):
-        return rule.label
-    stats = scenario_options.stat_lines(parameters or {})
-    return f"{text}: {', '.join(stats)}" if stats else text
-
-
-def describe_entry(rules, entry):
-    """One line for a stored rule entry, "not" included."""
-    rule = rules.get(entry.get("kind"))
-    if rule is None:
+        scenario_options.validate_entries([entry], rules, "")
+    except ValueError:
         return str(entry)
-    text = describe_rule(rule, scenario_options.entry_parameters(entry))
-    return f"Not: {text}" if entry.get("not") else text
+    text = scenario_options.describe(world.game_world(), entry, rules)
+    stats = scenario_options.stat_lines(entry)
+    return f"{text}: {', '.join(stats)}" if stats else text
 
 
 DISCARD_QUESTION = "Discard changes?"
@@ -669,6 +642,71 @@ class RuleDialog(Dialog):
         return result
 
 
+class RuleList:
+    """A titled list of game rules (conditions or effects) with Add, Edit and Remove. An event's
+    rules also move Up and Down (`move`), and its conditions have a chain operator (`chain`)."""
+
+    def __init__(self, master, app, row, title, rules, *, height=3, chain=False, move=False, on_change=None):
+        self.app, self.rules, self.entries = app, rules, None
+        self.chain, self.on_change = chain, on_change
+        ttk.Label(master, text=title, font=("Segoe UI", 9, "bold")).grid(row=row, column=0, columnspan=2,
+                                                                       sticky="w", pady=(6, 0))
+        frame, self.box = widgets.list_box(master, height)
+        frame.grid(row=row + 1, column=0, columnspan=2, sticky="nsew")
+        self.box.bind("<Double-Button-1>", lambda e: self._edit_selected())
+        buttons = [("Add", lambda: self._edit(None)), ("Edit", self._edit_selected), ("Remove", self._remove)]
+        if move:
+            buttons += [("Up", lambda: self._move(-1)), ("Down", lambda: self._move(1))]
+        widgets.buttons(master, *buttons).grid(row=row + 2, column=0, columnspan=2, sticky="w", pady=(2, 0))
+
+    def load(self, entries):
+        """Show a copy of the entries. None: nothing is selected that could own rules."""
+        self.entries = None if entries is None else copy.deepcopy(list(entries))
+        widgets.fill(self.box, [self._line(index, entry) for index, entry in enumerate(self.entries or ())])
+
+    def _line(self, index, entry):
+        text = describe_entry(self.app.world, self.rules, entry)
+        if not self.chain:
+            return text
+        return f"{'IF' if index == 0 else entry.get('chain', 'AND')} {text}"
+
+    def _change(self, entries):
+        self.load(entries)
+        if self.on_change is not None:
+            self.on_change()
+
+    def _edit_selected(self):
+        index = widgets.selected(self.box)
+        if index is not None:
+            self._edit(index)
+
+    def _edit(self, index):
+        if self.entries is None:
+            return
+        current = self.entries[index] if index is not None else None
+        result = RuleDialog(self.box.winfo_toplevel(), self.app, "Rule", self.rules, current, chain=self.chain).run()
+        if result is None:
+            return
+        entries = list(self.entries)
+        if index is None:
+            entries.append(result)
+        else:
+            entries[index] = result
+        self._change(entries)
+
+    def _remove(self):
+        index = widgets.selected(self.box)
+        if index is not None:
+            self._change([entry for i, entry in enumerate(self.entries) if i != index])
+
+    def _move(self, offset):
+        index = widgets.selected(self.box)
+        if index is not None:
+            entries, index = move_item(self.entries, index, offset)
+            self._change(entries)
+            self.box.selection_set(index)
+
+
 # --- Research ------------------------------------------------------------------
 
 class ResearchWindow(Window):
@@ -804,19 +842,8 @@ class FocusTreeWindow(Window):
         ttk.Label(form, text="Excludes").grid(row=6, column=0, sticky="nw")
         frame, self.exclusive = widgets.list_box(form, 4, toggle=True)
         frame.grid(row=6, column=1, sticky="ew", pady=2)
-        self.rule_lists = {}
-        row = 7
-        for field, title, rules in FOCUS_LISTS:
-            ttk.Label(form, text=title, font=("Segoe UI", 9, "bold")).grid(row=row, column=0, columnspan=2,
-                                                                         sticky="w", pady=(6, 0))
-            frame, box = widgets.list_box(form, 3)
-            frame.grid(row=row + 1, column=0, columnspan=2, sticky="ew")
-            widgets.buttons(form, ("Add", lambda f=field, r=rules: self._edit_rule(f, r, None)),
-                     ("Edit", lambda f=field, r=rules: self._edit_rule(f, r, widgets.selected(self.rule_lists[f]))),
-                     ("Remove", lambda f=field: self._remove_rule(f))).grid(row=row + 2, column=0, columnspan=2,
-                                                                          sticky="w", pady=(2, 0))
-            self.rule_lists[field] = box
-            row += 3
+        self.rule_lists = {field: RuleList(form, app, 7 + index * 3, title, rules)
+                           for index, (field, title, rules) in enumerate(FOCUS_LISTS)}
         self._load()
 
     # Tree storage
@@ -902,9 +929,9 @@ class FocusTreeWindow(Window):
         others = self._others()
         widgets.fill(self.prerequisites, [self.tree[i]["name"] for i in others])
         widgets.fill(self.exclusive, [self.tree[i]["name"] for i in others])
+        for field, rule_list in self.rule_lists.items():
+            rule_list.load(None if node is None else node.get(field, []))
         if node is None:
-            for box in self.rule_lists.values():
-                widgets.fill(box, [])
             return
         self.name.insert(0, node.get("name", ""))
         self.days.set(node.get("days", 30))
@@ -914,8 +941,6 @@ class FocusTreeWindow(Window):
             for position, other in enumerate(others):
                 if other in node.get(field, []):
                     box.selection_set(position)
-        for field, _title, rules in FOCUS_LISTS:
-            widgets.fill(self.rule_lists[field], [describe_entry(rules, entry) for entry in node.get(field, [])])
 
     def _store_form(self):
         node = self.tree.get(self.selected)
@@ -947,34 +972,13 @@ class FocusTreeWindow(Window):
                 node[field] = chosen
             else:
                 node.pop(field, None)
-
-    def _edit_rule(self, field, rules, index):
-        node = self.tree.get(self.selected)
-        if node is None:
-            return
-        self._store_form()
-        entries = list(node.get(field, []))
-        current = entries[index] if index is not None else None
-        result = RuleDialog(self, self.app, "Focus rule", rules, current).run()
-        if result is None:
-            return
-        if index is None:
-            entries.append(result)
-        else:
-            entries[index] = result
-        node[field] = entries
-        self._load_form()
-
-    def _remove_rule(self, field):
-        node = self.tree.get(self.selected)
-        index = widgets.selected(self.rule_lists[field])
-        if node is None or index is None:
-            return
-        self._store_form()
-        node[field] = [entry for i, entry in enumerate(node.get(field, [])) if i != index]
-        if not node[field]:
-            del node[field]
-        self._load_form()
+        for field, rule_list in self.rule_lists.items():
+            if rule_list.entries == node.get(field, []):
+                continue  # A stored empty list stays as it is.
+            if rule_list.entries:
+                node[field] = rule_list.entries
+            else:
+                node.pop(field, None)
 
     # Canvas
 
@@ -1079,46 +1083,6 @@ def _positive_number(widget, default):
         return max(0, round(float(widget.get()), 6))
     except ValueError:
         return default
-
-
-class RuleList:
-    """A titled list of game rules (conditions or effects) with Add, Edit and Remove."""
-
-    def __init__(self, master, app, row, title, rules):
-        self.app, self.rules, self.entries = app, rules, []
-        ttk.Label(master, text=title, font=("Segoe UI", 9, "bold")).grid(row=row, column=0, columnspan=2,
-                                                                       sticky="w", pady=(6, 0))
-        frame, self.box = widgets.list_box(master, 3)
-        frame.grid(row=row + 1, column=0, columnspan=2, sticky="ew")
-        self.box.bind("<Double-Button-1>", lambda e: self._edit_selected())
-        widgets.buttons(master, ("Add", lambda: self._edit(None)), ("Edit", self._edit_selected),
-                        ("Remove", self._remove)).grid(row=row + 2, column=0, columnspan=2, sticky="w", pady=(2, 0))
-
-    def load(self, entries):
-        self.entries = copy.deepcopy(list(entries))
-        widgets.fill(self.box, [describe_entry(self.rules, entry) for entry in self.entries])
-
-    def _edit_selected(self):
-        index = widgets.selected(self.box)
-        if index is not None:
-            self._edit(index)
-
-    def _edit(self, index):
-        current = self.entries[index] if index is not None else None
-        result = RuleDialog(self.box.winfo_toplevel(), self.app, "Rule", self.rules, current).run()
-        if result is None:
-            return
-        entries = list(self.entries)
-        if index is None:
-            entries.append(result)
-        else:
-            entries[index] = result
-        self.load(entries)
-
-    def _remove(self):
-        index = widgets.selected(self.box)
-        if index is not None:
-            self.load([entry for i, entry in enumerate(self.entries) if i != index])
 
 
 class ModifierDialog(Dialog):
@@ -1771,27 +1735,27 @@ class EventsWindow(Window):
         ttk.Label(header, text="Runs for").pack(side="left", padx=(16, 4))
         self.trigger.pack(side="left")
         self.trigger.bind("<<ComboboxSelected>>", lambda e: self._store_header())
-        self.lists = {}
-        for field, title in (("conditions", "Conditions"), ("actions", "Actions")):
-            ttk.Label(right, text=title, font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(10, 0))
-            frame, box = widgets.list_box(right, 9)
-            frame.pack(fill="both", expand=True)
-            box.bind("<Double-Button-1>", lambda e, f=field: self._edit_row(f, widgets.selected(self.lists[f])))
-            widgets.buttons(right, ("Add", lambda f=field: self._edit_row(f, None)),
-                     ("Edit", lambda f=field: self._edit_row(f, widgets.selected(self.lists[f]))),
-                     ("Remove", lambda f=field: self._remove_row(f)),
-                     ("Up", lambda f=field: self._move_row(f, -1)),
-                     ("Down", lambda f=field: self._move_row(f, 1))).pack(anchor="w", pady=4)
-            self.lists[field] = box
+        lists = ttk.Frame(right)
+        lists.pack(fill="both", expand=True)
+        lists.columnconfigure(1, weight=1)
+        lists.rowconfigure((1, 4), weight=1)
+        self.rule_lists = {
+            "conditions": RuleList(lists, app, 0, "Conditions", scripted_events.CONDITIONS, height=9,
+                                   chain=True, move=True, on_change=self._store_rules),
+            "actions": RuleList(lists, app, 3, "Actions", scripted_events.ACTIONS, height=9,
+                                move=True, on_change=self._store_rules)}
         panes.add(right, weight=2)
         self._refresh()
 
     def _refresh(self, keep=None):
-        widgets.fill(self.event_list, [self._event_summary(i, event) for i, event in enumerate(self.events)])
+        self._fill_events(keep)
         widgets.fill(self.variable_list, [f"{v['name']} ({v['type']}) = {v['value']}" for v in self.variables])
+        self._select_event()
+
+    def _fill_events(self, keep):
+        widgets.fill(self.event_list, [self._event_summary(i, event) for i, event in enumerate(self.events)])
         if keep is not None and keep < len(self.events):
             self.event_list.selection_set(keep)
-        self._select_event()
 
     @staticmethod
     def _event_summary(index, event):
@@ -1799,20 +1763,17 @@ class EventsWindow(Window):
                             else "?" for action in event.get("actions", [])) or "no actions"
         return f"{index + 1}. {actions}  [{event.get('trigger_type', 'AI Only')}]"
 
-    @staticmethod
-    def _condition_summary(index, condition):
-        prefix = "IF" if index == 0 else condition.get("chain", "AND")
-        return f"{prefix} {describe_entry(scripted_events.CONDITIONS, condition)}"
-
     def _select_event(self):
         self.current = widgets.selected(self.event_list)
         event = self.events[self.current] if self.current is not None else None
         self.fire_once.set(event.get("fire_once", True) if event else True)
         self.trigger.set(event.get("trigger_type", "AI Only") if event else "")
-        widgets.fill(self.lists["conditions"], [self._condition_summary(i, condition)
-                                                for i, condition in enumerate(event.get("conditions", []))] if event else [])
-        widgets.fill(self.lists["actions"], [describe_entry(scripted_events.ACTIONS, action)
-                                             for action in event.get("actions", [])] if event else [])
+        for field, rule_list in self.rule_lists.items():
+            rule_list.load(None if event is None else event.get(field, []))
+
+    def _store_rules(self):
+        self.events[self.current].update((field, rule_list.entries) for field, rule_list in self.rule_lists.items())
+        self._fill_events(self.current)
 
     def _store_header(self):
         if self.current is not None:
@@ -1833,38 +1794,6 @@ class EventsWindow(Window):
     def _move_event(self, offset):
         self.events, index = move_item(self.events, self.current, offset)
         self._refresh(keep=index)
-
-    def _edit_row(self, field, index):
-        if self.current is None:
-            return
-        rows = self.events[self.current].setdefault(field, [])
-        current = rows[index] if index is not None else None
-        if field == "conditions":
-            result = RuleDialog(self, self.app, "Event condition", scripted_events.CONDITIONS, current, chain=True).run()
-        else:
-            result = RuleDialog(self, self.app, "Event action", scripted_events.ACTIONS, current).run()
-        if result is None:
-            return
-        if index is None:
-            rows.append(result)
-        else:
-            rows[index] = result
-        self._refresh(keep=self.current)
-
-    def _remove_row(self, field):
-        index = widgets.selected(self.lists[field])
-        if self.current is not None and index is not None:
-            del self.events[self.current][field][index]
-            self._refresh(keep=self.current)
-
-    def _move_row(self, field, offset):
-        if self.current is None:
-            return
-        event = self.events[self.current]
-        event[field], index = move_item(event.get(field, []), widgets.selected(self.lists[field]), offset)
-        self._refresh(keep=self.current)
-        if index is not None:
-            self.lists[field].selection_set(index)
 
     def _edit_variable(self, index):
         current = self.variables[index] if index is not None else None
@@ -1893,6 +1822,7 @@ class EventsWindow(Window):
         if record is None:
             return []
         events = copy.deepcopy(self.events)
+        scripted_events.validate_events({self.country: {"scripted_events": events}})
         return [(record, "scripted_events", events or DELETE),
                 (self.app.world.meta, "script_variables", copy.deepcopy(self.variables))]
 

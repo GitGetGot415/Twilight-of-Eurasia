@@ -16,6 +16,7 @@ from data.platform import LoadingSteps, sync_persisted
 from data.runtime_rules import rebuild
 from data.state_access import world_for, session_for, replace_mapping
 from map_logic import decisions, focus_trees
+from map_logic.ai import scripted_events
 from map_logic.diplomacy import faction_records
 from data.game_state import TimeHandler
 
@@ -198,6 +199,7 @@ def _restore_session_properties(context, save_meta):
     session_state = session_for(context)
     focus_trees.restore_trees(world_state, save_meta)
     decisions.restore_decisions(world_state, save_meta)
+    scripted_events.validate_events(world_state.nation_data)
     queries.validate_generals(world_state.nation_data)
     # --- 4. Set Player/Map Properties ---
     session_state.player_country = _saved_player_view(save_meta)

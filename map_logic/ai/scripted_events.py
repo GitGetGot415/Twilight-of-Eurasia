@@ -92,14 +92,8 @@ def _chain_condition_result(previous, current, chain):
 
 def _condition_result(run, nation, entry):
     """True, False, or None while a preview cannot know (a Random Chance)."""
-    rule = CONDITIONS.get(entry.get("kind"))
-    if rule is None:
-        return False
+    rule = CONDITIONS[entry["kind"]]
     parameters = scenario_options.entry_parameters(entry)
-    try:
-        scenario_options.validate_parameters(rule, parameters)
-    except ValueError:
-        return False
     if entry["kind"] in RUN_CONDITIONS:
         result = rule.apply(run, nation, **parameters)
     else:
@@ -119,18 +113,30 @@ def _conditions_met(run, nation, conditions):
 # --- Actions ---------------------------------------------------------------------------------
 
 def _perform_action(run, nation, entry):
-    rule = ACTIONS.get(entry.get("kind"))
-    if rule is None:
-        return
-    parameters = scenario_options.entry_parameters(entry)
-    try:
-        scenario_options.validate_parameters(rule, parameters)
-    except ValueError as error:
-        print(f"[SCRIPTED EVENT] Skipping {rule.label} for {nation}: {error}")
-        return
-    for target, reason in scenario_options.reward_failures(run.context, nation, rule, parameters):
+    rule = ACTIONS[entry["kind"]]
+    for target, reason in scenario_options.reward_failures(run.context, nation, rule,
+                                                           scenario_options.entry_parameters(entry)):
         print(f"[SCRIPTED EVENT] Skipping {scenario_options.describe_parameters(run.world, rule, target)} "
               f"for {nation}: {reason}")
+
+
+# --- Loading ---------------------------------------------------------------------------------
+
+def validate_events(nation_data):
+    """Check the conditions and actions of every country's scripted events."""
+    for country_id, country in nation_data.items():
+        events = country.get("scripted_events", []) if isinstance(country, dict) else []
+        if not isinstance(events, list):
+            raise ValueError(f"{country_id}: Scripted events must be a list.")
+        for number, event in enumerate(events, start=1):
+            name = f"{country_id}: Scripted event {number}"
+            if not isinstance(event, dict):
+                raise ValueError(f"{name} is invalid.")
+            conditions = event.get("conditions", [])
+            scenario_options.validate_entries(conditions, CONDITIONS, name)
+            scenario_options.validate_entries(event.get("actions", []), ACTIONS, name)
+            if any(condition.get("chain", "AND") not in CHAIN_OPS for condition in conditions):
+                raise ValueError(f"{name}: Invalid chain operator.")
 
 
 # --- Event processing ------------------------------------------------------------------------

@@ -18,6 +18,7 @@ from PIL import Image
 
 import data.constants as c
 from data import map_files
+from data.game_state import WorldState
 from data.queries import equipment
 from data.queries.industry import default_building_slots
 from data.queries.images import flag_files, portrait_files
@@ -25,6 +26,7 @@ from data.queries.geometry import is_sea_province, province_color_from_key
 from data.queries.industry import count_factories
 from data.queries.saves import serialize_map_provinces
 from data.queries.geometry import get_victory_points
+from data.runtime_rules import RuntimeRules
 
 TERRAIN_COLORS = c.TERRAIN_COLORS
 LAND_OWNER = "Unclaimed"
@@ -143,6 +145,7 @@ class MapFolder:
         self.building_library = map_files.read_json(c.BUILDING_DATA_PATH)
         self.building_names = [name for name in self.building_library if name != c.CORE_PROJECT]
         self.tech_tree = map_files.read_json(c.RESEARCH_TEMPLATE_PATH)
+        self._game_rules = RuntimeRules()  # Kept, as each game world copies the libraries it reads.
 
         # Pixel value i is province self.provinces[i]; 0 is no province.
         self.provinces = dict(enumerate(self.map_data.values(), start=1))
@@ -163,6 +166,11 @@ class MapFolder:
         self._touched = set()
         self.dirty = False
         self.geometry_dirty = False
+
+    def game_world(self):
+        """The scenario as the game's world, for the game's own wording of a rule."""
+        return WorldState(nation_data=self.nations, default_focus_tree=self.meta.get("default_focus_tree") or {},
+                          runtime_rules=self._game_rules)
 
     def reindex(self):
         self.by_id = {p["id"]: p for p in self.provinces.values()}

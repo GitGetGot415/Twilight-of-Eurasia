@@ -837,8 +837,6 @@ def describe_parameters(world, rule, parameters):
     if "duration" in rule.fields:
         days = fields.get("duration", 0)
         fields["duration"] = f"{days}d" if days and int(days) > 0 else "Permanent"
-    if "axis" in fields:
-        fields["axis"] = fields["axis"].replace("_", " ").title()
     for field in TOGGLE_FIELDS:
         if field in rule.fields:
             fields[field] = toggle_text(field, fields.get(field))
