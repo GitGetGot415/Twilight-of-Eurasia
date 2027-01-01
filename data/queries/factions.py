@@ -41,12 +41,18 @@ def diplomacy_snapshot():
 
 
 def get_imperial_family(nation, nation_data):
-    """Returns a set containing the nation, its master (if any), and all related puppets."""
-    family = set([nation])
+    """Returns a set containing the nation, every master above it, and all puppets at any level below them."""
+    family = {nation}
     master = nation_data.get(nation, {}).get("master", "")
-    top_dog = master if master else nation
-    family.add(top_dog)
-    family.update(nation_data.get(top_dog, {}).get("puppets", []))
+    while master and master not in family:
+        family.add(master)
+        master = nation_data.get(master, {}).get("master", "")
+    pending = list(family)
+    while pending:
+        for puppet in nation_data.get(pending.pop(), {}).get("puppets", []):
+            if puppet not in family:
+                family.add(puppet)
+                pending.append(puppet)
     return family
 
 

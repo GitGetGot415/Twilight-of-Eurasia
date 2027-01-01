@@ -291,9 +291,13 @@ def _two_countries(map_screen, words, usage):
 def _war(map_screen, words, default):
     first, second = _two_countries(map_screen, words, "war <country> <country>")
     world = map_screen.world
-    if queries.are_at_war(first, second, world.nation_data):
+    nation_data = world.nation_data
+    if queries.are_at_war(first, second, nation_data):
         raise CommandError("They are already at war.")
-    war_actions.finalize_war(world.map_data, world.nation_data, first, second)
+    if (second in queries.get_imperial_family(first, nation_data)
+            and nation_data[first].get("master") != second and nation_data[second].get("master") != first):
+        raise CommandError("Inside an overlord family, only a puppet and its direct overlord can go to war.")
+    war_actions.finalize_war(world.map_data, nation_data, first, second)
     return [f"War: {_name(map_screen, first)} vs {_name(map_screen, second)}"]
 
 

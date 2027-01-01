@@ -109,8 +109,8 @@ class DiplomacyDraft:
             raise ValueError(f"{country} and {target} are already at war.")
         if queries.are_in_same_faction(country, target, self.nations):
             raise ValueError("Countries in the same faction cannot be at war.")
-        if self.nations[country]["master"] == target or self.nations[target]["master"] == country:
-            raise ValueError("An overlord and its puppet cannot be at war.")
+        if target in queries.get_imperial_family(country, self.nations):
+            raise ValueError("Countries in the same overlord family cannot be at war.")
         self._start_war(country, target)
         guarantees.reconcile(self.nations)
 

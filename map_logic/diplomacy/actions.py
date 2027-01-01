@@ -153,6 +153,8 @@ def _check_war(world, country, target):
     if (nation_data[target].get("master")
             and nation_data[target].get("puppet_type") == c.PUPPET_TYPE_INTEGRATED):
         return "You cannot declare war on an integrated puppet."
+    if target in queries.get_imperial_family(country, nation_data) and not _family(nation_data, country, target):
+        return "An overlord may only declare war on its direct puppets."
     if queries.are_in_same_faction(country, target, nation_data) and not _family(nation_data, country, target):
         return "The countries are in the same faction."
     if queries.has_active_truce(country, target, nation_data):

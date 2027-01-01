@@ -63,15 +63,19 @@ def would_create_puppet_cycle(master, puppet, nation_data):
     return False
 
 def pull_master_into_war(puppet, target, nation_data):
+    """Bring every master above the puppet into its war, up to the top one."""
+    visited = {puppet}
     master = nation_data.get(puppet, {}).get("master", "")
-    if master and master != target:
+    while master and master != target and master not in visited:
         if queries.are_in_same_faction(master, target, nation_data):
             return
 
+        visited.add(master)
         link_war(nation_data, master, target)
 
         # Recursively pull the master's OTHER puppets into the war too!
         pull_puppets_into_war(master, target, nation_data)
+        master = nation_data.get(master, {}).get("master", "")
 
 
 def assign_puppet(map_data, nation_data, master, puppet, puppet_type=c.PUPPET_TYPE_AUTONOMOUS):

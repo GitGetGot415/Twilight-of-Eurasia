@@ -15,6 +15,8 @@ def is_eligible(guarantor, target, nation_data):
         return False, "A country cannot guarantee itself."
     if guarantor not in nation_data or target not in nation_data:
         return False, "That country no longer exists."
+    if target in queries.get_imperial_family(guarantor, nation_data):
+        return False, "An overlord and its puppets cannot guarantee each other."
 
     if queries.get_country_faction(target, nation_data):
         return False, "A country in a faction cannot be guaranteed."
@@ -55,7 +57,8 @@ def revoke(guarantor, target, nation_data):
 
 
 def reconcile(nation_data):
-    """Drop guarantees whose target is now at war or in a faction.
+    """Drop guarantees whose target is now at war, in a faction, or in the
+    guarantor's own overlord and puppet family.
 
     ``finalize_war`` calls defensive_guarantors before this runs, so a protected
     defender is still called in before the new war invalidates its guarantee.

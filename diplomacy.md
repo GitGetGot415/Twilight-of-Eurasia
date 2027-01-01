@@ -58,6 +58,17 @@ With no shared land border, only step 3 applies.
 
 **Sources:** [ai_diplomacy.py](map_logic/ai/ai_diplomacy.py) (`_ceasefire_refusal`, `_front_strength`, `_reachable_core`, `STALEMATE_DAYS`), [ai_armies.py](map_logic/ai/ai_armies.py) (`AI_ATTACK_RATIO`).
 
+## Overlords and puppets
+
+An overlord family is the top overlord and all puppets below it, at any level: a puppet's own puppets are also in the family.
+
+- Members of a family can see and enter each other's land.
+- Members of a family cannot guarantee each other. A guarantee that already exists ends when the two countries become part of the same family.
+- Inside a family, only a puppet and its direct overlord can declare war on each other. An integrated puppet can declare war on its overlord, but its overlord cannot declare war on it. The console's `war` command also refuses other wars inside a family. The map editor refuses all wars inside a family.
+- When a puppet goes to war with a country outside its family, every overlord above it and all of their puppets join the war. An overlord in the same faction as the enemy does not join.
+
+**Sources:** [factions.py](data/queries/factions.py) (`get_imperial_family`), [guarantees.py](map_logic/diplomacy/guarantees.py) (`is_eligible`, `reconcile`), [actions.py](map_logic/diplomacy/actions.py) (`_check_war`), [puppet_actions.py](map_logic/diplomacy/puppet_actions.py) (`pull_master_into_war`, `pull_puppets_into_war`).
+
 ## Notes
 
 - The **Remove at war** checkbox in the editor's **National modifiers** window removes a national spirit when its country goes to war. The **Add national modifier** effect also has this checkbox. Twilight of Eurasia enables it for the Soviet Union's **Collapsing Bureaucracy**. Hover over the spirit in **Politics** or **Diplomacy** to see **Removed when at war**.
