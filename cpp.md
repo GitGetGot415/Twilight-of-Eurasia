@@ -4,7 +4,7 @@ Should some of this game's Python code be rewritten in C++? **Not now.** Slow pa
 
 The same question was asked for [Greater Diplomacy 5](https://github.com/GitGetGot415/Greater-Diplomacy-5) (GD5), with the same answer but partly different reasons. See [Compared with GD5](#compared-with-gd5).
 
-This is about moving single calculations to a C++ library that Python calls. A rewrite of the whole game was not considered.
+Most of this document is about moving single calculations to a C++ library that Python calls. For a rewrite of the whole game, see [A full rewrite](#a-full-rewrite).
 
 The times below were measured on one fast PC (Ryzen 7 9800X3D) in January 2027. Slower PCs and the web version take longer.
 
@@ -73,9 +73,41 @@ The game has neither now. Both can be fast in Python if they are designed for it
 
 **GD5 code:** [turn_manager.py](https://github.com/GitGetGot415/Greater-Diplomacy-5/blob/main/map_logic/system32/turn_manager.py) (the turn's thread), [ai_order_workers.py](https://github.com/GitGetGot415/Greater-Diplomacy-5/blob/main/map_logic/ai/ai_order_workers.py) (worker processes), [air_processor.py](https://github.com/GitGetGot415/Greater-Diplomacy-5/blob/main/map_logic/system32/air_processor.py) (air).
 
+## A full rewrite
+
+Rewriting the whole game in C++ would give the most speed, but it is **not recommended**. It would replace about 53,000 lines of working code, and most of them have little to do with how long a day takes:
+
+| Part | Lines | Share |
+|---|---|---|
+| UI, screens and map editor | About 35,700 | 67% |
+| Game rules, AI and data | About 16,500 | 31% |
+| Other | About 1,200 | 2% |
+
+No rewrite was tested, so the gains below are expectations, not measurements.
+
+**Benefits:**
+
+- **Much faster days.** Provinces and units would be C++ data, with nothing to convert and no rules written twice. A quiet day could go from about 120 ms to less than 10 ms.
+- **More processor cores.** The day would not slow down the drawing, and AI countries could plan at the same time.
+- **Room to grow.** Air, supply and many more units would need less careful design to stay fast.
+- **A better web version.** It would start faster and run days much faster.
+- **Earlier error checks.** The compiler finds wrong types and missing names before the game starts.
+
+**Costs:**
+
+- **Rules can change by accident.** There are no automated tests, so a small difference in order, rounding or random numbers could change battles and AI choices without an error.
+- **New features stop, or are written twice,** until the rewrite is finished.
+- **Drawing gains less than the rules.** pygame and NumPy already do much of the heavy drawing work in C.
+- **Every later change is slower,** because it needs a compile, and a memory mistake can crash the game without a clear message.
+- **Python code can no longer be copied between this game and GD5.**
+
+The scenarios, images and JSON files could stay the same.
+
+**It makes sense only if** the game needs several times more provinces or units, the web version must run as well as the desktop one, or days are still too slow after the Python fixes with the time spread over the whole day. Even then, compare it with a game engine such as Godot first: an engine already has UI, sound and builds for each platform, and the UI is the largest part of this code.
+
 ## When to ask again
 
-C++ is worth another look when **all** of these are true:
+Moving a single calculation to C++ is worth another look when **all** of these are true:
 
 1. One calculation takes more than about 50 ms of a normal day.
 2. Python fixes have already been tried on it.
