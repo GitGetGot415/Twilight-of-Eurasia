@@ -35,6 +35,22 @@ def plan_unit_move_orders(context, records, destination, append=False):
     return choices
 
 
+def _can_unit_enter(unit, destination, nation_data, context):
+    """Access rules of the province entered, wherever the unit comes from."""
+    if is_water_province(destination) and not is_sea_province(destination):
+        return False
+    combat_owner = get_unit_combat_owner(unit)
+    if is_warship(unit.get("type", ""), context=context):
+        return can_ships_enter(combat_owner, destination, nation_data)
+    return is_water_province(destination) or can_land_units_enter(combat_owner, destination, nation_data)
+
+
+def _can_go_to_sea(unit, current_province, context, allow_embark):
+    """Whether a unit can go from a province to the sea: land units embark on a coast."""
+    return (is_water_province(current_province) or is_warship(unit.get("type", ""), context=context)
+            or (allow_embark and current_province.get("is_coastal", False)))
+
+
 def can_unit_move_step(unit, current_province, destination, nation_data, *, context=None, allow_embark=True):
     """Check the map edge and access rules for planning and execution."""
     if context is None:
@@ -43,16 +59,9 @@ def can_unit_move_step(unit, current_province, destination, nation_data, *, cont
         return False
     if destination.get("id") not in current_province.get("neighbors", []):
         return False
-    if is_water_province(destination) and not is_sea_province(destination):
-        return False
-    combat_owner = get_unit_combat_owner(unit)
-    unit_type = unit.get("type", "")
-    if is_warship(unit_type, context=context):
-        return can_ships_enter(combat_owner, destination, nation_data)
-    if not is_water_province(destination):
-        return can_land_units_enter(combat_owner, destination, nation_data)
-    return (is_water_province(current_province)
-            or (allow_embark and current_province.get("is_coastal", False)))
+    return (_can_unit_enter(unit, destination, nation_data, context)
+            and (not is_water_province(destination)
+                 or _can_go_to_sea(unit, current_province, context, allow_embark)))
 
 
 def _center_distance(world, origin, destination):
@@ -278,9 +287,16 @@ def find_unit_move_paths_to_destinations(unit, start_province, destination_ids,
         return {start_id: []} if start_id in destinations else {}
     progress = move_progress(unit) if use_progress else 0.0
     move_target = unit.get("move_target")
+    # Province id -> whether the unit may enter it. A search reaches a province
+    # from several neighbors, and the answer is the same from each.
+    can_enter = {}
 
     def step_days(origin, neighbor, *, embark=False):
-        if not can_unit_move_step(unit, origin, neighbor, nation_data, context=context, allow_embark=embark):
+        neighbor_id = neighbor["id"]
+        if neighbor_id not in can_enter:
+            can_enter[neighbor_id] = _can_unit_enter(unit, neighbor, nation_data, context)
+        if not can_enter[neighbor_id] or (is_water_province(neighbor)
+                                          and not _can_go_to_sea(unit, origin, context, embark)):
             return math.inf
         duration = _step_days(world, origin, neighbor, speeds)
         if origin["id"] == start_id and neighbor["id"] == move_target and math.isfinite(duration):

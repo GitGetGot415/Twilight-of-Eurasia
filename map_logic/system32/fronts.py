@@ -257,6 +257,9 @@ def _hold(context, world_state, index, country, divisions, front, shares):
     by_sea = {}
     # Land routes by (owner, province): divisions of one owner in one province share them.
     by_land = {}
+    # The keys of by_land with a land route to every wanted province, safe or not.
+    # A move the player gives prefers land, so it would find no sea route for them.
+    all_by_land = set()
     wanted = [province_id for province_id in sorted(room) if room[province_id] > 0]
     for unit, province in unplaced:
         if unit.get("type", "").startswith("Convoy") or queries.is_in_transport(unit):
@@ -270,15 +273,17 @@ def _hold(context, world_state, index, country, divisions, front, shares):
             if key not in by_land:
                 found = _land_paths(index, world_state, key[0], province, wanted)
                 by_land[key] = {province_id: path for province_id, path in found.items() if safe(path)}
+                if len(found) == len(wanted):
+                    all_by_land.add(key)
             paths = by_land[key]
-        if not paths and wanted and not (unit.get("type", "").startswith("Convoy") or queries.is_in_transport(unit)):
-            # No way over land: embark at a port, as a move the player gives does.
-            key = (province["id"], unit.get("type"))
-            if key not in by_sea:
-                found = queries.find_unit_move_paths_to_destinations(
-                    unit, province, wanted, world_state.id_to_province, nation_data, context=context)
-                by_sea[key] = {province_id: path for province_id, path in found.items() if safe(path)}
-            paths = by_sea[key]
+            if not paths and key not in all_by_land:
+                # No way over land: embark at a port, as a move the player gives does.
+                key = (province["id"], unit.get("type"))
+                if key not in by_sea:
+                    found = queries.find_unit_move_paths_to_destinations(
+                        unit, province, wanted, world_state.id_to_province, nation_data, context=context)
+                    by_sea[key] = {province_id: path for province_id, path in found.items() if safe(path)}
+                paths = by_sea[key]
         if paths:
             days = {pid: queries.move_route_days(context, unit, province, path) for pid, path in paths.items()}
             routes.append((unit, province, paths, days))

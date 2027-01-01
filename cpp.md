@@ -32,11 +32,16 @@ The times below were measured on one fast PC (Ryzen 7 9800X3D) in January 2027. 
 
 ## What to fix first
 
-The largest cost found was not a slow language but repeated work. In a late save with 22 countries at war, one day of front orders took 314 ms, and about 250 ms of it was route searches.
+The largest cost found was not a slow language but repeated work. In a late save with 22 countries at war, one day of front orders took about 320 ms, and about 250 ms of it was route searches. Two small Python changes brought it down to about 150 ms:
 
-The unit route search (`find_unit_move_paths_to_destinations`) checks the entry rules again at every step. The land search for fronts (`_land_paths`) remembers them, and each of its steps is about 4 times faster. Doing the same in the unit route search should bring 314 ms down to about 140 ms. This is an estimate: the change has not been made.
+- **The unit route search checked the same entry rules again and again.** A province has about six neighbors, so a search asked several times if the unit could enter it. Each search now remembers the answer.
+- **The fronts repeated searches that had already failed.** When every land route to a front went through enemy land, a second search found the same land routes and rejected them again. That second search is now skipped.
 
-**Code:** [movement.py](data/queries/movement.py) (`find_unit_move_paths_to_destinations`, `find_paths`), [fronts.py](map_logic/system32/fronts.py) (`_land_paths`, `order_all_armies`).
+The orders and routes were identical before and after in the three saves compared. Days without many divisions looking for a new route take as long as before.
+
+Look for this kind of repeated work before C++ is considered for any other slow part.
+
+**Code:** [movement.py](data/queries/movement.py) (`find_unit_move_paths_to_destinations`, `_can_unit_enter`), [fronts.py](map_logic/system32/fronts.py) (`_hold`).
 
 ## If air and supply are added
 
